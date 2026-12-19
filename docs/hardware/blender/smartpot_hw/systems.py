@@ -414,7 +414,7 @@ def build_raft(lib, plib):
     for sx in (-gx, gx):
         geo.extrusion("raft_upright", (sx, gy, 0), (sx, gy, gh), lib["alu"])
         geo.extrusion("raft_arm", (sx, -20, gh + P / 2), (sx, gy + 10, gh + P / 2), lib["alu"])
-        geo.box("raft_bracket", (40, 22, 40), (sx * (gx - 27), gy, rail_z), lib["alu"], radius=1)
+        geo.box("raft_bracket", (40, 22, 40), (sx - math.copysign(27, sx), gy, rail_z), lib["alu"], radius=1)
     geo.extrusion("raft_top_back", (-gx + 10, gy, gh + P / 2), (gx - 10, gy, gh + P / 2), lib["alu"])
     geo.extrusion("raft_top_light", (-gx + 10, 0, gh + P / 2), (gx - 10, 0, gh + P / 2), lib["alu"])
 

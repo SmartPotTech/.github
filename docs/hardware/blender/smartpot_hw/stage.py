@@ -360,3 +360,61 @@ def ortho(view, lo, hi, scale, path, margin=60.0):
 def write_json(path, data):
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(data, fh, indent=2, ensure_ascii=False)
+
+
+# --- Animación ---------------------------------------------------------------------
+
+
+def roots(collections):
+    """Objetos sin padre de las colecciones (sin repetir)."""
+    seen, out = set(), []
+    for coll in collections:
+        for obj in coll.all_objects:
+            if obj.parent is None and obj.name not in seen:
+                seen.add(obj.name)
+                out.append(obj)
+    return out
+
+
+def rig(collections, pivot_mm, name="Turntable"):
+    """Cuelga el sistema de un vacío en pivot_mm para girarlo o moverlo como una sola pieza."""
+    pivot = bpy.data.objects.new(name, None)
+    bpy.context.scene.collection.objects.link(pivot)
+    pivot.location = geo.v3(pivot_mm)
+    bpy.context.view_layer.update()
+    for obj in roots(collections):
+        world = obj.matrix_world.copy()
+        obj.parent = pivot
+        obj.matrix_world = world
+    return pivot
+
+
+def spin(pivot, frames):
+    """Una vuelta completa en frames cuadros, en bucle sin salto."""
+    scene = bpy.context.scene
+    scene.frame_start, scene.frame_end = 1, frames
+    pivot.rotation_euler = (0, 0, 0)
+    pivot.keyframe_insert("rotation_euler", index=2, frame=1)
+    pivot.rotation_euler = (0, 0, math.tau)
+    pivot.keyframe_insert("rotation_euler", index=2, frame=frames + 1)
+    _linear(pivot)
+
+
+def grow(objects, first, last, start=0.12):
+    """Crecimiento: cada planta pasa de start a su tamaño final entre first y last (con desfase)."""
+    for k, obj in enumerate(objects):
+        final = obj.scale.copy()
+        lag = (k * 7) % 11
+        obj.scale = final * start
+        obj.keyframe_insert("scale", frame=first + lag)
+        obj.scale = final
+        obj.keyframe_insert("scale", frame=last + lag)
+
+
+def ease(obj):
+    anim = obj.animation_data
+    if anim and anim.action:
+        for fc in _fcurves(anim.action):
+            for kp in fc.keyframe_points:
+                kp.interpolation = "BEZIER"
+                kp.easing = "AUTO"

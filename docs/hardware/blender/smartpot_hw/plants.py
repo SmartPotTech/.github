@@ -338,7 +338,7 @@ def basil(name, seed, lib, scale=1.0):
 
 def _strawberry_fruit(length, radius, rng):
     def deform(theta, phi, r, z):
-        t = (z / (length / 2) + 1) / 2
+        t = min(1.0, max(0.0, (z / (length / 2) + 1) / 2))
         prof = math.sin(math.pi / 2 * min(1.0, t / 0.8) ** 0.62) * (1 - 0.4 * max(0.0, (t - 0.8) / 0.2) ** 2)
         wobble = 1 + 0.03 * math.sin(3 * theta + rng.uniform(0, 0.01))
         return radius * prof * wobble, z

@@ -293,7 +293,9 @@ def join(name, objects):
         mesh = evaluated.to_mesh()
         mesh.transform(o.matrix_world)
         remap = []
-        for mat in mesh.materials:
+        # Materiales del objeto original: los de la malla evaluada son copias temporales del depsgraph.
+        originals = [slot.material for slot in o.material_slots] or list(o.data.materials)
+        for mat in originals:
             if mat not in materials:
                 materials.append(mat)
             remap.append(materials.index(mat))
