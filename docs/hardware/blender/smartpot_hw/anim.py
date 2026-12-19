@@ -152,8 +152,11 @@ def grow(obj, t0, t1, start=0.06):
     _hide_until(obj, t0)
 
 
-def assemble(steps, start, step_frames, centre, style="tech", order=None, stagger=0.55, kind="EXPO"):
-    """Anima el armado paso a paso. Devuelve {paso: (inicio, fin)} y el cuadro final."""
+def assemble(steps, start, step_frames, centre, style="tech", order=None, stagger=0.55, kind="EXPO", hold=0):
+    """Anima el armado paso a paso. Devuelve {paso: (inicio, fin)} y el cuadro final.
+
+    hold deja cuadros quietos tras cada paso para leer el rótulo con el paso ya armado.
+    """
     marks = {}
     f = start
     for step in order or STEPS:
@@ -175,7 +178,7 @@ def assemble(steps, start, step_frames, centre, style="tech", order=None, stagge
             else:
                 fly(obj, _offset(step, obj, centre, style), t0, t1, kind)
         marks[step] = (int(f), int(f + frames))
-        f += frames
+        f += frames + hold
     return marks, int(f)
 
 

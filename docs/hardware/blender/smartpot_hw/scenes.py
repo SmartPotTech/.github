@@ -59,17 +59,18 @@ def assembly(ctx):
     show(b, crop)
     steps = anim.classify(b)
     frames = {
-        "frame": 40,
-        "reservoir": 26,
-        "growing": 40,
-        "hydraulics": 36,
-        "cups": 32,
-        "electronics": 44,
-        "wiring": 34,
-        "plants": 52,
+        "frame": 56,
+        "reservoir": 36,
+        "growing": 56,
+        "hydraulics": 50,
+        "cups": 44,
+        "electronics": 60,
+        "wiring": 48,
+        "plants": 64,
     }
-    marks, end = anim.assemble(steps, 14, frames, ctx.centre, style="tech", kind="CUBIC", stagger=0.5)
-    total = end + 36
+    hold = 22
+    marks, end = anim.assemble(steps, 14, frames, ctx.centre, style="tech", kind="CUBIC", stagger=0.5, hold=hold)
+    total = end + 30
     scene = bpy.context.scene
     scene.frame_start, scene.frame_end = 1, total
     scene.render.fps = FPS
@@ -98,19 +99,22 @@ def assembly(ctx):
     vh = vh * scene.render.resolution_percentage // 100
 
     captions, index = [], []
-    for n, step in enumerate([s for s in anim.STEPS if s in marks], start=1):
+    order = [s for s in anim.STEPS if s in marks]
+    for n, step in enumerate(order, start=1):
         a, z = marks[step]
+        # Cada rótulo dura hasta que empieza el paso siguiente: nunca se montan dos.
+        until = marks[order[n]][0] if n < len(order) else total
         es, en = anim.CAPTIONS[step]
         if step == "plants":
             es, en = "{} · {}".format(es, spec.CROPS[crop]["es"]), "{} · {}".format(en, spec.CROPS[crop]["en"])
         captions.append(
             (
                 _secs(a),
-                _secs(min(z + 10, total)),
+                _secs(until),
                 {"es": ("Paso {} · {}".format(n, es), ""), "en": ("Step {} · {}".format(n, en), "")},
             )
         )
-        index.append({"step": n, "key": step, "es": es, "en": en, "frame": min(z + 8, total)})
+        index.append({"step": n, "key": step, "es": es, "en": en, "frame": min(z + hold // 2, total)})
     name = "SmartPot_{}_assembly".format(b.system["code"])
     out = os.path.join(ctx.root, "videos")
     for lang in ("es", "en"):
