@@ -1,0 +1,4780 @@
+{
+  "system": "tower",
+  "code": "SP-TWR",
+  "form": "TOWER",
+  "name": {
+    "es": "Torre vertical",
+    "en": "Vertical tower"
+  },
+  "crops": [
+    "STRAWBERRY",
+    "LETTUCE"
+  ],
+  "units": "m",
+  "up": "+Y",
+  "glb": {
+    "hardware": "SP-TWR_hardware.glb",
+    "STRAWBERRY": "SP-TWR_strawberry.glb",
+    "LETTUCE": "SP-TWR_lettuce.glb"
+  },
+  "parts": [
+    {
+      "id": "SENSOR_PH",
+      "part": "SENSOR_PH",
+      "kind": "sensor",
+      "label": {
+        "es": "Sonda de pH",
+        "en": "pH probe"
+      },
+      "actuators": [],
+      "telemetry": [
+        "ph"
+      ],
+      "anchor": [
+        0.15,
+        0.331,
+        0.17
+      ],
+      "box": {
+        "min": [
+          0.139,
+          0.244,
+          0.159
+        ],
+        "max": [
+          0.161,
+          0.418,
+          0.181
+        ]
+      }
+    },
+    {
+      "id": "SENSOR_TDS",
+      "part": "SENSOR_TDS",
+      "kind": "sensor",
+      "label": {
+        "es": "Sonda de TDS",
+        "en": "TDS probe"
+      },
+      "actuators": [],
+      "telemetry": [
+        "tds"
+      ],
+      "anchor": [
+        0.205,
+        0.3545,
+        0.12
+      ],
+      "box": {
+        "min": [
+          0.195,
+          0.299,
+          0.11
+        ],
+        "max": [
+          0.215,
+          0.41,
+          0.13
+        ]
+      }
+    },
+    {
+      "id": "RESERVOIR",
+      "part": "RESERVOIR",
+      "kind": "structure",
+      "label": {
+        "es": "Depósito",
+        "en": "Reservoir"
+      },
+      "actuators": [],
+      "telemetry": [],
+      "anchor": [
+        0.0,
+        0.19,
+        -0.0
+      ],
+      "box": {
+        "min": [
+          -0.266,
+          0.0,
+          -0.266
+        ],
+        "max": [
+          0.266,
+          0.38,
+          0.266
+        ]
+      }
+    },
+    {
+      "id": "WATER_PUMP",
+      "part": "WATER_PUMP",
+      "kind": "actuator",
+      "label": {
+        "es": "Bomba de agua",
+        "en": "Water pump"
+      },
+      "actuators": [
+        "WATER_PUMP"
+      ],
+      "telemetry": [],
+      "anchor": [
+        -0.04,
+        0.055,
+        0.03
+      ],
+      "box": {
+        "min": [
+          -0.08,
+          0.005,
+          -0.0
+        ],
+        "max": [
+          0.0,
+          0.105,
+          0.06
+        ]
+      }
+    },
+    {
+      "id": "UV_LIGHT",
+      "part": "UV_LIGHT",
+      "kind": "actuator",
+      "label": {
+        "es": "Iluminación LED",
+        "en": "LED grow light"
+      },
+      "actuators": [
+        "UV_LIGHT"
+      ],
+      "telemetry": [],
+      "anchor": [
+        0.5418,
+        1.15,
+        -0.0
+      ],
+      "box": {
+        "min": [
+          0.5351,
+          0.445,
+          -0.0155
+        ],
+        "max": [
+          0.5485,
+          1.855,
+          0.0155
+        ]
+      }
+    },
+    {
+      "id": "UV_LIGHT_2",
+      "part": "UV_LIGHT",
+      "kind": "actuator",
+      "label": {
+        "es": "Iluminación LED",
+        "en": "LED grow light"
+      },
+      "actuators": [
+        "UV_LIGHT"
+      ],
+      "telemetry": [],
+      "anchor": [
+        -0.271,
+        1.15,
+        -0.4694
+      ],
+      "box": {
+        "min": [
+          -0.2877,
+          0.445,
+          -0.4828
+        ],
+        "max": [
+          -0.2543,
+          1.855,
+          -0.456
+        ]
+      }
+    },
+    {
+      "id": "UV_LIGHT_3",
+      "part": "UV_LIGHT",
+      "kind": "actuator",
+      "label": {
+        "es": "Iluminación LED",
+        "en": "LED grow light"
+      },
+      "actuators": [
+        "UV_LIGHT"
+      ],
+      "telemetry": [],
+      "anchor": [
+        -0.271,
+        1.15,
+        0.4694
+      ],
+      "box": {
+        "min": [
+          -0.2877,
+          0.445,
+          0.456
+        ],
+        "max": [
+          -0.2543,
+          1.855,
+          0.4828
+        ]
+      }
+    },
+    {
+      "id": "CONTROL_UNIT",
+      "part": "CONTROL_UNIT",
+      "kind": "controller",
+      "label": {
+        "es": "Unidad de control",
+        "en": "Control unit"
+      },
+      "actuators": [],
+      "telemetry": [],
+      "anchor": [
+        0.6119,
+        1.141,
+        -0.0
+      ],
+      "box": {
+        "min": [
+          0.572,
+          1.056,
+          -0.116
+        ],
+        "max": [
+          0.6518,
+          1.226,
+          0.116
+        ]
+      }
+    },
+    {
+      "id": "SENSOR_SOIL",
+      "part": "SENSOR_SOIL",
+      "kind": "sensor",
+      "label": {
+        "es": "Humedad del sustrato",
+        "en": "Substrate moisture"
+      },
+      "actuators": [],
+      "telemetry": [
+        "soilMoisture"
+      ],
+      "anchor": [
+        0.1293,
+        1.1632,
+        -0.0343
+      ],
+      "box": {
+        "min": [
+          0.0911,
+          1.1274,
+          -0.0545
+        ],
+        "max": [
+          0.1676,
+          1.199,
+          -0.0141
+        ]
+      }
+    },
+    {
+      "id": "SENSOR_CLIMATE",
+      "part": "SENSOR_CLIMATE",
+      "kind": "sensor",
+      "label": {
+        "es": "Clima (BME280)",
+        "en": "Climate (BME280)"
+      },
+      "actuators": [],
+      "telemetry": [
+        "temperature",
+        "humidity",
+        "atmosphere"
+      ],
+      "anchor": [
+        0.56,
+        0.888,
+        0.0625
+      ],
+      "box": {
+        "min": [
+          0.52,
+          0.856,
+          -0.0
+        ],
+        "max": [
+          0.6,
+          0.92,
+          0.125
+        ]
+      }
+    },
+    {
+      "id": "SENSOR_LIGHT",
+      "part": "SENSOR_LIGHT",
+      "kind": "sensor",
+      "label": {
+        "es": "Luz (BH1750)",
+        "en": "Light (BH1750)"
+      },
+      "actuators": [],
+      "telemetry": [
+        "brightness"
+      ],
+      "anchor": [
+        0.533,
+        1.65,
+        -0.0
+      ],
+      "box": {
+        "min": [
+          0.516,
+          1.64,
+          -0.012
+        ],
+        "max": [
+          0.55,
+          1.66,
+          0.012
+        ]
+      }
+    },
+    {
+      "id": "FAN",
+      "part": "FAN",
+      "kind": "actuator",
+      "label": {
+        "es": "Ventilador",
+        "en": "Fan"
+      },
+      "actuators": [
+        "FAN"
+      ],
+      "telemetry": [],
+      "anchor": [
+        -0.298,
+        1.3805,
+        0.5117
+      ],
+      "box": {
+        "min": [
+          -0.3708,
+          1.285,
+          0.4572
+        ],
+        "max": [
+          -0.2252,
+          1.476,
+          0.5661
+        ]
+      }
+    },
+    {
+      "id": "HUMIDIFIER",
+      "part": "HUMIDIFIER",
+      "kind": "actuator",
+      "label": {
+        "es": "Humidificador",
+        "en": "Humidifier"
+      },
+      "actuators": [
+        "HUMIDIFIER"
+      ],
+      "telemetry": [],
+      "anchor": [
+        -0.56,
+        0.114,
+        -0.22
+      ],
+      "box": {
+        "min": [
+          -0.638,
+          0.0,
+          -0.298
+        ],
+        "max": [
+          -0.482,
+          0.228,
+          -0.142
+        ]
+      }
+    },
+    {
+      "id": "DOSERS",
+      "part": "DOSERS",
+      "kind": "actuator",
+      "label": {
+        "es": "Dosificadores pH y nutrientes",
+        "en": "pH and nutrient dosers"
+      },
+      "actuators": [
+        "PH_DOSER",
+        "NUTRIENT_DOSER"
+      ],
+      "telemetry": [],
+      "anchor": [
+        0.7,
+        0.055,
+        0.4793
+      ],
+      "box": {
+        "min": [
+          0.613,
+          0.0,
+          0.3975
+        ],
+        "max": [
+          0.787,
+          0.11,
+          0.5612
+        ]
+      }
+    }
+  ],
+  "spin": {
+    "frames": 24,
+    "size": [
+      720,
+      900
+    ],
+    "camera": {
+      "elevation_deg": 12,
+      "lens_mm": 50
+    },
+    "crops": {
+      "STRAWBERRY": [
+        {
+          "file": "spin/strawberry/00.webp",
+          "yaw": 0.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5287,
+              "y": 0.7189,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5507,
+              "y": 0.7058,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4688,
+              "y": 0.7413,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4531,
+              "y": 0.7847,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.6891,
+              "y": 0.4451,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.3704,
+              "y": 0.4217,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.3389,
+              "y": 0.4743,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.7177,
+              "y": 0.448,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5201,
+              "y": 0.439,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.6969,
+              "y": 0.5334,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.6902,
+              "y": 0.2796,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.3224,
+              "y": 0.3922,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.2622,
+              "y": 0.7379,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.7692,
+              "y": 0.8484,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/01.webp",
+          "yaw": 15.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5148,
+              "y": 0.7205,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5416,
+              "y": 0.7093,
+              "visible": true
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4747,
+              "y": 0.7391,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4567,
+              "y": 0.7808,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.6931,
+              "y": 0.452,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.4253,
+              "y": 0.4184,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.2997,
+              "y": 0.4672,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.7224,
+              "y": 0.4561,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5281,
+              "y": 0.4398,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.6941,
+              "y": 0.5431,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.6943,
+              "y": 0.2817,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.2785,
+              "y": 0.3867,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.3025,
+              "y": 0.721,
+              "visible": false
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.7193,
+              "y": 0.8722,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/02.webp",
+          "yaw": 30.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4997,
+              "y": 0.7211,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5295,
+              "y": 0.7119,
+              "visible": true
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4823,
+              "y": 0.7374,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4632,
+              "y": 0.7774,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.6834,
+              "y": 0.4591,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.4835,
+              "y": 0.417,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.2769,
+              "y": 0.4591,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.7115,
+              "y": 0.4643,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5342,
+              "y": 0.4409,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.6771,
+              "y": 0.5525,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.6847,
+              "y": 0.2839,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.2533,
+              "y": 0.3805,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.3525,
+              "y": 0.708,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.6485,
+              "y": 0.8907,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/03.webp",
+          "yaw": 45.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4847,
+              "y": 0.7205,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5152,
+              "y": 0.7136,
+              "visible": true
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.491,
+              "y": 0.7363,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.472,
+              "y": 0.7747,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.6599,
+              "y": 0.4656,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.5424,
+              "y": 0.4174,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.271,
+              "y": 0.4507,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.6841,
+              "y": 0.4721,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5381,
+              "y": 0.4422,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.646,
+              "y": 0.5609,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.6612,
+              "y": 0.286,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.2469,
+              "y": 0.3741,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.4091,
+              "y": 0.6992,
+              "visible": false
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.5624,
+              "y": 0.9015,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/04.webp",
+          "yaw": 60.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4708,
+              "y": 0.7188,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4997,
+              "y": 0.7142,
+              "visible": true
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5003,
+              "y": 0.736,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4827,
+              "y": 0.7727,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.6233,
+              "y": 0.4712,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.5994,
+              "y": 0.4196,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.2807,
+              "y": 0.4426,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.6413,
+              "y": 0.4786,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5394,
+              "y": 0.4436,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.6026,
+              "y": 0.5676,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.6244,
+              "y": 0.2877,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.2578,
+              "y": 0.368,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.4697,
+              "y": 0.6947,
+              "visible": false
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.4697,
+              "y": 0.9032,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/05.webp",
+          "yaw": 75.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.459,
+              "y": 0.7161,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4843,
+              "y": 0.7136,
+              "visible": true
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5096,
+              "y": 0.7364,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4944,
+              "y": 0.7718,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.5759,
+              "y": 0.4751,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.6521,
+              "y": 0.4237,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.304,
+              "y": 0.4354,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.5858,
+              "y": 0.4833,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5381,
+              "y": 0.4449,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.55,
+              "y": 0.5717,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.5768,
+              "y": 0.289,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.2836,
+              "y": 0.3625,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.5315,
+              "y": 0.6948,
+              "visible": false
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.3802,
+              "y": 0.8955,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/06.webp",
+          "yaw": 90.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4503,
+              "y": 0.7127,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4701,
+              "y": 0.7119,
+              "visible": true
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5182,
+              "y": 0.7375,
+              "visible": false
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5065,
+              "y": 0.7718,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.5218,
+              "y": 0.4771,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.6975,
+              "y": 0.4294,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.3384,
+              "y": 0.4294,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.5222,
+              "y": 0.4855,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5341,
+              "y": 0.4462,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.4929,
+              "y": 0.5729,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.5223,
+              "y": 0.2896,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.3214,
+              "y": 0.358,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.592,
+              "y": 0.6993,
+              "visible": false
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.3033,
+              "y": 0.8794,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/07.webp",
+          "yaw": 105.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4451,
+              "y": 0.7088,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.458,
+              "y": 0.7092,
+              "visible": true
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5257,
+              "y": 0.7392,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5182,
+              "y": 0.7729,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.4656,
+              "y": 0.4769,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.7329,
+              "y": 0.4367,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.3811,
+              "y": 0.4248,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.4564,
+              "y": 0.4851,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5276,
+              "y": 0.4473,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.4363,
+              "y": 0.571,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.4658,
+              "y": 0.2895,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.3681,
+              "y": 0.3545,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.6486,
+              "y": 0.7082,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.2456,
+              "y": 0.8571,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/08.webp",
+          "yaw": 120.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4437,
+              "y": 0.7046,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4491,
+              "y": 0.7057,
+              "visible": true
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5315,
+              "y": 0.7415,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5287,
+              "y": 0.7748,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.4126,
+              "y": 0.4744,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.755,
+              "y": 0.4452,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.4296,
+              "y": 0.4217,
+              "visible": false
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.3949,
+              "y": 0.482,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5193,
+              "y": 0.4482,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.3857,
+              "y": 0.5662,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.4124,
+              "y": 0.2887,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.421,
+              "y": 0.3522,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.6984,
+              "y": 0.7213,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.2107,
+              "y": 0.8313,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/09.webp",
+          "yaw": 135.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4461,
+              "y": 0.7006,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4437,
+              "y": 0.7017,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5352,
+              "y": 0.7441,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5374,
+              "y": 0.7776,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.3674,
+              "y": 0.47,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.7609,
+              "y": 0.4546,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.4814,
+              "y": 0.4203,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.3431,
+              "y": 0.4767,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5095,
+              "y": 0.4487,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.3451,
+              "y": 0.559,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.3668,
+              "y": 0.2874,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.4774,
+              "y": 0.3511,
+              "visible": false
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.7385,
+              "y": 0.7383,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.199,
+              "y": 0.8045,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/10.webp",
+          "yaw": 150.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4521,
+              "y": 0.6968,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4423,
+              "y": 0.6975,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5366,
+              "y": 0.747,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5436,
+              "y": 0.7811,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.3336,
+              "y": 0.4642,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.7483,
+              "y": 0.4642,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.534,
+              "y": 0.4205,
+              "visible": false
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.3051,
+              "y": 0.4696,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.499,
+              "y": 0.4489,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.3174,
+              "y": 0.5502,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.3327,
+              "y": 0.2856,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.5348,
+              "y": 0.3512,
+              "visible": false
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.7654,
+              "y": 0.7586,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.2084,
+              "y": 0.7787,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/11.webp",
+          "yaw": 165.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4612,
+              "y": 0.6937,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4448,
+              "y": 0.6934,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5354,
+              "y": 0.7499,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.547,
+              "y": 0.785,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.3132,
+              "y": 0.4575,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.7161,
+              "y": 0.4733,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.5851,
+              "y": 0.4225,
+              "visible": false
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.2831,
+              "y": 0.4617,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4886,
+              "y": 0.4486,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.3039,
+              "y": 0.5407,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.3121,
+              "y": 0.2835,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.5907,
+              "y": 0.3526,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.7761,
+              "y": 0.7813,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.2359,
+              "y": 0.7555,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/12.webp",
+          "yaw": 180.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4728,
+              "y": 0.6913,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.451,
+              "y": 0.6897,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5319,
+              "y": 0.7527,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5472,
+              "y": 0.789,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.3067,
+              "y": 0.4505,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.6651,
+              "y": 0.481,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.6322,
+              "y": 0.426,
+              "visible": false
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.2774,
+              "y": 0.4534,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4791,
+              "y": 0.4481,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.3045,
+              "y": 0.531,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.3055,
+              "y": 0.2813,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.6425,
+              "y": 0.3552,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.7677,
+              "y": 0.805,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.2778,
+              "y": 0.736,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/13.webp",
+          "yaw": 195.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4861,
+              "y": 0.6898,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4603,
+              "y": 0.6865,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.526,
+              "y": 0.755,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5442,
+              "y": 0.793,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.3135,
+              "y": 0.4436,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.5985,
+              "y": 0.4865,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.6727,
+              "y": 0.431,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.2869,
+              "y": 0.4455,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.471,
+              "y": 0.4472,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.318,
+              "y": 0.522,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.3123,
+              "y": 0.2791,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.6876,
+              "y": 0.3589,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.7385,
+              "y": 0.828,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.3304,
+              "y": 0.7208,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/14.webp",
+          "yaw": 210.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5003,
+              "y": 0.6893,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4722,
+              "y": 0.6841,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5184,
+              "y": 0.7568,
+              "visible": false
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.538,
+              "y": 0.7966,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.3321,
+              "y": 0.4374,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.5221,
+              "y": 0.489,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.7041,
+              "y": 0.4374,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.3097,
+              "y": 0.4384,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.465,
+              "y": 0.446,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.3425,
+              "y": 0.5141,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.331,
+              "y": 0.2772,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.723,
+              "y": 0.3636,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.6886,
+              "y": 0.8481,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.3906,
+              "y": 0.7103,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/15.webp",
+          "yaw": 225.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5144,
+              "y": 0.6899,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4858,
+              "y": 0.6826,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5094,
+              "y": 0.758,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5292,
+              "y": 0.7996,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.3606,
+              "y": 0.4322,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.4435,
+              "y": 0.4883,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.7237,
+              "y": 0.4449,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.3432,
+              "y": 0.4325,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4615,
+              "y": 0.4447,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.3758,
+              "y": 0.5078,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.3596,
+              "y": 0.2755,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.7459,
+              "y": 0.3693,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.621,
+              "y": 0.8631,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.4552,
+              "y": 0.7046,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/16.webp",
+          "yaw": 240.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5277,
+              "y": 0.6914,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5003,
+              "y": 0.6821,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4997,
+              "y": 0.7583,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5182,
+              "y": 0.8017,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.3966,
+              "y": 0.4282,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.3706,
+              "y": 0.4844,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.729,
+              "y": 0.4531,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.3849,
+              "y": 0.428,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4606,
+              "y": 0.4433,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.4156,
+              "y": 0.5031,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.3958,
+              "y": 0.2743,
+              "visible": false
+            },
+            {
+              "id": "FAN",
+              "x": 0.7532,
+              "y": 0.3755,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.5412,
+              "y": 0.8711,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.5217,
+              "y": 0.7037,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/17.webp",
+          "yaw": 255.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5392,
+              "y": 0.6938,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5147,
+              "y": 0.6826,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.49,
+              "y": 0.7579,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5059,
+              "y": 0.8027,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.438,
+              "y": 0.4254,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.3102,
+              "y": 0.4779,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.7181,
+              "y": 0.4615,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.4322,
+              "y": 0.425,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4624,
+              "y": 0.442,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.4597,
+              "y": 0.5004,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.4373,
+              "y": 0.2734,
+              "visible": false
+            },
+            {
+              "id": "FAN",
+              "x": 0.7429,
+              "y": 0.3819,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.4571,
+              "y": 0.871,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.5872,
+              "y": 0.7077,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/18.webp",
+          "yaw": 270.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5482,
+              "y": 0.697,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5283,
+              "y": 0.6842,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4811,
+              "y": 0.7567,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4932,
+              "y": 0.8027,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.4825,
+              "y": 0.4241,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.2673,
+              "y": 0.4694,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.6904,
+              "y": 0.4694,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.4827,
+              "y": 0.4236,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4667,
+              "y": 0.4407,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.5057,
+              "y": 0.4996,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.482,
+              "y": 0.273,
+              "visible": false
+            },
+            {
+              "id": "FAN",
+              "x": 0.7136,
+              "y": 0.388,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.3775,
+              "y": 0.8628,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.6493,
+              "y": 0.7166,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/19.webp",
+          "yaw": 285.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5541,
+              "y": 0.7007,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5401,
+              "y": 0.6866,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4735,
+              "y": 0.7549,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4809,
+              "y": 0.8015,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.5278,
+              "y": 0.4243,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.2437,
+              "y": 0.46,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.6466,
+              "y": 0.4761,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.534,
+              "y": 0.4238,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4732,
+              "y": 0.4397,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.5515,
+              "y": 0.5009,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.5276,
+              "y": 0.273,
+              "visible": false
+            },
+            {
+              "id": "FAN",
+              "x": 0.666,
+              "y": 0.3932,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.3102,
+              "y": 0.8477,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.7049,
+              "y": 0.7302,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/20.webp",
+          "yaw": 300.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5564,
+              "y": 0.7048,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5493,
+              "y": 0.6898,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4678,
+              "y": 0.7525,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4701,
+              "y": 0.7994,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.5717,
+              "y": 0.4259,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.2396,
+              "y": 0.4504,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.5896,
+              "y": 0.4809,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.5838,
+              "y": 0.4258,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4815,
+              "y": 0.4389,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.5947,
+              "y": 0.5041,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.5718,
+              "y": 0.2736,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.603,
+              "y": 0.397,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.2607,
+              "y": 0.8276,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.7509,
+              "y": 0.7483,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/21.webp",
+          "yaw": 315.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5548,
+              "y": 0.7089,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5554,
+              "y": 0.6936,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4644,
+              "y": 0.7498,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4614,
+              "y": 0.7964,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.6121,
+              "y": 0.429,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.253,
+              "y": 0.4413,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.524,
+              "y": 0.4833,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.6296,
+              "y": 0.4293,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4909,
+              "y": 0.4384,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.6332,
+              "y": 0.5092,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.6124,
+              "y": 0.2745,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.5299,
+              "y": 0.3989,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.2319,
+              "y": 0.8045,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.7839,
+              "y": 0.7702,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/22.webp",
+          "yaw": 330.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5494,
+              "y": 0.7128,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5577,
+              "y": 0.6977,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4634,
+              "y": 0.7468,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4555,
+              "y": 0.7927,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.6466,
+              "y": 0.4333,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.2813,
+              "y": 0.4333,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.4561,
+              "y": 0.4829,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.6689,
+              "y": 0.4343,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5009,
+              "y": 0.4383,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.6645,
+              "y": 0.516,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.6472,
+              "y": 0.2758,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.4539,
+              "y": 0.3987,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.2239,
+              "y": 0.7808,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.8,
+              "y": 0.7952,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/strawberry/23.webp",
+          "yaw": 345.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5406,
+              "y": 0.7162,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5562,
+              "y": 0.7019,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4649,
+              "y": 0.744,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4527,
+              "y": 0.7887,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.673,
+              "y": 0.4388,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.3214,
+              "y": 0.4267,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.3925,
+              "y": 0.4798,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.6991,
+              "y": 0.4406,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5109,
+              "y": 0.4385,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.6865,
+              "y": 0.5242,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.6739,
+              "y": 0.2776,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.3824,
+              "y": 0.3964,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.2349,
+              "y": 0.7581,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.7959,
+              "y": 0.8219,
+              "visible": true
+            }
+          ]
+        }
+      ],
+      "LETTUCE": [
+        {
+          "file": "spin/lettuce/00.webp",
+          "yaw": 0.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5287,
+              "y": 0.7189,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5507,
+              "y": 0.7058,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4688,
+              "y": 0.7413,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4531,
+              "y": 0.7847,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.6891,
+              "y": 0.4451,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.3704,
+              "y": 0.4217,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.3389,
+              "y": 0.4743,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.7177,
+              "y": 0.448,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5201,
+              "y": 0.439,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.6969,
+              "y": 0.5334,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.6902,
+              "y": 0.2796,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.3224,
+              "y": 0.3922,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.2622,
+              "y": 0.7379,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.7692,
+              "y": 0.8484,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/01.webp",
+          "yaw": 15.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5148,
+              "y": 0.7205,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5416,
+              "y": 0.7093,
+              "visible": true
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4747,
+              "y": 0.7391,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4567,
+              "y": 0.7808,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.6931,
+              "y": 0.452,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.4253,
+              "y": 0.4184,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.2997,
+              "y": 0.4672,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.7224,
+              "y": 0.4561,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5281,
+              "y": 0.4398,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.6941,
+              "y": 0.5431,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.6943,
+              "y": 0.2817,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.2785,
+              "y": 0.3867,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.3025,
+              "y": 0.721,
+              "visible": false
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.7193,
+              "y": 0.8722,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/02.webp",
+          "yaw": 30.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4997,
+              "y": 0.7211,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5295,
+              "y": 0.7119,
+              "visible": true
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4823,
+              "y": 0.7374,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4632,
+              "y": 0.7774,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.6834,
+              "y": 0.4591,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.4835,
+              "y": 0.417,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.2769,
+              "y": 0.4591,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.7115,
+              "y": 0.4643,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5342,
+              "y": 0.4409,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.6771,
+              "y": 0.5525,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.6847,
+              "y": 0.2839,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.2533,
+              "y": 0.3805,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.3525,
+              "y": 0.708,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.6485,
+              "y": 0.8907,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/03.webp",
+          "yaw": 45.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4847,
+              "y": 0.7205,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5152,
+              "y": 0.7136,
+              "visible": true
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.491,
+              "y": 0.7363,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.472,
+              "y": 0.7747,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.6599,
+              "y": 0.4656,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.5424,
+              "y": 0.4174,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.271,
+              "y": 0.4507,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.6841,
+              "y": 0.4721,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5381,
+              "y": 0.4422,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.646,
+              "y": 0.5609,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.6612,
+              "y": 0.286,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.2469,
+              "y": 0.3741,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.4091,
+              "y": 0.6992,
+              "visible": false
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.5624,
+              "y": 0.9015,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/04.webp",
+          "yaw": 60.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4708,
+              "y": 0.7188,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4997,
+              "y": 0.7142,
+              "visible": true
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5003,
+              "y": 0.736,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4827,
+              "y": 0.7727,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.6233,
+              "y": 0.4712,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.5994,
+              "y": 0.4196,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.2807,
+              "y": 0.4426,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.6413,
+              "y": 0.4786,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5394,
+              "y": 0.4436,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.6026,
+              "y": 0.5676,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.6244,
+              "y": 0.2877,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.2578,
+              "y": 0.368,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.4697,
+              "y": 0.6947,
+              "visible": false
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.4697,
+              "y": 0.9032,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/05.webp",
+          "yaw": 75.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.459,
+              "y": 0.7161,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4843,
+              "y": 0.7136,
+              "visible": true
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5096,
+              "y": 0.7364,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4944,
+              "y": 0.7718,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.5759,
+              "y": 0.4751,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.6521,
+              "y": 0.4237,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.304,
+              "y": 0.4354,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.5858,
+              "y": 0.4833,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5381,
+              "y": 0.4449,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.55,
+              "y": 0.5717,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.5768,
+              "y": 0.289,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.2836,
+              "y": 0.3625,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.5315,
+              "y": 0.6948,
+              "visible": false
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.3802,
+              "y": 0.8955,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/06.webp",
+          "yaw": 90.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4503,
+              "y": 0.7127,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4701,
+              "y": 0.7119,
+              "visible": true
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5182,
+              "y": 0.7375,
+              "visible": false
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5065,
+              "y": 0.7718,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.5218,
+              "y": 0.4771,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.6975,
+              "y": 0.4294,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.3384,
+              "y": 0.4294,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.5222,
+              "y": 0.4855,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5341,
+              "y": 0.4462,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.4929,
+              "y": 0.5729,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.5223,
+              "y": 0.2896,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.3214,
+              "y": 0.358,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.592,
+              "y": 0.6993,
+              "visible": false
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.3033,
+              "y": 0.8794,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/07.webp",
+          "yaw": 105.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4451,
+              "y": 0.7088,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.458,
+              "y": 0.7092,
+              "visible": true
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5257,
+              "y": 0.7392,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5182,
+              "y": 0.7729,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.4656,
+              "y": 0.4769,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.7329,
+              "y": 0.4367,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.3811,
+              "y": 0.4248,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.4564,
+              "y": 0.4851,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5276,
+              "y": 0.4473,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.4363,
+              "y": 0.571,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.4658,
+              "y": 0.2895,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.3681,
+              "y": 0.3545,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.6486,
+              "y": 0.7082,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.2456,
+              "y": 0.8571,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/08.webp",
+          "yaw": 120.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4437,
+              "y": 0.7046,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4491,
+              "y": 0.7057,
+              "visible": true
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5315,
+              "y": 0.7415,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5287,
+              "y": 0.7748,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.4126,
+              "y": 0.4744,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.755,
+              "y": 0.4452,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.4296,
+              "y": 0.4217,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.3949,
+              "y": 0.482,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5193,
+              "y": 0.4482,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.3857,
+              "y": 0.5662,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.4124,
+              "y": 0.2887,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.421,
+              "y": 0.3522,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.6984,
+              "y": 0.7213,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.2107,
+              "y": 0.8313,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/09.webp",
+          "yaw": 135.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4461,
+              "y": 0.7006,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4437,
+              "y": 0.7017,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5352,
+              "y": 0.7441,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5374,
+              "y": 0.7776,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.3674,
+              "y": 0.47,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.7609,
+              "y": 0.4546,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.4814,
+              "y": 0.4203,
+              "visible": false
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.3431,
+              "y": 0.4767,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5095,
+              "y": 0.4487,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.3451,
+              "y": 0.559,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.3668,
+              "y": 0.2874,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.4774,
+              "y": 0.3511,
+              "visible": false
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.7385,
+              "y": 0.7383,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.199,
+              "y": 0.8045,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/10.webp",
+          "yaw": 150.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4521,
+              "y": 0.6968,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4423,
+              "y": 0.6975,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5366,
+              "y": 0.747,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5436,
+              "y": 0.7811,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.3336,
+              "y": 0.4642,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.7483,
+              "y": 0.4642,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.534,
+              "y": 0.4205,
+              "visible": false
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.3051,
+              "y": 0.4696,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.499,
+              "y": 0.4489,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.3174,
+              "y": 0.5502,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.3327,
+              "y": 0.2856,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.5348,
+              "y": 0.3512,
+              "visible": false
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.7654,
+              "y": 0.7586,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.2084,
+              "y": 0.7787,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/11.webp",
+          "yaw": 165.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4612,
+              "y": 0.6937,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4448,
+              "y": 0.6934,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5354,
+              "y": 0.7499,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.547,
+              "y": 0.785,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.3132,
+              "y": 0.4575,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.7161,
+              "y": 0.4733,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.5851,
+              "y": 0.4225,
+              "visible": false
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.2831,
+              "y": 0.4617,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4886,
+              "y": 0.4486,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.3039,
+              "y": 0.5407,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.3121,
+              "y": 0.2835,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.5907,
+              "y": 0.3526,
+              "visible": false
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.7761,
+              "y": 0.7813,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.2359,
+              "y": 0.7555,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/12.webp",
+          "yaw": 180.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4728,
+              "y": 0.6913,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.451,
+              "y": 0.6897,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5319,
+              "y": 0.7527,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5472,
+              "y": 0.789,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.3067,
+              "y": 0.4505,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.6651,
+              "y": 0.481,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.6322,
+              "y": 0.426,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.2774,
+              "y": 0.4534,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4791,
+              "y": 0.4481,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.3045,
+              "y": 0.531,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.3055,
+              "y": 0.2813,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.6425,
+              "y": 0.3552,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.7677,
+              "y": 0.805,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.2778,
+              "y": 0.736,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/13.webp",
+          "yaw": 195.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.4861,
+              "y": 0.6898,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4603,
+              "y": 0.6865,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.526,
+              "y": 0.755,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5442,
+              "y": 0.793,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.3135,
+              "y": 0.4436,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.5985,
+              "y": 0.4865,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.6727,
+              "y": 0.431,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.2869,
+              "y": 0.4455,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.471,
+              "y": 0.4472,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.318,
+              "y": 0.522,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.3123,
+              "y": 0.2791,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.6876,
+              "y": 0.3589,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.7385,
+              "y": 0.828,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.3304,
+              "y": 0.7208,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/14.webp",
+          "yaw": 210.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5003,
+              "y": 0.6893,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4722,
+              "y": 0.6841,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5184,
+              "y": 0.7568,
+              "visible": false
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.538,
+              "y": 0.7966,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.3321,
+              "y": 0.4374,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.5221,
+              "y": 0.489,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.7041,
+              "y": 0.4374,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.3097,
+              "y": 0.4384,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.465,
+              "y": 0.446,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.3425,
+              "y": 0.5141,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.331,
+              "y": 0.2772,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.723,
+              "y": 0.3636,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.6886,
+              "y": 0.8481,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.3906,
+              "y": 0.7103,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/15.webp",
+          "yaw": 225.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5144,
+              "y": 0.6899,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.4858,
+              "y": 0.6826,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.5094,
+              "y": 0.758,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5292,
+              "y": 0.7996,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.3606,
+              "y": 0.4322,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.4435,
+              "y": 0.4883,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.7237,
+              "y": 0.4449,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.3432,
+              "y": 0.4325,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4615,
+              "y": 0.4447,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.3758,
+              "y": 0.5078,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.3596,
+              "y": 0.2755,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.7459,
+              "y": 0.3693,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.621,
+              "y": 0.8631,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.4552,
+              "y": 0.7046,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/16.webp",
+          "yaw": 240.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5277,
+              "y": 0.6914,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5003,
+              "y": 0.6821,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4997,
+              "y": 0.7583,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5182,
+              "y": 0.8017,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.3966,
+              "y": 0.4282,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.3706,
+              "y": 0.4844,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.729,
+              "y": 0.4531,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.3849,
+              "y": 0.428,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4606,
+              "y": 0.4433,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.4156,
+              "y": 0.5031,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.3958,
+              "y": 0.2743,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.7532,
+              "y": 0.3755,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.5412,
+              "y": 0.8711,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.5217,
+              "y": 0.7037,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/17.webp",
+          "yaw": 255.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5392,
+              "y": 0.6938,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5147,
+              "y": 0.6826,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.49,
+              "y": 0.7579,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.5059,
+              "y": 0.8027,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.438,
+              "y": 0.4254,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.3102,
+              "y": 0.4779,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.7181,
+              "y": 0.4615,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.4322,
+              "y": 0.425,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4624,
+              "y": 0.442,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.4597,
+              "y": 0.5004,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.4373,
+              "y": 0.2734,
+              "visible": false
+            },
+            {
+              "id": "FAN",
+              "x": 0.7429,
+              "y": 0.3819,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.4571,
+              "y": 0.871,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.5872,
+              "y": 0.7077,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/18.webp",
+          "yaw": 270.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5482,
+              "y": 0.697,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5283,
+              "y": 0.6842,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4811,
+              "y": 0.7567,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4932,
+              "y": 0.8027,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.4825,
+              "y": 0.4241,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.2673,
+              "y": 0.4694,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.6904,
+              "y": 0.4694,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.4827,
+              "y": 0.4236,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4667,
+              "y": 0.4407,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.5057,
+              "y": 0.4996,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.482,
+              "y": 0.273,
+              "visible": false
+            },
+            {
+              "id": "FAN",
+              "x": 0.7136,
+              "y": 0.388,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.3775,
+              "y": 0.8628,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.6493,
+              "y": 0.7166,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/19.webp",
+          "yaw": 285.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5541,
+              "y": 0.7007,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5401,
+              "y": 0.6866,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4735,
+              "y": 0.7549,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4809,
+              "y": 0.8015,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.5278,
+              "y": 0.4243,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.2437,
+              "y": 0.46,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.6466,
+              "y": 0.4761,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.534,
+              "y": 0.4238,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4732,
+              "y": 0.4397,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.5515,
+              "y": 0.5009,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.5276,
+              "y": 0.273,
+              "visible": false
+            },
+            {
+              "id": "FAN",
+              "x": 0.666,
+              "y": 0.3932,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.3102,
+              "y": 0.8477,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.7049,
+              "y": 0.7302,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/20.webp",
+          "yaw": 300.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5564,
+              "y": 0.7048,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5493,
+              "y": 0.6898,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4678,
+              "y": 0.7525,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4701,
+              "y": 0.7994,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.5717,
+              "y": 0.4259,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.2396,
+              "y": 0.4504,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.5896,
+              "y": 0.4809,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.5838,
+              "y": 0.4258,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4815,
+              "y": 0.4389,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.5947,
+              "y": 0.5041,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.5718,
+              "y": 0.2736,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.603,
+              "y": 0.397,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.2607,
+              "y": 0.8276,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.7509,
+              "y": 0.7483,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/21.webp",
+          "yaw": 315.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5548,
+              "y": 0.7089,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5554,
+              "y": 0.6936,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4644,
+              "y": 0.7498,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4614,
+              "y": 0.7964,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.6121,
+              "y": 0.429,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.253,
+              "y": 0.4413,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.524,
+              "y": 0.4833,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.6296,
+              "y": 0.4293,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.4909,
+              "y": 0.4384,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.6332,
+              "y": 0.5092,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.6124,
+              "y": 0.2745,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.5299,
+              "y": 0.3989,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.2319,
+              "y": 0.8045,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.7839,
+              "y": 0.7702,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/22.webp",
+          "yaw": 330.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5494,
+              "y": 0.7128,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5577,
+              "y": 0.6977,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4634,
+              "y": 0.7468,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4555,
+              "y": 0.7927,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.6466,
+              "y": 0.4333,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.2813,
+              "y": 0.4333,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.4561,
+              "y": 0.4829,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.6689,
+              "y": 0.4343,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5009,
+              "y": 0.4383,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.6645,
+              "y": 0.516,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.6472,
+              "y": 0.2758,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.4539,
+              "y": 0.3987,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.2239,
+              "y": 0.7808,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.8,
+              "y": 0.7952,
+              "visible": true
+            }
+          ]
+        },
+        {
+          "file": "spin/lettuce/23.webp",
+          "yaw": 345.0,
+          "hotspots": [
+            {
+              "id": "SENSOR_PH",
+              "x": 0.5406,
+              "y": 0.7162,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_TDS",
+              "x": 0.5562,
+              "y": 0.7019,
+              "visible": false
+            },
+            {
+              "id": "RESERVOIR",
+              "x": 0.4649,
+              "y": 0.744,
+              "visible": true
+            },
+            {
+              "id": "WATER_PUMP",
+              "x": 0.4527,
+              "y": 0.7887,
+              "visible": false
+            },
+            {
+              "id": "UV_LIGHT",
+              "x": 0.673,
+              "y": 0.4388,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_2",
+              "x": 0.3214,
+              "y": 0.4267,
+              "visible": true
+            },
+            {
+              "id": "UV_LIGHT_3",
+              "x": 0.3925,
+              "y": 0.4798,
+              "visible": true
+            },
+            {
+              "id": "CONTROL_UNIT",
+              "x": 0.6991,
+              "y": 0.4406,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_SOIL",
+              "x": 0.5109,
+              "y": 0.4385,
+              "visible": false
+            },
+            {
+              "id": "SENSOR_CLIMATE",
+              "x": 0.6865,
+              "y": 0.5242,
+              "visible": true
+            },
+            {
+              "id": "SENSOR_LIGHT",
+              "x": 0.6739,
+              "y": 0.2776,
+              "visible": true
+            },
+            {
+              "id": "FAN",
+              "x": 0.3824,
+              "y": 0.3964,
+              "visible": true
+            },
+            {
+              "id": "HUMIDIFIER",
+              "x": 0.2349,
+              "y": 0.7581,
+              "visible": true
+            },
+            {
+              "id": "DOSERS",
+              "x": 0.7959,
+              "y": 0.8219,
+              "visible": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "author": "Sebastián López Osorno",
+  "company": "SmartPotTech"
+}
