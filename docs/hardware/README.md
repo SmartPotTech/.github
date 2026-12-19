@@ -20,7 +20,7 @@ Four hydroponic garden designs that the SmartPot platform drives through one con
 | `SP-RFT` | Floating raft (DWC) | `RAFT` | Lettuce, basil | [SP-HW-04](plans/SP-HW-04_SP-RFT.pdf) |
 | `SP-CTL` | Control unit (shared) | — | — | [SP-HW-05](plans/SP-HW-05_SP-CTL.pdf) |
 
-Every system carries the same sensors and actuators as the firmware and the API: `WATER_PUMP`, `UV_LIGHT`, `FAN`, `HUMIDIFIER`, `PH_DOSER` and `NUTRIENT_DOSER`. The sensors report `temperature`, `humidity`, `atmosphere`, `brightness`, `ph`, `tds` and `soilMoisture`. In the raft, the air pump runs on the `WATER_PUMP` channel.
+Every system carries the same sensors and actuators as the firmware and the API: `WATER_PUMP`, `UV_LIGHT`, `FAN`, `HUMIDIFIER`, `PH_DOSER` and `NUTRIENT_DOSER`. The sensors report `temperature`, `humidity`, `atmosphere`, `brightness`, `ph` and `tds`; the pot and the tower also carry a capacitive substrate moisture probe (`soilMoisture`), which the NFT rack and the raft do not need because they grow without substrate. In the raft, the air pump runs on the `WATER_PUMP` channel.
 
 ## Contents
 
@@ -72,11 +72,15 @@ Requirements: Blender 5.3 (CUDA or OptiX recommended), ffmpeg, ImageMagick and t
 cd docs/hardware
 # One job per Blender process; existing outputs are skipped (use --force to redo them)
 python blender/render_all.py
+# A second runner can share the queue: Cycles jobs (stills, web) on the CPU while the GPU renders the EEVEE videos
+SMARTPOT_DEVICE=CPU SMARTPOT_THREADS=16 python blender/render_all.py --only web
 # A single job
 blender -b --factory-startup -P blender/build.py -- --system nft --save --stills --details --plan
 blender -b --factory-startup -P blender/build.py -- --system nft --ad --video-res 1920x1080
 # Sheets (after --plan, --stills and --assembly)
 python blender/make_plans.py
+# Re-encode a commercial (captions and preview) from its frames, without Blender
+python blender/reencode_ad.py nft
 ```
 
 `build/` holds the intermediate files (frames, orthographic views, sheet sources) and is not versioned. `--quick` renders a small, fast version to check a scene, and `--frames 30,120` renders only those frames of an animated mode.
@@ -99,7 +103,7 @@ Cuatro diseños de jardín hidropónico que la plataforma SmartPot maneja con un
 | `SP-RFT` | Balsa flotante (DWC) | `RAFT` | Lechuga, albahaca | [SP-HW-04](plans/SP-HW-04_SP-RFT.pdf) |
 | `SP-CTL` | Unidad de control (común) | — | — | [SP-HW-05](plans/SP-HW-05_SP-CTL.pdf) |
 
-Todos los sistemas llevan los mismos sensores y actuadores que el firmware y la API: `WATER_PUMP`, `UV_LIGHT`, `FAN`, `HUMIDIFIER`, `PH_DOSER` y `NUTRIENT_DOSER`. Los sensores reportan `temperature`, `humidity`, `atmosphere`, `brightness`, `ph`, `tds` y `soilMoisture`. En la balsa, la bomba de aire va en el canal `WATER_PUMP`.
+Todos los sistemas llevan los mismos sensores y actuadores que el firmware y la API: `WATER_PUMP`, `UV_LIGHT`, `FAN`, `HUMIDIFIER`, `PH_DOSER` y `NUTRIENT_DOSER`. Los sensores reportan `temperature`, `humidity`, `atmosphere`, `brightness`, `ph` y `tds`; la maceta y la torre llevan además una sonda capacitiva de humedad del sustrato (`soilMoisture`), que el rack NFT y la balsa no necesitan porque cultivan sin sustrato. En la balsa, la bomba de aire va en el canal `WATER_PUMP`.
 
 ## Contenido
 
@@ -151,11 +155,15 @@ Requisitos: Blender 5.3 (recomendado con CUDA u OptiX), ffmpeg, ImageMagick y ty
 cd docs/hardware
 # Un trabajo por proceso de Blender; lo que ya existe se omite (--force para rehacerlo)
 python blender/render_all.py
+# Un segundo carril puede compartir la cola: trabajos de Cycles (fotos, web) en la CPU mientras la GPU hace los videos EEVEE
+SMARTPOT_DEVICE=CPU SMARTPOT_THREADS=16 python blender/render_all.py --only web
 # Un trabajo suelto
 blender -b --factory-startup -P blender/build.py -- --system nft --save --stills --details --plan
 blender -b --factory-startup -P blender/build.py -- --system nft --ad --video-res 1920x1080
 # Láminas (después de --plan, --stills y --assembly)
 python blender/make_plans.py
+# Volver a codificar un comercial (rótulos y vista previa) desde sus cuadros, sin Blender
+python blender/reencode_ad.py nft
 ```
 
 `build/` guarda los intermedios (cuadros, vistas ortogonales, fuentes de las láminas) y no se versiona. `--quick` hace una versión pequeña y rápida para revisar una escena, y `--frames 30,120` renderiza solo esos cuadros de un modo animado.
