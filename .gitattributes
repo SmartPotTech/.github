@@ -9,3 +9,6 @@
 *.docx binary
 *.pdf binary
 *.png binary
+# Videos de hardware en Git LFS (MP4 y vistas previas animadas)
+docs/hardware/videos/*.mp4 filter=lfs diff=lfs merge=lfs -text
+docs/hardware/videos/*.webp filter=lfs diff=lfs merge=lfs -text
