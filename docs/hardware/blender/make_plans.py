@@ -299,28 +299,40 @@ def details_for(code):
     return out
 
 
-def draw_details(sheet, code, area):
-    """Detalles ilustrativos en el espacio que dejan libre las vistas."""
+def png_size(path):
+    """Ancho y alto de un PNG leyendo su cabecera IHDR."""
+    with open(path, "rb") as fh:
+        head = fh.read(24)
+    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
+
+def draw_details(sheet, code, area, max_w=82.0):
+    """Detalles ilustrativos en el espacio que dejan libre las vistas, a tamaño moderado y centrados."""
     items = details_for(code)
     ax, ay, aw, ah = area
     if not items or aw < 40 or ah < 40:
         return
     vertical = ah / aw >= 1.0
     n = len(items)
-    gap = 4.0
+    gap, cap, head = 5.0, 7.0, 7.0
+    ratio = max(h / w for w, h in (png_size(path) for path, *_ in items))
     if vertical:
-        cw, ch = aw, min((ah - gap * (n - 1)) / n, aw * 0.85 + 7)
+        cw = min(aw, max_w, (ah - head - gap * (n - 1)) / n / ratio - cap / ratio)
     else:
-        ch = min(ah, (aw - gap * (n - 1)) / n * 0.8 + 7)
-        cw = min((aw - gap * (n - 1)) / n, (ch - 7) / 0.8)
+        cw = min((aw - gap * (n - 1)) / n, max_w, (ah - head - cap) / ratio)
+    ch = cw * ratio + cap
+    total_w = cw if vertical else n * cw + (n - 1) * gap
+    total_h = head + (n * ch + (n - 1) * gap if vertical else ch)
+    x0 = ax + (aw - total_w) / 2
+    y0 = ay + (ah - total_h) / 2
     sheet.text(
-        ax, ay, aw, 5, label("DETALLES (SIN ESCALA) / DETAILS (NOT TO SCALE)", 6, LEAF_700, "bold"), "left + top"
+        x0, y0, total_w, 5, label("DETALLES (SIN ESCALA) / DETAILS (NOT TO SCALE)", 6, LEAF_700, "bold"), "left + top"
     )
     for i, (path, es, en) in enumerate(items):
         img = jpeg(path, 900)
-        x = ax if vertical else ax + i * (cw + gap)
-        y = ay + 6 + (i * (ch + gap) if vertical else 0)
-        sheet.rect(x, y, cw, ch - 7, 0.3, color=LINE)
+        x = x0 if vertical else x0 + i * (cw + gap)
+        y = y0 + head + (i * (ch + gap) if vertical else 0)
+        sheet.rect(x, y, cw, ch - cap, 0.3, color=LINE)
         image_cell(sheet, x, y, cw, ch, img, es, en)
 
 
@@ -427,7 +439,7 @@ def bom_table(rows, width, head=("Cant.", "Descripción / Description", "Especif
         cells.append("table.cell({}{})".format(bilingual(es, en, 5.9, 0.35), fill))
         cells.append("table.cell({}{})".format(label(spec_text, 5.6, INK), fill))
     return (
-        "block(width: {}, table(columns: (9mm, 1fr, 34mm), inset: (x: 1.2mm, y: 0.9mm), align: left + horizon, "
+        "block(width: {}, table(columns: (9mm, 1fr, 34mm), inset: (x: 1.2mm, y: 0.75mm), align: left + horizon, "
         'stroke: 0.3pt + rgb("{}"), {}))'
     ).format(mm(width), LINE, ", ".join(cells))
 
@@ -555,9 +567,15 @@ def page_general(system):
         "center + horizon",
     )
     sheet.line(SPLIT, FRAME[1] + 82, FRAME[2], FRAME[1] + 82, 0.3)
-    sheet.place(x, FRAME[1] + 85, bom_table(spec.BOM[key], w))
+    # Lista de materiales y notas en un solo flujo: las notas siguen a la tabla sea cual sea su largo.
     notes = spec.NOTES[key]
-    sheet.place(x, FRAME[3] - TB_H - 52, notes_block(notes["es"], notes["en"], w, GENERAL_NOTES))
+    sheet.place(
+        x,
+        FRAME[1] + 85,
+        "stack(spacing: 4mm, {}, {})".format(
+            bom_table(spec.BOM[key], w), notes_block(notes["es"], notes["en"], w, GENERAL_NOTES)
+        ),
+    )
     es, en = crops_text(system)
     title_block(
         sheet,
