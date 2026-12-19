@@ -37,7 +37,9 @@ def calculate_percentiles(latencies: List[float]) -> dict:
     }
 
 
-def query_worker(base_url: str, token: str, duration_sec: int) -> List[Tuple[float, int]]:
+def query_worker(
+    base_url: str, token: str, duration_sec: int
+) -> List[Tuple[float, int]]:
     results = []
     end_time = time.monotonic() + duration_sec
     metrics = ["ph", "temperature", "humidity", "brightness", "soilMoisture"]
@@ -68,19 +70,26 @@ def query_worker(base_url: str, token: str, duration_sec: int) -> List[Tuple[flo
 
 
 def run_stress_test(base_url: str, token: str, workers: int, duration_sec: int):
-    print("================================================================================")
+    print(
+        "================================================================================"
+    )
     print("  SmartPot Time-Series Query & API Stress Harness")
     print(f"  Target: {base_url}")
     print(f"  Concurrency: {workers} concurrent workers")
     print(f"  Duration: {duration_sec} seconds")
-    print("================================================================================\n")
+    print(
+        "================================================================================\n"
+    )
 
     start_total = time.perf_counter()
     all_latencies = []
     status_counts = {}
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
-        futures = [executor.submit(query_worker, base_url, token, duration_sec) for _ in range(workers)]
+        futures = [
+            executor.submit(query_worker, base_url, token, duration_sec)
+            for _ in range(workers)
+        ]
         for fut in concurrent.futures.as_completed(futures):
             worker_res = fut.result()
             for lat, code in worker_res:
@@ -106,13 +115,17 @@ def run_stress_test(base_url: str, token: str, workers: int, duration_sec: int):
         pct = (count / total_reqs) * 100 if total_reqs > 0 else 0
         print(f"  Status {code}: {count} ({pct:.1f}%)")
 
-    success_rate = (status_counts.get(200, 0) / total_reqs) * 100 if total_reqs > 0 else 0
+    success_rate = (
+        (status_counts.get(200, 0) / total_reqs) * 100 if total_reqs > 0 else 0
+    )
     print(f"\nSuccess Rate:        {success_rate:.2f}%")
 
 
 def get_demo_token(base_url: str) -> str:
     url = f"{base_url}/api/v1/auth/login"
-    data = json.dumps({"email": "demo@smartpot.app", "password": "SmartPot2026"}).encode()
+    data = json.dumps(
+        {"email": "demo@smartpot.app", "password": "SmartPot2026"}
+    ).encode()
     req = urllib.request.Request(url, data=data, method="POST")
     req.add_header("Content-Type", "application/json")
     with urllib.request.urlopen(req, timeout=10) as resp:
@@ -122,7 +135,11 @@ def get_demo_token(base_url: str) -> str:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Stress Test SmartPot Time-Series API")
-    parser.add_argument("--url", default="http://localhost:8091", help="API local (solo 127.0.0.1, localhost o ::1)")
+    parser.add_argument(
+        "--url",
+        default="http://localhost:8091",
+        help="API local (solo 127.0.0.1, localhost o ::1)",
+    )
     parser.add_argument("--workers", type=int, default=25, help="Hilos concurrentes")
     parser.add_argument("--duration", type=int, default=15, help="Duración en segundos")
     args = parser.parse_args()

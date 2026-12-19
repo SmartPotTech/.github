@@ -42,7 +42,13 @@ class AIAuditHarness:
         }
         self.token: Optional[str] = None
 
-    def request(self, method: str, path: str, body: Optional[dict] = None, token: Optional[str] = None) -> Tuple[int, Any, float, dict]:
+    def request(
+        self,
+        method: str,
+        path: str,
+        body: Optional[dict] = None,
+        token: Optional[str] = None,
+    ) -> Tuple[int, Any, float, dict]:
         data = json.dumps(body).encode() if body is not None else None
         req = urllib.request.Request(f"{self.base_url}{path}", data=data, method=method)
         req.add_header("Content-Type", "application/json")
@@ -56,7 +62,12 @@ class AIAuditHarness:
             with urllib.request.urlopen(req, timeout=15) as resp:
                 elapsed = (time.perf_counter() - start) * 1000.0
                 raw = resp.read()
-                return resp.status, (json.loads(raw) if raw else None), elapsed, dict(resp.headers)
+                return (
+                    resp.status,
+                    (json.loads(raw) if raw else None),
+                    elapsed,
+                    dict(resp.headers),
+                )
         except urllib.error.HTTPError as err:
             elapsed = (time.perf_counter() - start) * 1000.0
             raw = err.read()
@@ -69,32 +80,62 @@ class AIAuditHarness:
             elapsed = (time.perf_counter() - start) * 1000.0
             return 599, {"error": str(e)}, elapsed, {}
 
-    def log_check(self, category: str, name: str, passed: bool, details: str, latency_ms: float = 0.0):
-        self.report["checks"].append({
-            "category": category,
-            "name": name,
-            "passed": passed,
-            "details": details,
-            "latency_ms": round(latency_ms, 2),
-        })
+    def log_check(
+        self,
+        category: str,
+        name: str,
+        passed: bool,
+        details: str,
+        latency_ms: float = 0.0,
+    ):
+        self.report["checks"].append(
+            {
+                "category": category,
+                "name": name,
+                "passed": passed,
+                "details": details,
+                "latency_ms": round(latency_ms, 2),
+            }
+        )
 
     def run_audit(self) -> bool:
         # 1. Health & Infrastructure
         s, health, lat, _ = self.request("GET", "/health")
-        h_ok = s == 200 and health.get("status") == "UP" and all(health.get(k) == "UP" for k in ("database", "broker", "cache", "ai", "simulator"))
-        self.log_check("INFRA", "Healthcheck 8 Subsystems", h_ok, f"Status: {health.get('status')}", lat)
+        h_ok = (
+            s == 200
+            and health.get("status") == "UP"
+            and all(
+                health.get(k) == "UP"
+                for k in ("database", "broker", "cache", "ai", "simulator")
+            )
+        )
+        self.log_check(
+            "INFRA",
+            "Healthcheck 8 Subsystems",
+            h_ok,
+            f"Status: {health.get('status')}",
+            lat,
+        )
 
         # 2. Auth & Session Guard
         s, b, lat, _ = self.request("GET", "/api/v1/crops")
         guard_ok = s == 401 and "Inicia sesión" in (b or {}).get("message", "")
-        self.log_check("APPSEC", "Unauthenticated Guard 401", guard_ok, "Auth guard verified", lat)
+        self.log_check(
+            "APPSEC", "Unauthenticated Guard 401", guard_ok, "Auth guard verified", lat
+        )
 
         # 3. Login Demo
-        s, b, lat, _ = self.request("POST", "/api/v1/auth/login", {"email": "demo@smartpot.app", "password": "SmartPot2026"})
+        s, b, lat, _ = self.request(
+            "POST",
+            "/api/v1/auth/login",
+            {"email": "demo@smartpot.app", "password": "SmartPot2026"},
+        )
         login_ok = s == 200 and "token" in (b or {})
         if login_ok:
             self.token = b["token"]
-        self.log_check("AUTH", "Demo Seed Account Login", login_ok, "JWT Token acquired", lat)
+        self.log_check(
+            "AUTH", "Demo Seed Account Login", login_ok, "JWT Token acquired", lat
+        )
 
         if not self.token:
             self.report["overall_status"] = "REJECTED"
@@ -104,38 +145,87 @@ class AIAuditHarness:
         fake_oid = "66f5a1000000000000000999"
         s, b, lat, _ = self.request("GET", f"/api/v1/crops/{fake_oid}")
         idor_ok = s == 404 and "El cultivo no existe" in (b or {}).get("message", "")
-        self.log_check("APPSEC", "BOLA/IDOR Non-Existent/Unauthorized Resource", idor_ok, "Returns 404 instead of 403", lat)
+        self.log_check(
+            "APPSEC",
+            "BOLA/IDOR Non-Existent/Unauthorized Resource",
+            idor_ok,
+            "Returns 404 instead of 403",
+            lat,
+        )
 
         # 5. SQL Injection Attack Resistance
-        sqli_payload = {"name": "' OR '1'='1", "type": "LETTUCE", "kind": "REAL", "form": "NFT"}
+        sqli_payload = {
+            "name": "' OR '1'='1",
+            "type": "LETTUCE",
+            "kind": "REAL",
+            "form": "NFT",
+        }
         s, b, lat, _ = self.request("POST", "/api/v1/crops", sqli_payload)
         sqli_ok = s == 201 and b.get("crop", {}).get("name") == "' OR '1'='1"
         created_crop_id = b.get("crop", {}).get("id") if sqli_ok else None
-        self.log_check("APPSEC", "SQL Injection Parameter Sanitization", sqli_ok, "Payload safely treated as string literal", lat)
+        self.log_check(
+            "APPSEC",
+            "SQL Injection Parameter Sanitization",
+            sqli_ok,
+            "Payload safely treated as string literal",
+            lat,
+        )
 
         # 6. Actuator Solapamiento (Conflict 409)
         if created_crop_id:
-            s, acts, _, _ = self.request("GET", f"/api/v1/crops/{created_crop_id}/actuators")
+            s, acts, _, _ = self.request(
+                "GET", f"/api/v1/crops/{created_crop_id}/actuators"
+            )
             fan = next((a for a in (acts or []) if a.get("type") == "FAN"), None)
             if fan:
-                self.request("POST", f"/api/v1/crops/{created_crop_id}/commands", {"actuatorId": fan["id"], "action": "ACTIVATE", "durationSeconds": 60})
-                s_conf, b_conf, lat, _ = self.request("POST", f"/api/v1/crops/{created_crop_id}/commands", {"actuatorId": fan["id"], "action": "DEACTIVATE"})
-                conf_ok = s_conf == 409 and "en curso" in (b_conf or {}).get("message", "")
-                self.log_check("CONTRACT", "Actuator Overlap Conflict (409)", conf_ok, "Concurrent orders blocked", lat)
+                self.request(
+                    "POST",
+                    f"/api/v1/crops/{created_crop_id}/commands",
+                    {
+                        "actuatorId": fan["id"],
+                        "action": "ACTIVATE",
+                        "durationSeconds": 60,
+                    },
+                )
+                s_conf, b_conf, lat, _ = self.request(
+                    "POST",
+                    f"/api/v1/crops/{created_crop_id}/commands",
+                    {"actuatorId": fan["id"], "action": "DEACTIVATE"},
+                )
+                conf_ok = s_conf == 409 and "en curso" in (b_conf or {}).get(
+                    "message", ""
+                )
+                self.log_check(
+                    "CONTRACT",
+                    "Actuator Overlap Conflict (409)",
+                    conf_ok,
+                    "Concurrent orders blocked",
+                    lat,
+                )
             # Cleanup
             self.request("DELETE", f"/api/v1/crops/{created_crop_id}")
 
         # 7. Latency Samples on TimescaleDB Overview
         latencies = []
         for _ in range(self.samples):
-            s, _, elapsed, _ = self.request("GET", "/api/v1/overview/series?metric=temperature&hours=6")
+            s, _, elapsed, _ = self.request(
+                "GET", "/api/v1/overview/series?metric=temperature&hours=6"
+            )
             if s == 200:
                 latencies.append(elapsed)
 
         lat_sorted = sorted(latencies)
         p50 = lat_sorted[int(0.50 * len(lat_sorted))] if lat_sorted else 0
-        p95 = lat_sorted[min(int(0.95 * len(lat_sorted)), len(lat_sorted) - 1)] if lat_sorted else 0
-        p99 = lat_sorted[min(int(0.99 * len(lat_sorted)), len(lat_sorted) - 1)] if lat_sorted else 0
+        p95 = (
+            lat_sorted[min(int(0.95 * len(lat_sorted)), len(lat_sorted) - 1)]
+            if lat_sorted
+            else 0
+        )
+        p99 = (
+            lat_sorted[min(int(0.99 * len(lat_sorted)), len(lat_sorted) - 1)]
+            if lat_sorted
+            else 0
+        )
 
         self.report["metrics"] = {
             "samples": len(latencies),
@@ -149,9 +239,22 @@ class AIAuditHarness:
         p95_ok = p95 <= 50.0
 
         self.report["quality_gates"] = [
-            {"gate": "GATE-1", "name": "REST Contract Parity", "passed": all_checks_passed},
-            {"gate": "GATE-2", "name": "AppSec Resilience (BOLA, SQLi, 401)", "passed": idor_ok and sqli_ok and guard_ok},
-            {"gate": "GATE-3", "name": "Time-Series Query p95 <= 50ms", "passed": p95_ok, "value": f"{p95:.2f} ms"},
+            {
+                "gate": "GATE-1",
+                "name": "REST Contract Parity",
+                "passed": all_checks_passed,
+            },
+            {
+                "gate": "GATE-2",
+                "name": "AppSec Resilience (BOLA, SQLi, 401)",
+                "passed": idor_ok and sqli_ok and guard_ok,
+            },
+            {
+                "gate": "GATE-3",
+                "name": "Time-Series Query p95 <= 50ms",
+                "passed": p95_ok,
+                "value": f"{p95:.2f} ms",
+            },
         ]
 
         verdict = all(g["passed"] for g in self.report["quality_gates"])
@@ -160,10 +263,20 @@ class AIAuditHarness:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="AI QA/AppSec Audit Harness for SmartPot")
-    parser.add_argument("--target", default="http://localhost:8091", help="API local a auditar (solo 127.0.0.1, localhost o ::1)")
-    parser.add_argument("--samples", type=int, default=20, help="Latency measurement samples")
-    parser.add_argument("--json", action="store_true", help="Output pure JSON for AI agents")
+    parser = argparse.ArgumentParser(
+        description="AI QA/AppSec Audit Harness for SmartPot"
+    )
+    parser.add_argument(
+        "--target",
+        default="http://localhost:8091",
+        help="API local a auditar (solo 127.0.0.1, localhost o ::1)",
+    )
+    parser.add_argument(
+        "--samples", type=int, default=20, help="Latency measurement samples"
+    )
+    parser.add_argument(
+        "--json", action="store_true", help="Output pure JSON for AI agents"
+    )
     args = parser.parse_args()
 
     harness = AIAuditHarness(args.target, args.samples)
@@ -172,13 +285,19 @@ def main():
     if args.json:
         print(json.dumps(harness.report, indent=2, ensure_ascii=False))
     else:
-        print("================================================================================")
+        print(
+            "================================================================================"
+        )
         print("  SmartPot AI QA / AppSec Operational Audit Report")
         print(f"  Target: {harness.base_url} | Samples: {args.samples}")
-        print("================================================================================\n")
+        print(
+            "================================================================================\n"
+        )
         for c in harness.report["checks"]:
             icon = "✔" if c["passed"] else "✖"
-            print(f"  {icon} [{c['category']}] {c['name']} ({c['latency_ms']} ms): {c['details']}")
+            print(
+                f"  {icon} [{c['category']}] {c['name']} ({c['latency_ms']} ms): {c['details']}"
+            )
 
         print("\n--- Latency Metrics ---")
         for k, v in harness.report["metrics"].items():
@@ -188,11 +307,17 @@ def main():
         for g in harness.report["quality_gates"]:
             icon = "✔" if g["passed"] else "✖"
             extra = f" ({g.get('value')})" if "value" in g else ""
-            print(f"  {icon} [{g['gate']}] {g['name']}{extra}: {'APROBADO' if g['passed'] else 'RECHAZADO'}")
+            print(
+                f"  {icon} [{g['gate']}] {g['name']}{extra}: {'APROBADO' if g['passed'] else 'RECHAZADO'}"
+            )
 
-        print("\n--------------------------------------------------------------------------------")
+        print(
+            "\n--------------------------------------------------------------------------------"
+        )
         print(f"  FINAL VERDICT: {harness.report['overall_status']}")
-        print("--------------------------------------------------------------------------------\n")
+        print(
+            "--------------------------------------------------------------------------------\n"
+        )
 
     sys.exit(0 if success else 1)
 

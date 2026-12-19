@@ -68,7 +68,9 @@ def parse_percent(raw: str) -> float:
     return float(raw.strip().rstrip("%"))
 
 
-def parse_docker_stats_lines(lines: Iterable[str], prefix: str = "") -> list[ContainerMetric]:
+def parse_docker_stats_lines(
+    lines: Iterable[str], prefix: str = ""
+) -> list[ContainerMetric]:
     """Parsea líneas JSON emitidas por `docker stats --no-stream --format '{{json .}}'`."""
     metrics: list[ContainerMetric] = []
     for raw_line in lines:
@@ -110,7 +112,9 @@ def collect_docker_stats(prefix: str = "smartpot") -> list[ContainerMetric]:
         check=False,
     )
     if proc.returncode != 0:
-        detail = proc.stderr.strip() or proc.stdout.strip() or f"exit code {proc.returncode}"
+        detail = (
+            proc.stderr.strip() or proc.stdout.strip() or f"exit code {proc.returncode}"
+        )
         raise RuntimeError(f"Failed to execute docker stats: {detail}")
     return parse_docker_stats_lines(proc.stdout.splitlines(), prefix=prefix)
 
@@ -182,7 +186,11 @@ def evaluate_quality_gates(
     return results
 
 
-def render_report(metrics: list[ContainerMetric], gates: list[GateResult], baseline_total_mb: float | None = None) -> str:
+def render_report(
+    metrics: list[ContainerMetric],
+    gates: list[GateResult],
+    baseline_total_mb: float | None = None,
+) -> str:
     """Construye el reporte tabular a partir de métricas reales."""
     lines: list[str] = [
         "=== SmartPot Live Container Resource Telemetry ===",
@@ -195,16 +203,22 @@ def render_report(metrics: list[ContainerMetric], gates: list[GateResult], basel
         )
     total_mem_mb = sum(item.mem_used_mb for item in metrics)
     lines.append("-" * 72)
-    summary = f"Total containers: {len(metrics)} | Aggregate memory: {total_mem_mb:.1f} MB"
+    summary = (
+        f"Total containers: {len(metrics)} | Aggregate memory: {total_mem_mb:.1f} MB"
+    )
     if baseline_total_mb is not None and baseline_total_mb > 0:
         delta_pct = ((total_mem_mb - baseline_total_mb) / baseline_total_mb) * 100.0
-        summary += f" | Delta vs baseline ({baseline_total_mb:.1f} MB): {delta_pct:+.1f}%"
+        summary += (
+            f" | Delta vs baseline ({baseline_total_mb:.1f} MB): {delta_pct:+.1f}%"
+        )
     lines.append(summary)
     lines.append("")
     lines.append("=== Quality Gate Evaluation ===")
     for gate in gates:
         verdict = "PASS" if gate.passed else "FAIL"
-        lines.append(f"  [{verdict}] {gate.name:<26} measured={gate.measured:<12} threshold={gate.threshold}")
+        lines.append(
+            f"  [{verdict}] {gate.name:<26} measured={gate.measured:<12} threshold={gate.threshold}"
+        )
     all_ok = all(gate.passed for gate in gates)
     lines.append("")
     lines.append(f"Final Quality Gate Verdict: {'APPROVED' if all_ok else 'FAILED'}")
@@ -212,10 +226,24 @@ def render_report(metrics: list[ContainerMetric], gates: list[GateResult], basel
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Collect live SmartPot container metrics and evaluate QA gates.")
-    parser.add_argument("--prefix", default="smartpot", help="Container name prefix filter (default: smartpot)")
-    parser.add_argument("--baseline-json", type=Path, help="Optional baseline metrics JSON generated previously")
-    parser.add_argument("--output-json", type=Path, help="Optional path to persist measured metrics JSON")
+    parser = argparse.ArgumentParser(
+        description="Collect live SmartPot container metrics and evaluate QA gates."
+    )
+    parser.add_argument(
+        "--prefix",
+        default="smartpot",
+        help="Container name prefix filter (default: smartpot)",
+    )
+    parser.add_argument(
+        "--baseline-json",
+        type=Path,
+        help="Optional baseline metrics JSON generated previously",
+    )
+    parser.add_argument(
+        "--output-json",
+        type=Path,
+        help="Optional path to persist measured metrics JSON",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -228,9 +256,17 @@ def main(argv: list[str] | None = None) -> int:
     if args.baseline_json:
         try:
             baseline_data = json.loads(args.baseline_json.read_text(encoding="utf-8"))
-            baseline_total_mb = float(sum(item.get("mem_used_mb", 0.0) for item in baseline_data.get("containers", [])))
+            baseline_total_mb = float(
+                sum(
+                    item.get("mem_used_mb", 0.0)
+                    for item in baseline_data.get("containers", [])
+                )
+            )
         except (OSError, ValueError, TypeError) as exc:
-            print(f"ERROR: Invalid baseline JSON {args.baseline_json}: {exc}", file=sys.stderr)
+            print(
+                f"ERROR: Invalid baseline JSON {args.baseline_json}: {exc}",
+                file=sys.stderr,
+            )
             return 1
 
     gates = evaluate_quality_gates(metrics)
@@ -242,7 +278,9 @@ def main(argv: list[str] | None = None) -> int:
             "gates": [asdict(gate) for gate in gates],
             "approved": all(gate.passed for gate in gates),
         }
-        args.output_json.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        args.output_json.write_text(
+            json.dumps(payload, indent=2) + "\n", encoding="utf-8"
+        )
 
     return 0 if all(gate.passed for gate in gates) else 1
 

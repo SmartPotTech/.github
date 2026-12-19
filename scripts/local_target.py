@@ -17,7 +17,9 @@ def loopback_base_url(raw: str) -> str:
     """Devuelve la URL base normalizada o termina el programa si el destino no es local."""
     parts = urlsplit(raw.strip())
     scheme = next((known for known in _SCHEMES if known == parts.scheme.lower()), None)
-    host = next((known for known in _LOOPBACK_HOSTS if known == (parts.hostname or "")), None)
+    host = next(
+        (known for known in _LOOPBACK_HOSTS if known == (parts.hostname or "")), None
+    )
     try:
         port = parts.port or (443 if scheme == "https" else 80)
     except ValueError:
