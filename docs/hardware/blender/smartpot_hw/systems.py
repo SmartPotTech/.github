@@ -101,7 +101,6 @@ def build_pot(lib, plib):
 
     # Tutor: aros a la altura en que las patas tienen ese radio.
     cage = s["cage"]
-    base_z = lid_top
     for z_ring in [z for _, z in cage["rings"]]:
         r = cage["foot_r"] + (cage["top_r"] - cage["foot_r"]) * (z_ring - cage["foot_z"]) / (cage["top_z"] - cage["foot_z"])
         geo.lathe("cage_ring", [(r + 2 * math.cos(a / 8 * math.tau), z_ring + 2 * math.sin(a / 8 * math.tau))
@@ -137,6 +136,7 @@ def build_pot(lib, plib):
     eq.led_bar(lib, s["light"]["len"], (0, 0, s["light"]["z"]), hang=top - s["light"]["z"] - spec.LED_BAR["h"])
     box_center = (x + P / 2 + spec.CONTROL_BOX["d"] / 2 + 2, y1, 1150)
     b.box = eq.control_box(lib, box_center, (0, 0, 90))
+    eq.control_internals(lib, b.box)
     gland = (box_center[0] - 4, y1 - 20, 1150 - spec.CONTROL_BOX["h"] / 2 - 18)
     _sensors_in_tank(b, lib, (195, -130, lid_top), (195, -70, lid_top), gland)
     eq.soil_probe(lib, (p["x"] - 105, -45, lid_top + fill_z + 4), (0, 0, -25))
@@ -243,6 +243,7 @@ def build_nft(lib, plib):
         eq.led_bar(lib, s["light"]["len"], (0, 0, rail_z - hang - spec.LED_BAR["h"]), hang=hang)
     box_center = (x, -y - P / 2 - spec.CONTROL_BOX["d"] / 2 - 2, 1050)
     b.box = eq.control_box(lib, box_center)
+    eq.control_internals(lib, b.box)
     gland = (x - 20, box_center[1] + 4, 1050 - spec.CONTROL_BOX["h"] / 2 - 18)
     _sensors_in_tank(b, lib, (-500, -150, lid_top), (-440, -150, lid_top), gland)
     eq.bme_shield(lib, (-x, -y - 85, 640))
@@ -332,6 +333,7 @@ def build_tower(lib, plib):
     pr = poles["r"]
     box_center = (pr + P / 2 + spec.CONTROL_BOX["d"] / 2 + 2, 0, 1150)
     b.box = eq.control_box(lib, box_center, (0, 0, 90))
+    eq.control_internals(lib, b.box)
     gland = (box_center[0] - 4, -20, 1150 - spec.CONTROL_BOX["h"] / 2 - 18)
     _sensors_in_tank(b, lib, (150, -170, lid_top - 8), (205, -120, lid_top - 10), gland)
     eq.bme_shield(lib, (pr, -85, 860))
@@ -434,6 +436,7 @@ def build_raft(lib, plib):
     eq.quantum_board(lib, light["w"], light["d"], (0, 0, light["z"]), hang=gh - light["z"] - 18)
     box_center = (gx, gy - P / 2 - spec.CONTROL_BOX["d"] / 2 - 2, 1150)
     b.box = eq.control_box(lib, box_center)
+    eq.control_internals(lib, b.box)
     gland = (gx - 20, box_center[1] + 4, 1150 - spec.CONTROL_BOX["h"] / 2 - 18)
     _sensors_in_tank(b, lib, (-440, 230, raft_top), (-385, 230, raft_top), gland)
     eq.bme_shield(lib, (-gx, gy - 80, 1060))

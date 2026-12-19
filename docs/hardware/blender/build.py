@@ -1,14 +1,19 @@
-"""Build one SmartPot system in Blender and render its stills, drawing views and video.
+"""Build one SmartPot system in Blender and render its stills, drawing views, videos and web assets.
 
 Usage (from docs/hardware):
-    blender -b --factory-startup -P blender/build.py -- --system nft --save --stills --plan --video
+    blender -b --factory-startup -P blender/build.py -- --system nft --save --stills --details --plan
+    blender -b --factory-startup -P blender/build.py -- --system nft --video        # 360° turntable
+    blender -b --factory-startup -P blender/build.py -- --system nft --assembly     # assembly sequence
+    blender -b --factory-startup -P blender/build.py -- --system nft --ad           # commercial
+    blender -b --factory-startup -P blender/build.py -- --system nft --web          # GLB + spin + hotspots
+    blender -b --factory-startup -P blender/build.py -- --system all                # line-up of the four systems
+    blender -b --factory-startup -P blender/build.py -- --system control --stills --plan
+
+Each animated mode changes the scene, so run it in its own Blender process.
 """
 
 import argparse
-import math
 import os
-import shutil
-import subprocess
 import sys
 
 import bpy
@@ -16,26 +21,31 @@ import bpy
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from smartpot_hw import geo, mat, spec, stage, systems  # noqa: E402
+from smartpot_hw import equipment, geo, mat, scenes, spec, stage, systems, video  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
-SCALES = (10, 20, 25, 50)
+SCALES = (1, 2, 5, 10, 20, 50)  # escalas normalizadas (ISO 5455)
+VIEWS_W, VIEWS_H = 255.0, 277.0  # zona de vistas de la lámina A3, en mm de papel
 
 
 def parse():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
-    ap.add_argument("--system", required=True, choices=sorted(systems.BUILDERS) + ["all"])
+    ap.add_argument("--system", required=True, choices=sorted(systems.BUILDERS) + ["all", "control"])
     ap.add_argument("--crops", default="", help="Comma-separated subset of the system crops")
     ap.add_argument("--save", action="store_true")
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--details", action="store_true")
     ap.add_argument("--plan", action="store_true")
-    ap.add_argument("--video", action="store_true")
-    ap.add_argument("--growth", action="store_true")
+    ap.add_argument("--video", action="store_true", help="360° turntable")
+    ap.add_argument("--growth", action="store_true", help="Crop growth clip")
+    ap.add_argument("--assembly", action="store_true", help="Technical assembly sequence")
+    ap.add_argument("--ad", action="store_true", help="Commercial with x-ray, flow and data pulses")
+    ap.add_argument("--web", action="store_true", help="Tagged GLB, 360° spin frames and hotspots")
     ap.add_argument("--samples", type=int, default=256)
+    ap.add_argument("--web-samples", type=int, default=40)
     ap.add_argument("--res", default="1440x1800")
-    ap.add_argument("--video-frames", type=int, default=240)
+    ap.add_argument("--video-frames", type=int, default=192)
     ap.add_argument("--video-res", default="1280x720")
     ap.add_argument("--quick", action="store_true", help="Small, fast renders for checking the scene")
     ap.add_argument("--build", default=os.path.join(ROOT, "build"))
@@ -48,51 +58,35 @@ def reset():
         bpy.data.collections.remove(coll)
 
 
-def show(build, crop):
-    """Deja visible solo la colección de plantas (y el LCD) de una especie."""
-    for name, coll in build.plants.items():
-        hidden = name != crop
-        coll.hide_render = hidden
-        coll.hide_viewport = hidden
+show = scenes.show
 
 
 def choose_scale(lo, hi):
-    """Mayor escala normalizada con la que alzado, planta y perfil caben en la zona de vistas del A3."""
-    width_x, depth_y, height_z = hi.x - lo.x + 120, hi.y - lo.y + 120, hi.z - lo.z + 120
+    """Mayor escala normalizada con la que alzado, planta y perfil (con cotas) caben en la zona de vistas."""
+    wx, wy, wz = hi.x - lo.x, hi.y - lo.y, hi.z - lo.z
     for k in SCALES:
-        if (width_x + depth_y) / k + 34 <= 250 and (height_z + depth_y) / k + 34 <= 262:
+        if (wx + wy) / k + 64 <= VIEWS_W and (wz + wy) / k + 64 <= VIEWS_H:
             return k
     return SCALES[-1]
 
 
-def encode(frames_dir, mp4, webp, fps=24):
-    ffmpeg = shutil.which("ffmpeg")
-    if not ffmpeg:
-        print("WARNING ffmpeg not found; frames kept in", frames_dir)
-        return
-    os.makedirs(os.path.dirname(mp4), exist_ok=True)
-    pattern = os.path.join(frames_dir, "f_%04d.png")
-    subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", pattern, "-c:v", "libx264",
-                    "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-                    "-metadata", "title=SmartPot", "-metadata", "artist=" + spec.DRAWN_BY, mp4], check=True)
-    subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", pattern, "-vf",
-                    "fps=12,scale=560:-2:flags=lanczos", "-c:v", "libwebp", "-loop", "0", "-q:v", "62",
-                    "-compression_level", "6", webp], check=True)
-    print("ENCODED", mp4, webp)
-
-
-def render_video(args, key, name):
-    frames_dir = os.path.join(args.build, "frames", key)
-    if os.path.isdir(frames_dir):
-        shutil.rmtree(frames_dir)
-    stage.render_frames(frames_dir)
-    encode(frames_dir, os.path.join(ROOT, "videos", name + ".mp4"), os.path.join(ROOT, "videos", name + ".webp"))
+def plan(args, code, key, lo, hi, hide, internals):
+    plan_dir = os.path.join(args.build, "plan", code)
+    os.makedirs(plan_dir, exist_ok=True)
+    scale = choose_scale(lo, hi)
+    stage.plan_mode(hide, internals)
+    views = [stage.ortho(v, lo, hi, scale, os.path.join(plan_dir, "{}.png".format(v)), margin=3.0 * scale)
+             for v in ("front", "top", "left")]
+    stage.write_json(os.path.join(plan_dir, "views.json"), {
+        "system": key, "code": code, "scale": scale, "bounds": [list(lo), list(hi)], "views": views,
+    })
+    print("PLAN", plan_dir, "scale 1:{}".format(scale))
 
 
 def lineup(args):
     """Los cuatro sistemas en fila, cada uno con su primer cultivo, en una sola foto."""
     lib, plib = mat.library(), mat.plant_library()
-    cursor, gap = 0.0, 420.0
+    cursor, gap = 0.0, 380.0
     groups = []
     for key in ("pot", "nft", "tower", "raft"):
         build = systems.BUILDERS[key](lib, plib)
@@ -124,11 +118,56 @@ def lineup(args):
         print("SAVED", path)
 
 
+def control_unit(args):
+    """Unidad de control sola: foto de detalle con el interior a la vista y vistas a escala para su lámina."""
+    lib = mat.library()
+    root = geo.collection("SP-CTL")
+    body = geo.collection("SP-CTL_Body", root)
+    inside = geo.collection("SP-CTL_Internals", root)
+    screen = geo.collection("SP-CTL_Screen", root)
+    geo.use(body)
+    box = equipment.control_box(lib, (0, 0, spec.CONTROL_BOX["h"] / 2 + 20))
+    geo.use(inside)
+    parts = equipment.control_internals(lib, box)
+    for p in parts:
+        for c in list(p.users_collection):
+            c.objects.unlink(p)
+        inside.objects.link(p)
+    equipment.lcd_overlay(lib, "LETTUCE", box, screen)
+    lo, hi = stage.bounds([body, inside, screen])
+    centre = (lo + hi) / 2
+    w, h = (int(v) for v in args.res.split("x"))
+    if args.stills:
+        studio = stage.studio(lib, tuple(centre), (900, 900, 600))
+        samples = args.samples if not args.quick else 32
+        stage.realistic(samples, (h, w) if not args.quick else (h // 3, w // 3))
+        cam = stage.camera("Cam_Control", 85)
+        bpy.context.scene.camera = cam
+        stage.fit(cam, tuple(centre), 28, 14, lo, hi, 0.12)
+        stage.render(os.path.join(args.build, "stills", "SP-CTL_closed.png"))
+        # Interior: tapa y cuerpo como carcasa fantasma.
+        from smartpot_hw import anim
+
+        shell = [o for o in box.children if o.name.startswith(("cb_body", "cb_lid"))]
+        anim.xray_setup(shell, "#5FE3FF", 2.6)
+        for o in shell:
+            o["xray"] = 0.82
+        stage.render(os.path.join(args.build, "stills", "SP-CTL_inside.png"))
+        for o in shell:
+            o["xray"] = 0.0
+        bpy.data.collections.remove(studio)
+    if args.plan:
+        plan(args, "SP-CTL", "control", lo, hi, [screen], inside)
+
+
 def main():
     args = parse()
     reset()
     if args.system == "all":
         lineup(args)
+        return
+    if args.system == "control":
+        control_unit(args)
         return
     system = spec.SYSTEMS[args.system]
     code = system["code"]
@@ -140,7 +179,19 @@ def main():
     everything = hardware + list(build.plants.values())
     lo_all, hi_all = stage.bounds(everything)
     centre = (lo_all + hi_all) / 2
-    studio = stage.studio(lib, tuple(centre), tuple(hi_all - lo_all))
+    studio = stage.studio(lib, tuple(centre), tuple(hi_all - lo_all), "dark" if args.ad else "light")
+    target = (centre.x, centre.y, centre.z * 0.95)
+    ctx = scenes.Context(args=args, key=args.system, build=build, lib=lib, crops=crops, lo=lo, hi=hi, lo_all=lo_all,
+                         hi_all=hi_all, centre=centre, target=target, studio=studio, root=ROOT)
+    if args.assembly:
+        scenes.assembly(ctx)
+        return
+    if args.ad:
+        scenes.advert(ctx)
+        return
+    if args.web:
+        scenes.web(ctx)
+        return
 
     w, h = (int(v) for v in args.res.split("x"))
     samples = args.samples
@@ -149,7 +200,6 @@ def main():
     # La resolución va antes del encuadre: fit() mide el cuadro con la proporción real.
     stage.realistic(samples, (w, h))
     hero_cam = stage.camera("Cam_Hero", build.hero["lens"])
-    target = (centre.x, centre.y, centre.z * 0.95)
     stage.fit(hero_cam, target, build.hero["yaw"], build.hero["elev"], lo_all, hi_all, 0.04)
     bpy.context.scene.camera = hero_cam
     show(build, crops[0])
@@ -165,73 +215,75 @@ def main():
             show(build, crop)
             bpy.context.scene.camera = hero_cam
             stage.realistic(samples, (w, h))
-            out = os.path.join(args.build, "stills", "{}_{}.png".format(code, crop))
-            stage.render(out)
+            stage.render(os.path.join(args.build, "stills", "{}_{}.png".format(code, crop)))
 
     if args.details:
-        for k, d in enumerate(build.details):
+        box = build.box
+        face = (box.matrix_world.to_3x3() @ geo.v3((0, -1000, 0))).normalized()
+        import math
+
+        control = {"name": "control", "target": tuple(box.matrix_world.translation / geo.MM), "distance": 560,
+                   "yaw": math.degrees(math.atan2(face.x, -face.y)) - 18, "elev": 6, "lens": 85}
+        for d in build.details + [control]:
             cam = stage.camera("Cam_Detail_{}".format(d["name"]), d["lens"])
             stage.aim(cam, d["target"], d["yaw"], d["elev"], d["distance"])
             bpy.context.scene.camera = cam
             stage.realistic(samples, (w * 5 // 4, w * 5 // 6))
-            for crop in crops[:1]:
-                show(build, crop)
-                out = os.path.join(args.build, "stills", "{}_{}_detail_{}.png".format(code, crop, d["name"]))
-                stage.render(out)
+            show(build, crops[0])
+            stage.render(os.path.join(args.build, "stills", "{}_{}_detail_{}.png".format(code, crops[0], d["name"])))
 
     if args.video:
         vw, vh = (int(v) for v in args.video_res.split("x"))
         frames = args.video_frames if not args.quick else 24
         show(build, crops[0])
         stage.realtime((vw, vh))
-        bpy.context.scene.render.fps = 24
+        bpy.context.scene.render.fps = scenes.FPS
         cam = stage.camera("Cam_Turntable", 45)
         bpy.context.scene.camera = cam
-        # Plato giratorio: el sistema gira y la cámara queda fija frente al ciclorama.
         vtarget = (centre.x, centre.y, centre.z * 0.92)
         dist = 0.0
         for yaw in range(0, 360, 20):
             dist = max(dist, stage.fit(cam, vtarget, yaw, 12, lo_all, hi_all, 0.06))
         stage.aim(cam, vtarget, build.hero["yaw"], 12, dist)
-        pivot = stage.rig(everything, (centre.x, centre.y, 0))
-        stage.spin(pivot, frames)
+        # Gira el estudio (cámara, ciclorama y luces) y no el sistema: mismo resultado, sin resincronizar la escena.
+        pivot = stage.rig([studio], (centre.x, centre.y, 0))
+        world = cam.matrix_world.copy()
+        cam.parent = pivot
+        cam.matrix_world = world
+        stage.spin(pivot, frames, reverse=True)
+        frames_dir = os.path.join(args.build, "frames", code + "_turntable")
+        stage.render_frames(frames_dir)
         name = "SmartPot_{}_{}_turntable".format(code, crops[0])
-        render_video(args, code + "_turntable", name)
+        video.encode(frames_dir, os.path.join(ROOT, "videos", name + ".mp4"),
+                     os.path.join(ROOT, "videos", name + ".webp"), scenes.FPS)
         pivot.animation_data_clear()
         pivot.rotation_euler = (0, 0, 0)
+        bpy.context.scene.frame_set(1)
 
     if args.growth:
         vw, vh = (int(v) for v in args.video_res.split("x"))
         frames = args.video_frames if not args.quick else 24
         show(build, crops[0])
         stage.realtime((vw, vh))
-        bpy.context.scene.render.fps = 24
+        bpy.context.scene.render.fps = scenes.FPS
         cam = stage.camera("Cam_Growth", 50)
         bpy.context.scene.camera = cam
         dist = stage.fit(cam, target, build.hero["yaw"], build.hero["elev"] + 4, lo_all, hi_all, 0.07)
-        # Acercamiento lento mientras el cultivo crece.
         stage.flythrough(cam, [(target, build.hero["yaw"] - 8, build.hero["elev"] + 6, dist * 1.04, 50),
                                (target, build.hero["yaw"] + 8, build.hero["elev"] + 2, dist * 0.9, 50)], frames)
         stage.ease(cam)
-        bpy.context.scene.frame_start, bpy.context.scene.frame_end = 1, frames
         plant_objs = [o for o in build.plants[crops[0]].objects if o.type == "MESH"]
         stage.grow(plant_objs, 1, int(frames * 0.78))
+        frames_dir = os.path.join(args.build, "frames", code + "_growth")
+        stage.render_frames(frames_dir)
         name = "SmartPot_{}_{}_growth".format(code, crops[0])
-        render_video(args, code + "_growth", name)
+        video.encode(frames_dir, os.path.join(ROOT, "videos", name + ".mp4"),
+                     os.path.join(ROOT, "videos", name + ".webp"), scenes.FPS)
 
     if args.plan:
-        plan_dir = os.path.join(args.build, "plan", code)
-        os.makedirs(plan_dir, exist_ok=True)
-        scale = choose_scale(lo, hi)
-        stage.plan_mode(list(build.plants.values()) + [studio], build.internals)
-        views = [stage.ortho(v, lo, hi, scale, os.path.join(plan_dir, "{}.png".format(v))) for v in ("front", "top", "left")]
-        stage.write_json(os.path.join(plan_dir, "views.json"), {
-            "system": args.system, "code": code, "scale": scale, "bounds": [list(lo), list(hi)], "views": views,
-        })
-        print("PLAN", plan_dir, "scale 1:{}".format(scale))
+        plan(args, code, args.system, lo, hi, list(build.plants.values()) + [studio], build.internals)
 
 
 if __name__ == "__main__":
     main()
     sys.stdout.flush()
-    _ = math

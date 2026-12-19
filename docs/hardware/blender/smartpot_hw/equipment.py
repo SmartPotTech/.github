@@ -186,6 +186,60 @@ def control_box(lib, loc, rot=(0, 0, 0)):
     return group("ControlBox", parts, loc, rot)
 
 
+def control_internals(lib, box):
+    """Interior de la unidad: ESP32-DevKitC, 4 relés, TCA9548A, fuente 12 V, reductor 5 V y placa del LCD."""
+    c = spec.CONTROL_BOX
+    w, h, d = c["w"], c["h"], c["d"]
+    y = d / 2 - 7  # cara interior de la placa de montaje
+    parts = [geo.box("ci_plate", (w - 26, 2, h - 26), (0, y + 1, 0), lib["white_plastic"], radius=1)]
+    # ESP32-DevKitC: PCB negra, módulo blindado, antena impresa, USB y dos filas de pines.
+    parts += [
+        geo.box("ci_esp_pcb", (28, 1.6, 55), (-62, y - 5, 14), lib["pcb_black"], radius=0.4),
+        geo.box("ci_esp_module", (18, 1.2, 25.5), (-62, y - 6.4, 22), lib["pcb_black"], radius=0.2),
+        geo.box("ci_esp_shield", (16, 2.6, 17), (-62, y - 8.2, 19), lib["alu_raw"], radius=0.3),
+        geo.box("ci_esp_usb", (8, 3, 6), (-62, y - 7.4, -11.5), lib["alu_raw"], radius=0.4),
+    ]
+    for sx in (-1, 1):
+        parts.append(geo.box("ci_esp_header", (2.5, 8.5, 48), (-62 + sx * 11.5, y - 1.5, 12), lib["chip"], radius=0.2))
+    # Módulo de 4 relés: PCB azul, relés azules, borneras verdes y optoacopladores.
+    parts.append(geo.box("ci_relay_pcb", (75, 1.6, 55), (20, y - 5, 18), lib["pcb_blue"], radius=0.4))
+    for k in range(4):
+        x = -5 + 17.5 * k
+        parts.append(geo.box("ci_relay", (15, 15.5, 19), (x, y - 13.6, 26), lib["cap_blue"], radius=0.6))
+        parts.append(geo.box("ci_relay_term", (14, 9, 10), (x, y - 10.3, 0), lib["pcb_green"], radius=0.4))
+        parts.append(geo.box("ci_relay_led", (2, 1.4, 1.2), (x, y - 6.4, 40), lib["status_green"]))
+        parts.append(geo.box("ci_relay_opto", (6, 3, 4.5), (x, y - 7.3, 11), lib["chip"], radius=0.2))
+    # TCA9548A (multiplexor I2C) y reductor de 5 V con su bobina.
+    parts += [
+        geo.box("ci_mux_pcb", (21, 1.6, 30), (-62, y - 5, -40), lib["pcb_blue"], radius=0.3),
+        geo.box("ci_mux_chip", (7, 1.4, 8), (-62, y - 6.5, -40), lib["chip"], radius=0.2),
+        geo.box("ci_buck_pcb", (43, 1.6, 21), (-15, y - 5, -44), lib["pcb_blue"], radius=0.3),
+        geo.cylinder("ci_buck_coil", 12, 7, (-22, y - 9.5, -44), lib["chip"], 20, rot=(90, 0, 0)),
+        geo.cylinder("ci_buck_cap", 8, 10, (-5, y - 10.5, -44), lib["alu_raw"], 16, rot=(90, 0, 0)),
+    ]
+    # Fuente de 12 V 5 A (carcasa perforada) y bornera de entrada.
+    parts.append(geo.box("ci_psu", (58, 30, 34), (52, y - 16, -40), lib["alu_raw"], radius=1.2))
+    parts.append(geo.box("ci_psu_term", (40, 8, 9), (52, y - 34, -30), lib["chip"], radius=0.5))
+    # Parte trasera del LCD2004 con su adaptador PCF8574.
+    parts += [
+        geo.box("ci_lcd_pcb", (98, 1.6, 60), (0, -d / 2 + 15, -6), lib["pcb_green"], radius=0.4),
+        geo.box("ci_lcd_backpack", (42, 6, 19), (-8, -d / 2 + 19, -22), lib["pcb_black"], radius=0.3),
+    ]
+    # Cableado interno: señal de relés, I2C y alimentación.
+    wires = [
+        ([(-62, y - 9, 40), (-40, y - 22, 52), (0, y - 20, 50), (20, y - 8, 46)], "cap_red"),
+        ([(-50, y - 9, 36), (-30, y - 26, 20), (-20, -d / 2 + 22, 0), (-8, -d / 2 + 23, -14)], "cap_blue"),
+        ([(-62, y - 9, -26), (-62, y - 14, -18), (-62, y - 12, -14)], "chip"),
+        ([(30, y - 33, -32), (10, y - 26, -36), (-15, y - 10, -38)], "cap_red"),
+        ([(-15, y - 10, -50), (-40, y - 18, -52), (-62, y - 10, -16)], "chip"),
+    ]
+    for pts, m in wires:
+        parts.append(geo.sweep("ci_wire", pts, 1.6, lib[m], kind="BEZIER"))
+    for obj in parts:
+        obj.parent = box
+    return parts
+
+
 def lcd_overlay(lib, crop, box, coll, states=("P", "L", "-")):
     """Las cuatro filas del LCD2004 de una especie, hijas de la caja y en la colección del cultivo."""
     d = spec.CONTROL_BOX["d"]

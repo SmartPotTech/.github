@@ -35,8 +35,8 @@ def bounds(collections, exclude=()):
     return lo / geo.MM, hi / geo.MM
 
 
-def studio(lib, centre, size):
-    """Ciclorama curvo detrás del sistema, piso continuo y cuatro luces de área."""
+def studio(lib, centre, size, mood="light"):
+    """Ciclorama curvo detrás del sistema, piso continuo y luces de área (claro técnico u oscuro de anuncio)."""
     coll = geo.collection("Studio")
     geo.use(coll)
     prof = [(-9000, 0), (2600, 0)]
@@ -51,37 +51,52 @@ def studio(lib, centre, size):
     n = len(prof)
     for i in range(n - 1):
         faces.append((i, i + 1, n + i + 1, n + i))
-    cyc = geo.from_data("cyclorama", verts, faces, lib["floor"], smooth=True)
-    cyc.data.materials.append(lib["wall"])
+    dark = mood == "dark"
+    cyc = geo.from_data("cyclorama", verts, faces, lib["floor_dark" if dark else "floor"], smooth=True)
+    cyc.data.materials.append(lib["wall_dark" if dark else "wall"])
     for poly in cyc.data.polygons:
         if poly.center.z > 1.2:
             poly.material_index = 1
 
     s = max(size) / 2000.0
     cx, cy, cz = centre
-    lights = [
-        ("key", (-3300, -3600, 3500), 1750, (3200, 2200)),
-        ("fill", (3900, -2700, 1500), 520, (3000, 3000)),
-        ("top", (0, 400, 4300), 460, (2600, 2600)),
-        ("rim", (2700, 2500, 2700), 650, (1300, 1300)),
-    ]
-    for name, offset, power, (sx, sy) in lights:
+    white = (1.0, 1.0, 1.0)
+    if dark:
+        # Anuncio: clave suave y fría, contraluces de marca (verde hoja y azul agua) y cenital tenue.
+        lights = [
+            ("key", (-3000, -3400, 2600), 900, (2600, 1400), (0.92, 0.97, 1.0)),
+            ("rim_green", (3000, 2200, 1700), 1500, (500, 3600), mat.srgb("#00B074")[:3]),
+            ("rim_blue", (-3200, 2300, 1900), 1300, (500, 3600), mat.srgb("#2D9CDB")[:3]),
+            ("top", (0, 300, 4300), 260, (1800, 1800), white),
+        ]
+    else:
+        lights = [
+            ("key", (-3300, -3600, 3500), 1750, (3200, 2200), white),
+            ("fill", (3900, -2700, 1500), 520, (3000, 3000), white),
+            ("top", (0, 400, 4300), 460, (2600, 2600), white),
+            ("rim", (2700, 2500, 2700), 650, (1300, 1300), white),
+        ]
+    for name, offset, power, (sx, sy), colour in lights:
         data = bpy.data.lights.new(name, "AREA")
         data.shape = "RECTANGLE"
         data.size, data.size_y = geo.m(sx * s), geo.m(sy * s)
         data.energy = power * s * s
+        data.color = colour
         obj = bpy.data.objects.new(name, data)
         geo.link(obj)
         obj.location = geo.v3((cx + offset[0] * s, cy + offset[1] * s, cz * 0.4 + offset[2] * s))
         direction = geo.v3(centre) - obj.location
         obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
 
+    for obj in coll.objects:
+        if obj.type == "LIGHT":
+            obj["studio_light"] = True
     world = bpy.data.worlds.new("Studio")
     if world.node_tree is None:
         world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
-    bg.inputs["Color"].default_value = (0.66, 0.68, 0.7, 1)
-    bg.inputs["Strength"].default_value = 0.32
+    bg.inputs["Color"].default_value = (0.012, 0.016, 0.015, 1) if dark else (0.66, 0.68, 0.7, 1)
+    bg.inputs["Strength"].default_value = 1.0 if dark else 0.32
     bpy.context.scene.world = world
     return coll
 
@@ -168,13 +183,13 @@ def realistic(samples=256, res=(1440, 1800)):
     return device
 
 
-def realtime(res=(1280, 720), samples=48):
+def realtime(res=(1280, 720), samples=32):
     """EEVEE para los videos: trazado de rayos de pantalla y sombras suaves."""
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE"
     ee = scene.eevee
     for attr, value in (("taa_render_samples", samples), ("use_raytracing", True), ("use_shadows", True),
-                        ("shadow_ray_count", 2), ("shadow_step_count", 8), ("use_fast_gi", True)):
+                        ("shadow_ray_count", 1), ("shadow_step_count", 6), ("use_fast_gi", True)):
         if hasattr(ee, attr):
             setattr(ee, attr, value)
     scene.render.resolution_x, scene.render.resolution_y = res
@@ -251,6 +266,9 @@ def _fcurves(action):
 
 def render_frames(directory):
     os.makedirs(directory, exist_ok=True)
+    for name in os.listdir(directory):
+        if name.startswith("f_") and name.endswith(".png"):
+            os.remove(os.path.join(directory, name))
     scene = bpy.context.scene
     scene.render.filepath = os.path.join(directory, "f_")
     bpy.ops.render.render(animation=True)
@@ -389,13 +407,13 @@ def rig(collections, pivot_mm, name="Turntable"):
     return pivot
 
 
-def spin(pivot, frames):
+def spin(pivot, frames, reverse=False):
     """Una vuelta completa en frames cuadros, en bucle sin salto."""
     scene = bpy.context.scene
     scene.frame_start, scene.frame_end = 1, frames
     pivot.rotation_euler = (0, 0, 0)
     pivot.keyframe_insert("rotation_euler", index=2, frame=1)
-    pivot.rotation_euler = (0, 0, math.tau)
+    pivot.rotation_euler = (0, 0, -math.tau if reverse else math.tau)
     pivot.keyframe_insert("rotation_euler", index=2, frame=frames + 1)
     _linear(pivot)
 
@@ -418,3 +436,60 @@ def ease(obj):
             for kp in fc.keyframe_points:
                 kp.interpolation = "BEZIER"
                 kp.easing = "AUTO"
+
+
+def glow(strength=0.6, threshold=1.2, size=7):
+    """Resplandor suave de las fuentes emisivas (compositor)."""
+    scene = bpy.context.scene
+    try:
+        tree = bpy.data.node_groups.new("Glow", "CompositorNodeTree")
+        tree.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        rl = tree.nodes.new("CompositorNodeRLayers")
+        g = tree.nodes.new("CompositorNodeGlare")
+        for value in ("Bloom", "BLOOM", "Fog Glow", "FOG_GLOW"):
+            try:
+                g.inputs["Type"].default_value = value
+                break
+            except (TypeError, ValueError):
+                continue
+        g.inputs["Threshold"].default_value = threshold
+        g.inputs["Strength"].default_value = strength
+        try:
+            g.inputs["Size"].default_value = size / 10.0
+        except (TypeError, ValueError):
+            pass
+        out = tree.nodes.new("NodeGroupOutput")
+        tree.links.new(rl.outputs["Image"], g.inputs["Image"])
+        tree.links.new(g.outputs[0], out.inputs[0])
+        scene.compositing_node_group = tree
+        scene.render.use_compositing = True
+        return True
+    except (AttributeError, KeyError, RuntimeError, TypeError) as exc:
+        print("WARNING glow disabled:", exc)
+        return False
+
+
+def no_glow():
+    scene = bpy.context.scene
+    if hasattr(scene, "compositing_node_group"):
+        scene.compositing_node_group = None
+
+
+def shadow_floor(lib, centre, radius_mm=4000):
+    """Disco de piso que solo captura sombras (para recortes con fondo transparente)."""
+    obj = geo.cylinder("shadow_floor", radius_mm * 2, 2, (centre[0], centre[1], -1), lib["shadow_catcher"], 64)
+    for c in list(obj.users_collection):
+        c.objects.unlink(obj)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.is_shadow_catcher = True
+    return obj
+
+
+def dof(cam, target_mm, fstop=2.8):
+    """Profundidad de campo con foco en un vacío: sigue al objetivo aunque la cámara se mueva."""
+    focus = bpy.data.objects.new(cam.name + "_focus", None)
+    bpy.context.scene.collection.objects.link(focus)
+    focus.location = geo.v3(target_mm)
+    cam.data.dof.use_dof = True
+    cam.data.dof.focus_object = focus
+    cam.data.dof.aperture_fstop = fstop

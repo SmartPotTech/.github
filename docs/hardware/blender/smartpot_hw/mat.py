@@ -363,6 +363,13 @@ def library():
         "white_ink": simple("ink_white", "#F5F5F0", 0.5),
         "floor": simple("studio_floor", "#BEB9B1", 0.42, bump={"scale": 6, "strength": 0.02}),
         "wall": simple("studio_wall", "#D6D2CB", 0.8),
+        "floor_dark": simple("studio_floor_dark", "#0E1311", 0.34, coat=0.5),
+        "wall_dark": simple("studio_wall_dark", "#090C0B", 0.9),
+        "flow_water": emission("flow_water", "#46C2FF", 10.0),
+        "flow_air": emission("flow_air", "#E9FBFF", 7.0),
+        "pulse": emission("data_pulse", "#14F0A0", 14.0),
+        "water_core": simple("water_core", "#2D9CDB", 0.1),
+        "shadow_catcher": simple("shadow_catcher", "#FFFFFF", 0.6),
     }
 
 
