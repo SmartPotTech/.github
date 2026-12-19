@@ -155,16 +155,22 @@ def control_unit(args):
         bpy.context.scene.camera = cam
         stage.fit(cam, tuple(centre), 28, 14, lo, hi, 0.12)
         stage.render(os.path.join(args.build, "stills", "SP-CTL_closed.png"))
-        # Interior: tapa y cuerpo como carcasa fantasma.
+        # Interior: estudio oscuro y toda la carcasa (también franja, marco y pantalla) como vidrio fantasma.
         from smartpot_hw import anim
 
-        shell = [o for o in box.children if o.name.startswith(("cb_body", "cb_lid"))]
-        anim.xray_setup(shell, "#5FE3FF", 2.6)
+        bpy.data.collections.remove(studio)
+        studio = stage.studio(lib, tuple(centre), (900, 900, 600), mood="dark")
+        ghost = ("cb_body", "cb_lid", "cb_band", "cb_bezel", "cb_screen")
+        shell = [o for o in box.children if o.name.startswith(ghost)]
+        anim.xray_setup(shell, "#5FE3FF", 1.4)
         for o in shell:
-            o["xray"] = 0.82
+            o["xray"] = 1.0
+        screen.hide_render = True
+        stage.fit(cam, tuple(centre), 34, 22, lo, hi, 0.12)
         stage.render(os.path.join(args.build, "stills", "SP-CTL_inside.png"))
         for o in shell:
             o["xray"] = 0.0
+        screen.hide_render = False
         bpy.data.collections.remove(studio)
     if args.plan:
         plan(args, "SP-CTL", "control", lo, hi, [screen], inside)
