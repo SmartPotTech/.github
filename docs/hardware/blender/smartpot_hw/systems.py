@@ -420,6 +420,9 @@ def build_tower(lib, plib):
             cup_obj.rotation_quaternion = axis.to_track_quat("Z", "Y")
             mouth = a + axis * 156
             slots.append((mouth, ang))
+            if i == 2 and k == 0:
+                # Bolsillo del nivel medio que mira a la unidad de control: aquí va el sensor de humedad.
+                soil_slot = (mouth, axis)
     bpy.data.objects.remove(cup)
     for k, ang in enumerate(poles["angles"]):
         a = math.radians(ang)
@@ -465,6 +468,22 @@ def build_tower(lib, plib):
     eq.control_internals(lib, b.box)
     gland = (box_center[0] - 4, -20, 1150 - spec.CONTROL_BOX["h"] / 2 - 18)
     _sensors_in_tank(b, lib, (150, -170, lid_top - 8), (205, -120, lid_top - 10), gland)
+    # Sensor capacitivo clavado en la fibra de coco, siguiendo el eje del bolsillo (la mitad queda enterrada).
+    mouth, axis = soil_slot
+    tilt = axis.to_track_quat("Z", "Y").to_euler()
+    eq.soil_probe(lib, tuple(mouth - axis * 25), tuple(math.degrees(v) for v in tilt))
+    probe_top = mouth + axis * 30
+    eq.cable(
+        lib,
+        [
+            tuple(probe_top),
+            tuple(probe_top + Vector((60, -10, -20))),
+            (pr - 40, -10, 1100),
+            (box_center[0] - 60, -20, 1040),
+            gland,
+        ],
+        4.5,
+    )
     eq.bme_shield(lib, (pr, -85, 860))
     eq.bh1750(lib, (pr - P / 2 - 17, 0, 1640))
     a = math.radians(240)
