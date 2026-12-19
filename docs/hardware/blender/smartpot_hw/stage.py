@@ -143,6 +143,9 @@ def fit(cam, target, yaw, elev, lo, hi, margin=0.06):
 
 
 def gpu():
+    # SMARTPOT_DEVICE=CPU deja la GPU libre para otro render (por ejemplo, un carril EEVEE en paralelo).
+    if os.environ.get("SMARTPOT_DEVICE", "").upper() == "CPU":
+        return "CPU"
     prefs = bpy.context.preferences.addons["cycles"].preferences
     for kind in ("OPTIX", "CUDA"):
         try:
@@ -181,6 +184,10 @@ def realistic(samples=256, res=(1440, 1800)):
     _colour("AgX", "AgX - Medium High Contrast")
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
+    threads = int(os.environ.get("SMARTPOT_THREADS", "0") or 0)
+    if threads > 0:
+        scene.render.threads_mode = "FIXED"
+        scene.render.threads = threads
     return device
 
 

@@ -2,6 +2,7 @@
 
 Usage (from docs/hardware):  python blender/render_all.py [--only stills,ads] [--systems nft,tower]
 Jobs whose main output already exists are skipped; pass --force to redo them.
+Several runners can work at once: each job takes a lock in build/locks, so two runners never take the same job.
 """
 
 import argparse
@@ -130,21 +131,50 @@ def main():
         if os.path.exists(marker) and not args.force:
             print("skip", kind, key, flush=True)
             continue
-        t0 = time.time()
-        print("run ", kind, key, flush=True)
-        cmd = [BLENDER, "-b", "--factory-startup", "-P", os.path.join(HERE, "build.py"), "--"] + argv
-        res = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
-        tail = [
-            ln
-            for ln in res.stdout.splitlines()
-            if ln.startswith(("RENDERED", "ENCODED", "GLB", "PLAN", "SAVED", "WEB", "Traceback", "Error"))
-        ]
-        print("done", kind, key, "{:.0f}s".format(time.time() - t0), "rc", res.returncode, flush=True)
-        for ln in tail[-6:]:
-            print("     ", ln, flush=True)
-        if res.returncode != 0 or any("Traceback" in ln for ln in res.stdout.splitlines() + res.stderr.splitlines()):
-            print(res.stdout[-3000:], res.stderr[-3000:], file=sys.stderr, flush=True)
+        lock = take_lock(kind, key)
+        if lock is None:
+            print("busy", kind, key, flush=True)
+            continue
+        try:
+            # Otro carril pudo terminarlo mientras este esperaba.
+            if os.path.exists(marker) and not args.force:
+                print("skip", kind, key, flush=True)
+                continue
+            run_job(kind, key, argv)
+        finally:
+            os.remove(lock)
     publish_renders()
+
+
+def take_lock(kind, key):
+    """Reserva un trabajo creando su candado de forma exclusiva; None si otro carril ya lo tiene."""
+    lock_dir = os.path.join(ROOT, "build", "locks")
+    os.makedirs(lock_dir, exist_ok=True)
+    path = os.path.join(lock_dir, "{}_{}.lock".format(kind, key))
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        return None
+    with os.fdopen(fd, "w") as fh:
+        fh.write(str(os.getpid()))
+    return path
+
+
+def run_job(kind, key, argv):
+    t0 = time.time()
+    print("run ", kind, key, flush=True)
+    cmd = [BLENDER, "-b", "--factory-startup", "-P", os.path.join(HERE, "build.py"), "--"] + argv
+    res = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    tail = [
+        ln
+        for ln in res.stdout.splitlines()
+        if ln.startswith(("RENDERED", "ENCODED", "GLB", "PLAN", "SAVED", "WEB", "Traceback", "Error"))
+    ]
+    print("done", kind, key, "{:.0f}s".format(time.time() - t0), "rc", res.returncode, flush=True)
+    for ln in tail[-6:]:
+        print("     ", ln, flush=True)
+    if res.returncode != 0 or any("Traceback" in ln for ln in res.stdout.splitlines() + res.stderr.splitlines()):
+        print(res.stdout[-3000:], res.stderr[-3000:], file=sys.stderr, flush=True)
 
 
 if __name__ == "__main__":
