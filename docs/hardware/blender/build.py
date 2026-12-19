@@ -48,6 +48,7 @@ def parse():
     ap.add_argument("--video-frames", type=int, default=192)
     ap.add_argument("--video-res", default="1280x720")
     ap.add_argument("--quick", action="store_true", help="Small, fast renders for checking the scene")
+    ap.add_argument("--frames", default="", help="Animated modes: render only these frames (comma-separated)")
     ap.add_argument("--build", default=os.path.join(ROOT, "build"))
     return ap.parse_args(argv)
 

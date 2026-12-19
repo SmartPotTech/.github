@@ -1,0 +1,75 @@
+"""Render every SmartPot hardware deliverable in order (one Blender process per job).
+
+Usage (from docs/hardware):  python blender/render_all.py [--only stills,ads] [--systems nft,tower]
+Jobs whose main output already exists are skipped; pass --force to redo them.
+"""
+
+import argparse
+import os
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+BLENDER = os.environ.get("BLENDER", r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe")
+SYSTEMS = {"pot": "SP-POT", "nft": "SP-NFT", "tower": "SP-TWR", "raft": "SP-RFT"}
+FIRST_CROP = {"pot": "TOMATO", "nft": "LETTUCE", "tower": "STRAWBERRY", "raft": "LETTUCE"}
+
+
+def jobs(systems):
+    out = []
+    for key in systems:
+        code = SYSTEMS[key]
+        out.append(("stills", key, ["--system", key, "--save", "--stills", "--details", "--plan"],
+                    os.path.join(ROOT, "models", "SmartPot_{}.blend".format(code))))
+    out.append(("stills", "control", ["--system", "control", "--stills", "--plan", "--res", "1200x1500"],
+                os.path.join(ROOT, "build", "plan", "SP-CTL", "views.json")))
+    out.append(("stills", "all", ["--system", "all", "--res", "2400x1100"],
+                os.path.join(ROOT, "build", "stills", "SmartPot_lineup.png")))
+    for key in systems:
+        code = SYSTEMS[key]
+        out.append(("assembly", key, ["--system", key, "--assembly"],
+                    os.path.join(ROOT, "videos", "SmartPot_{}_assembly_en.mp4".format(code))))
+    for key in systems:
+        code = SYSTEMS[key]
+        out.append(("ads", key, ["--system", key, "--ad", "--video-res", "1920x1080"],
+                    os.path.join(ROOT, "videos", "SmartPot_{}_ad_en.mp4".format(code))))
+    for key in systems:
+        code = SYSTEMS[key]
+        out.append(("turntable", key, ["--system", key, "--video"],
+                    os.path.join(ROOT, "videos", "SmartPot_{}_{}_turntable.mp4".format(code, FIRST_CROP[key]))))
+    for key in systems:
+        code = SYSTEMS[key]
+        out.append(("web", key, ["--system", key, "--web"], os.path.join(ROOT, "web", code, "manifest.json")))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", default="", help="Comma-separated job kinds: stills,assembly,ads,turntable,web")
+    ap.add_argument("--systems", default="nft,tower,pot,raft")
+    ap.add_argument("--force", action="store_true")
+    args = ap.parse_args()
+    kinds = set(filter(None, args.only.split(",")))
+    for kind, key, argv, marker in jobs(args.systems.split(",")):
+        if kinds and kind not in kinds:
+            continue
+        if os.path.exists(marker) and not args.force:
+            print("skip", kind, key, flush=True)
+            continue
+        t0 = time.time()
+        print("run ", kind, key, flush=True)
+        cmd = [BLENDER, "-b", "--factory-startup", "-P", os.path.join(HERE, "build.py"), "--"] + argv
+        res = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        tail = [ln for ln in res.stdout.splitlines() if ln.startswith(("RENDERED", "ENCODED", "GLB", "PLAN", "SAVED",
+                                                                     "WEB", "Traceback", "Error"))]
+        print("done", kind, key, "{:.0f}s".format(time.time() - t0), "rc", res.returncode, flush=True)
+        for ln in tail[-6:]:
+            print("     ", ln, flush=True)
+        if res.returncode != 0 or any("Traceback" in ln for ln in res.stdout.splitlines() + res.stderr.splitlines()):
+            print(res.stdout[-3000:], res.stderr[-3000:], file=sys.stderr, flush=True)
+
+
+if __name__ == "__main__":
+    main()

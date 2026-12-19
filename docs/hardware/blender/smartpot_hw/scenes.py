@@ -33,6 +33,19 @@ def _frames_dir(ctx, key):
     return d
 
 
+def _probe_frames(ctx, key):
+    """Con --frames solo renderiza esos cuadros sueltos (para revisar sin hacer el video entero)."""
+    if not ctx.args.frames:
+        return False
+    scene = bpy.context.scene
+    out = os.path.join(ctx.args.build, "probe", key)
+    os.makedirs(out, exist_ok=True)
+    for f in [int(x) for x in ctx.args.frames.split(",")]:
+        scene.frame_set(f)
+        stage.render(os.path.join(out, "f_{:04d}.png".format(f)))
+    return True
+
+
 def _secs(frame):
     return round((frame - 1) / FPS, 2)
 
@@ -63,8 +76,11 @@ def assembly(ctx):
     stage.ease(cam)
     if ctx.args.quick:
         scene.render.resolution_percentage = 50
+    if _probe_frames(ctx, b.system["code"] + "_assembly"):
+        return
     frames_dir = _frames_dir(ctx, b.system["code"] + "_assembly")
     stage.render_frames(frames_dir)
+    vh = vh * scene.render.resolution_percentage // 100
 
     captions, index = [], []
     for n, step in enumerate([s for s in anim.STEPS if s in marks], start=1):
@@ -117,7 +133,9 @@ def advert(ctx):
         water["xray"] = 1.0
     shell_objs = anim.shells(b)
     anim.xray_setup(shell_objs)
-    box_shells = [o for o in shell_objs if o.name.startswith(("cb_body", "cb_lid"))]
+    box_extra = [o for o in box.children if o.name.startswith(("cb_band", "cb_bezel"))]
+    anim.xray_setup(box_extra)
+    box_shells = [o for o in shell_objs if o.name.startswith(("cb_body", "cb_lid"))] + box_extra
 
     # Línea de tiempo (24 cps).
     s1, s2, s3, s4, s5, end = 1, 97, 265, 409, 505, 576
@@ -153,7 +171,7 @@ def advert(ctx):
     air = anim.air_paths(b)
     if air:
         anim.stream(air, s3 + 6, s4 + 14, lib["flow_air"], speed=220, spacing=45, d=6)
-    anim.stream(anim.data_paths(b), s3 + 18, s4 + 14, lib["pulse"], speed=700, spacing=170, d=5, elong=3.0)
+    anim.stream(anim.data_paths(b), s3 + 18, s4 + 14, lib["pulse"], speed=650, spacing=150, d=7, elong=3.0)
 
     # Toma 4: carcasas opacas, luces encendidas y el cultivo crece.
     anim.xray_key(shell_objs, s4, 0.0, 16)
@@ -165,7 +183,7 @@ def advert(ctx):
     # Cámaras por toma, con marcadores que las cambian.
     vw, vh = (int(v) for v in ctx.args.video_res.split("x"))
     stage.realtime((vw, vh), samples=40)
-    stage.glow(0.55, 1.0, 6)
+    stage.glow(0.4, 1.4, 6)
     box_c = box.matrix_world.translation / geo.MM
     face = _front(box)
     yaw_box = _yaw_of(face)
@@ -189,8 +207,20 @@ def advert(ctx):
         marker.camera = cam
         return cam
 
-    shot("Shot_1_Unit", s1, [(tuple(box_c), yaw_box - 14, 8, 520, 0), (tuple(box_c), yaw_box + 6, 4, 360, s2 - s1 - 1)],
-         85, focus=tuple(box_c), fstop=2.0)
+    shot("Shot_1_Unit", s1, [(tuple(box_c), yaw_box - 34, 14, 840, 0), (tuple(box_c), yaw_box - 12, 6, 680,
+                                                                          s2 - s1 - 1)], 85, focus=tuple(box_c), fstop=2.8)
+    # Luz de relleno local para la toma macro; se apaga al abrir el plano general.
+    fill = bpy.data.lights.new("macro_fill", "AREA")
+    fill.size = geo.m(320)
+    fill.color = (0.9, 0.97, 1.0)
+    lamp = bpy.data.objects.new("macro_fill", fill)
+    scene.collection.objects.link(lamp)
+    side = Vector((face.y, -face.x, 0)).normalized()
+    lamp.location = geo.v3(tuple(box_c + face * 420 + side * 260 + Vector((0, 0, 220))))
+    lamp.rotation_euler = (geo.v3(tuple(box_c)) - lamp.location).to_track_quat("-Z", "Y").to_euler()
+    for f, e in ((1, 9.0), (s2 - 2, 9.0), (s2, 0.0)):
+        fill.energy = e
+        fill.keyframe_insert("energy", frame=f)
     shot("Shot_2_Build", s2, [(ctx.target, hero + 48, 22, dist * 1.22, 0), (ctx.target, hero - 4, 12, dist * 1.02,
                                                                              s3 - s2 - 1)], 40)
     t_a = (ctx.hi.x * 0.55 + ctx.centre.x * 0.45, ctx.centre.y, ctx.lo.z + (ctx.hi.z - ctx.lo.z) * 0.62)
@@ -204,8 +234,11 @@ def advert(ctx):
     scene.camera = scene.objects["Shot_1_Unit"]
     if ctx.args.quick:
         scene.render.resolution_percentage = 40
+    if _probe_frames(ctx, b.system["code"] + "_ad"):
+        return
     frames_dir = _frames_dir(ctx, b.system["code"] + "_ad")
     stage.render_frames(frames_dir)
+    vh = vh * scene.render.resolution_percentage // 100
 
     name = spec.SYSTEMS[ctx.key]["name"]
     captions = [
@@ -309,22 +342,28 @@ def tag_parts(build):
     return tagged
 
 
-def _anchor(obj):
+def _box(obj):
+    """Caja envolvente (m) de una pieza con todos sus hijos de malla."""
     pts = []
     dg = bpy.context.evaluated_depsgraph_get()
     for o in [obj] + list(obj.children_recursive):
         if o.type != "MESH":
             continue
         ev = o.evaluated_get(dg)
-        pts += [ev.matrix_world @ Vector(c) for c in ev.bound_box]
+        pts += [tuple(ev.matrix_world @ Vector(c)) for c in ev.bound_box]
     if not pts:
-        return obj.matrix_world.translation.copy()
-    lo = Vector(map(min, *[tuple(p) for p in pts]))
-    hi = Vector(map(max, *[tuple(p) for p in pts]))
+        p = obj.matrix_world.translation
+        return p.copy(), p.copy()
+    return Vector(map(min, *pts)), Vector(map(max, *pts))
+
+
+def _anchor(obj):
+    lo, hi = _box(obj)
     return (lo + hi) / 2
 
 
-def _visible(scene, cam, point, owner):
+def _visible(scene, cam, point, owner, box, pad=0.03):
+    """Visible si el rayo desde la cámara llega a la pieza (o choca dentro de su caja, p. ej. la tapa del depósito)."""
     dg = bpy.context.evaluated_depsgraph_get()
     origin = cam.matrix_world.translation
     direction = point - origin
@@ -332,7 +371,9 @@ def _visible(scene, cam, point, owner):
     if not hit:
         return True
     family = {owner.name} | {c.name for c in owner.children_recursive}
-    return obj.original.name in family or (loc - point).length < 0.03
+    lo, hi = box
+    inside = all(lo[i] - pad <= loc[i] <= hi[i] + pad for i in range(3))
+    return obj.original.name in family or inside
 
 
 def web(ctx):
@@ -366,7 +407,7 @@ def web(ctx):
     world = cam.matrix_world.copy()
     cam.parent = pivot
     cam.matrix_world = world
-    anchors = {uid: (obj, _anchor(obj)) for obj, uid, *_ in tagged}
+    anchors = {uid: (obj, _anchor(obj), _box(obj)) for obj, uid, *_ in tagged}
     parts = [{"id": uid, "part": pid, "kind": kind, "label": {"es": es, "en": en}, "actuators": acts,
               "telemetry": tel} for _o, uid, pid, kind, es, en, acts, tel in tagged]
     spins = {}
@@ -384,12 +425,12 @@ def web(ctx):
             webp = os.path.join(spin_dir, "{:02d}.webp".format(k))
             os.system('magick "{}" -quality 84 -define webp:alpha-quality=90 "{}"'.format(png, webp))
             spots = []
-            for uid, (obj, point) in anchors.items():
+            for uid, (obj, point, box) in anchors.items():
                 p = world_to_camera_view(scene, cam, point)
                 if p.z <= 0 or not (0 <= p.x <= 1 and 0 <= p.y <= 1):
                     continue
                 spots.append({"id": uid, "x": round(p.x, 4), "y": round(1 - p.y, 4),
-                              "visible": _visible(scene, cam, point, obj)})
+                              "visible": _visible(scene, cam, point, obj, box)})
             frames.append({"file": "spin/{}/{:02d}.webp".format(crop.lower(), k), "yaw": yaw, "hotspots": spots})
         spins[crop] = frames
     pivot.rotation_euler = (0, 0, 0)
@@ -407,10 +448,14 @@ def web(ctx):
     def gl(v):  # Blender (Z arriba, m) -> glTF (Y arriba, m)
         return [round(v.x, 4), round(v.z, 4), round(-v.y, 4)]
 
+    def gl_box(lo, hi):
+        return {"min": [round(lo.x, 4), round(lo.z, 4), round(-hi.y, 4)],
+                "max": [round(hi.x, 4), round(hi.z, 4), round(-lo.y, 4)]}
+
     manifest = {
         "system": ctx.key, "code": code, "form": b.system["form"], "name": b.system["name"], "crops": ctx.crops,
         "units": "m", "up": "+Y", "glb": {k: os.path.basename(v) for k, v in glbs.items()},
-        "parts": [dict(p, anchor=gl(anchors[p["id"]][1])) for p in parts],
+        "parts": [dict(p, anchor=gl(anchors[p["id"]][1]), box=gl_box(*anchors[p["id"]][2])) for p in parts],
         "spin": {"frames": frames_n, "size": list(size), "camera": {"elevation_deg": 12, "lens_mm": 50},
                  "crops": spins},
         "author": spec.DRAWN_BY, "company": spec.COMPANY,

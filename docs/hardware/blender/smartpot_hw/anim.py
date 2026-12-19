@@ -241,7 +241,7 @@ def shells(build, extra=()):
     return out
 
 
-def xray_setup(objs, color="#5FE3FF", edge=3.2):
+def xray_setup(objs, color="#5FE3FF", edge=2.3):
     for obj in objs:
         obj["xray"] = 0.0
         for slot in obj.material_slots:

@@ -43,9 +43,9 @@ def studio(lib, centre, size, mood="light"):
     for k in range(1, 13):
         a = math.pi / 2 * k / 12
         prof.append((2600 + 2400 * math.sin(a), 2400 * (1 - math.cos(a))))
-    prof.append((5000, 9000))
+    prof.append((5000, 20000))
     verts, faces = [], []
-    for x in (-12000, 12000):
+    for x in (-40000, 40000):
         for y, z in prof:
             verts.append((geo.m(x), geo.m(y + centre[1]), geo.m(z)))
     n = len(prof)
@@ -55,7 +55,8 @@ def studio(lib, centre, size, mood="light"):
     cyc = geo.from_data("cyclorama", verts, faces, lib["floor_dark" if dark else "floor"], smooth=True)
     cyc.data.materials.append(lib["wall_dark" if dark else "wall"])
     for poly in cyc.data.polygons:
-        if poly.center.z > 1.2:
+        # En el estudio oscuro la curva es mate: un piso brillante reflejaría los contraluces como franjas.
+        if poly.center.z > (0.05 if dark else 1.2):
             poly.material_index = 1
 
     s = max(size) / 2000.0
@@ -67,7 +68,7 @@ def studio(lib, centre, size, mood="light"):
             ("key", (-3000, -3400, 2600), 900, (2600, 1400), (0.92, 0.97, 1.0)),
             ("rim_green", (3000, 2200, 1700), 1500, (500, 3600), mat.srgb("#00B074")[:3]),
             ("rim_blue", (-3200, 2300, 1900), 1300, (500, 3600), mat.srgb("#2D9CDB")[:3]),
-            ("top", (0, 300, 4300), 260, (1800, 1800), white),
+            ("top", (0, 300, 4300), 130, (1800, 1800), white),
         ]
     else:
         lights = [

@@ -105,7 +105,7 @@ def led_bar(lib, length, loc, rot=(0, 0, 0), hang=0):
     """Barra LED de espectro completo a lo largo de X; la cara emisora mira hacia -Z."""
     w, h = spec.LED_BAR["w"], spec.LED_BAR["h"]
     parts = [
-        geo.box("led_body", (length, w, h), (0, 0, h / 2), lib["alu_raw"], radius=1.5),
+        geo.box("led_body", (length, w, h), (0, 0, h / 2), lib["alu"], radius=1.5),
         geo.box("led_strip", (length - 16, w - 8, 1.5), (0, 0, -0.2), lib["led"]),
         geo.box("led_cap_l", (6, w + 1, h + 1), (-length / 2 - 2, 0, h / 2), lib["fan"], radius=1),
         geo.box("led_cap_r", (6, w + 1, h + 1), (length / 2 + 2, 0, h / 2), lib["fan"], radius=1),
@@ -191,7 +191,7 @@ def control_internals(lib, box):
     c = spec.CONTROL_BOX
     w, h, d = c["w"], c["h"], c["d"]
     y = d / 2 - 7  # cara interior de la placa de montaje
-    parts = [geo.box("ci_plate", (w - 26, 2, h - 26), (0, y + 1, 0), lib["white_plastic"], radius=1)]
+    parts = [geo.box("ci_plate", (w - 26, 2, h - 26), (0, y + 1, 0), lib["alu"], radius=1)]
     # ESP32-DevKitC: PCB negra, módulo blindado, antena impresa, USB y dos filas de pines.
     parts += [
         geo.box("ci_esp_pcb", (28, 1.6, 55), (-62, y - 5, 14), lib["pcb_black"], radius=0.4),

@@ -9,7 +9,7 @@ the orthographic views and the dimensioned drawings are all generated from here.
 
 DRAWN_BY = "Sebastián López Osorno"
 COMPANY = "SmartPotTech"
-DATE = "2026-12-18"
+DATE = "2026-12-19"
 REVISION = "A"
 
 # Rangos ideales de SmartPot-AI (src/domain/profiles.rs): las lecturas del LCD
@@ -187,7 +187,6 @@ def dims_tower():
         ("front", "v", (-col["d"] / 2, 0, pk["z"][0]), (-col["d"] / 2, 0, pk["z"][1]), -34, None),
         ("front", "v", (poles["r"], 0, 0), (poles["r"], 0, poles["h"]), 12, None),
         ("top", "h", (-poles["r"] / 2 - 10, 0, 0), (poles["r"] + 10, 0, 0), -8, None),
-        ("top", "v", (poles["r"], 0, 0), (poles["r"], 0, 0), 0, None),
         ("left", "h", (0, -r, 0), (0, r, 0), -8, None),
     ]
 
@@ -210,7 +209,20 @@ def dims_raft():
     ]
 
 
-DIMS = {"pot": dims_pot, "nft": dims_nft, "tower": dims_tower, "raft": dims_raft}
+def dims_control():
+    """Unidad de control sola: caja a 20 mm del suelo de la escena, como la arma build.control_unit()."""
+    c = CONTROL_BOX
+    w, h, d, z0 = c["w"], c["h"], c["d"], 20
+    return [
+        ("front", "h", (-w / 2, 0, z0), (w / 2, 0, z0), -12, None),
+        ("front", "v", (w / 2, 0, z0), (w / 2, 0, z0 + h), 10, None),
+        ("front", "h", (-39, 0, z0 + h / 2 - 6 + 14), (39, 0, z0 + h / 2 - 6 + 14), 12, None),
+        ("top", "v", (w / 2, -d / 2, 0), (w / 2, d / 2, 0), 10, None),
+        ("left", "h", (0, -d / 2, z0), (0, d / 2, z0), -12, None),
+    ]
+
+
+DIMS = {"pot": dims_pot, "nft": dims_nft, "tower": dims_tower, "raft": dims_raft, "control": dims_control}
 
 
 # --- Listas de materiales --------------------------------------------------
