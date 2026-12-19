@@ -1,3 +1,5 @@
 # Intermedios de render (cuadros, vistas de planos, pruebas)
 build/
 __pycache__/
+# Respaldos automáticos de Blender al guardar
+*.blend1
