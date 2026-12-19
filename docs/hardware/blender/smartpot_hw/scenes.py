@@ -58,8 +58,16 @@ def assembly(ctx):
     b, crop = ctx.build, ctx.crops[0]
     show(b, crop)
     steps = anim.classify(b)
-    frames = {"frame": 40, "reservoir": 26, "growing": 40, "hydraulics": 36, "cups": 32, "electronics": 44,
-              "wiring": 34, "plants": 52}
+    frames = {
+        "frame": 40,
+        "reservoir": 26,
+        "growing": 40,
+        "hydraulics": 36,
+        "cups": 32,
+        "electronics": 44,
+        "wiring": 34,
+        "plants": 52,
+    }
     marks, end = anim.assemble(steps, 14, frames, ctx.centre, style="tech", kind="CUBIC", stagger=0.5)
     total = end + 36
     scene = bpy.context.scene
@@ -71,8 +79,15 @@ def assembly(ctx):
     scene.camera = cam
     dist = stage.fit(cam, ctx.target, ctx.build.hero["yaw"], 14, ctx.lo_all, ctx.hi_all, 0.09)
     yaw = ctx.build.hero["yaw"]
-    stage.flythrough(cam, [(ctx.target, yaw - 26, 22, dist * 1.08, 42), (ctx.target, yaw - 6, 16, dist * 1.02, 42),
-                           (ctx.target, yaw + 10, 11, dist * 0.98, 42)], total)
+    stage.flythrough(
+        cam,
+        [
+            (ctx.target, yaw - 26, 22, dist * 1.08, 42),
+            (ctx.target, yaw - 6, 16, dist * 1.02, 42),
+            (ctx.target, yaw + 10, 11, dist * 0.98, 42),
+        ],
+        total,
+    )
     stage.ease(cam)
     if ctx.args.quick:
         scene.render.resolution_percentage = 50
@@ -88,14 +103,27 @@ def assembly(ctx):
         es, en = anim.CAPTIONS[step]
         if step == "plants":
             es, en = "{} · {}".format(es, spec.CROPS[crop]["es"]), "{} · {}".format(en, spec.CROPS[crop]["en"])
-        captions.append((_secs(a), _secs(min(z + 10, total)), {"es": ("Paso {} · {}".format(n, es), ""),
-                                                                "en": ("Step {} · {}".format(n, en), "")}))
+        captions.append(
+            (
+                _secs(a),
+                _secs(min(z + 10, total)),
+                {"es": ("Paso {} · {}".format(n, es), ""), "en": ("Step {} · {}".format(n, en), "")},
+            )
+        )
         index.append({"step": n, "key": step, "es": es, "en": en, "frame": min(z + 8, total)})
     name = "SmartPot_{}_assembly".format(b.system["code"])
     out = os.path.join(ctx.root, "videos")
     for lang in ("es", "en"):
-        video.encode(frames_dir, os.path.join(out, "{}_{}.mp4".format(name, lang)),
-                     os.path.join(out, name + ".webp") if lang == "es" else None, FPS, captions, lang, "tech", vh)
+        video.encode(
+            frames_dir,
+            os.path.join(out, "{}_{}.mp4".format(name, lang)),
+            os.path.join(out, name + ".webp") if lang == "es" else None,
+            FPS,
+            captions,
+            lang,
+            "tech",
+            vh,
+        )
     # Cuadros clave para la lámina de secuencia de armado.
     steps_dir = os.path.join(ctx.args.build, "steps", b.system["code"])
     os.makedirs(steps_dir, exist_ok=True)
@@ -160,10 +188,25 @@ def advert(ctx):
     plants = steps.pop("plants", [])
     if water is not None:
         anim._hide_until(water, s2 + 40)
-    frames = {"frame": 30, "reservoir": 18, "growing": 28, "hydraulics": 22, "cups": 22, "electronics": 26,
-              "wiring": 20}
-    anim.assemble(steps, s2, frames, ctx.centre, style="ad", order=[k for k in anim.STEPS if k != "plants"],
-                  stagger=0.6, kind="EXPO")
+    frames = {
+        "frame": 30,
+        "reservoir": 18,
+        "growing": 28,
+        "hydraulics": 22,
+        "cups": 22,
+        "electronics": 26,
+        "wiring": 20,
+    }
+    anim.assemble(
+        steps,
+        s2,
+        frames,
+        ctx.centre,
+        style="ad",
+        order=[k for k in anim.STEPS if k != "plants"],
+        stagger=0.6,
+        kind="EXPO",
+    )
 
     # Toma 3: rayos X con agua, aire y datos en movimiento.
     anim.xray_key(shell_objs, s3, 1.0, 16)
@@ -207,8 +250,14 @@ def advert(ctx):
         marker.camera = cam
         return cam
 
-    shot("Shot_1_Unit", s1, [(tuple(box_c), yaw_box - 34, 14, 840, 0), (tuple(box_c), yaw_box - 12, 6, 680,
-                                                                          s2 - s1 - 1)], 85, focus=tuple(box_c), fstop=2.8)
+    shot(
+        "Shot_1_Unit",
+        s1,
+        [(tuple(box_c), yaw_box - 34, 14, 840, 0), (tuple(box_c), yaw_box - 12, 6, 680, s2 - s1 - 1)],
+        85,
+        focus=tuple(box_c),
+        fstop=2.8,
+    )
     # Luz de relleno local para la toma macro; se apaga al abrir el plano general.
     fill = bpy.data.lights.new("macro_fill", "AREA")
     fill.size = geo.m(320)
@@ -221,16 +270,29 @@ def advert(ctx):
     for f, e in ((1, 9.0), (s2 - 2, 9.0), (s2, 0.0)):
         fill.energy = e
         fill.keyframe_insert("energy", frame=f)
-    shot("Shot_2_Build", s2, [(ctx.target, hero + 48, 22, dist * 1.22, 0), (ctx.target, hero - 4, 12, dist * 1.02,
-                                                                             s3 - s2 - 1)], 40)
+    shot(
+        "Shot_2_Build",
+        s2,
+        [(ctx.target, hero + 48, 22, dist * 1.22, 0), (ctx.target, hero - 4, 12, dist * 1.02, s3 - s2 - 1)],
+        40,
+    )
     t_a = (ctx.hi.x * 0.55 + ctx.centre.x * 0.45, ctx.centre.y, ctx.lo.z + (ctx.hi.z - ctx.lo.z) * 0.62)
     t_b = (ctx.lo.x * 0.35 + ctx.centre.x * 0.65, ctx.centre.y, ctx.lo.z + (ctx.hi.z - ctx.lo.z) * 0.28)
-    shot("Shot_3_Inside", s3, [(t_a, hero + 22, 14, dist * 0.62, 0), (t_b, hero + 38, 22, dist * 0.58, s4 - s3 - 1)],
-         45)
-    shot("Shot_4_Grow", s4, [(ctx.target, hero - 10, 15, dist * 1.12, 0), (ctx.target, hero + 4, 9, dist * 0.97,
-                                                                             s5 - s4 - 1)], 45)
-    shot("Shot_5_End", s5, [(ctx.target, hero + 2, 9, dist * 1.0, 0), (ctx.target, hero + 8, 8, dist * 1.03,
-                                                                        end - s5)], 45)
+    shot(
+        "Shot_3_Inside", s3, [(t_a, hero + 22, 14, dist * 0.62, 0), (t_b, hero + 38, 22, dist * 0.58, s4 - s3 - 1)], 45
+    )
+    shot(
+        "Shot_4_Grow",
+        s4,
+        [(ctx.target, hero - 10, 15, dist * 1.12, 0), (ctx.target, hero + 4, 9, dist * 0.97, s5 - s4 - 1)],
+        45,
+    )
+    shot(
+        "Shot_5_End",
+        s5,
+        [(ctx.target, hero + 2, 9, dist * 1.0, 0), (ctx.target, hero + 8, 8, dist * 1.03, end - s5)],
+        45,
+    )
     scene.camera = scene.objects["Shot_1_Unit"]
     if ctx.args.quick:
         scene.render.resolution_percentage = 40
@@ -242,46 +304,87 @@ def advert(ctx):
 
     name = spec.SYSTEMS[ctx.key]["name"]
     captions = [
-        (_secs(s1 + 10), _secs(s2 - 6), {"es": ("SmartPot", "Cultivo hidropónico inteligente"),
-                                         "en": ("SmartPot", "Smart hydroponic growing")}),
-        (_secs(s2 + 18), _secs(s3 - 8), {"es": ("Modular por diseño", name["es"]),
-                                         "en": ("Modular by design", name["en"])}),
-        (_secs(s3 + 14), _secs(s4 - 8), {"es": ("Mira cómo funciona por dentro",
-                                                "Agua, nutrientes y datos de los sensores en tiempo real"),
-                                         "en": ("See how it works inside",
-                                                "Water, nutrients and sensor data in real time")}),
-        (_secs(s4 + 14), _secs(s5 - 6), {"es": ("Riego, luz y ventilación automáticos",
-                                                "El agente de SmartPot decide cuándo actuar"),
-                                         "en": ("Automatic watering, light and airflow",
-                                                "SmartPot's agent decides when to act")}),
+        (
+            _secs(s1 + 10),
+            _secs(s2 - 6),
+            {"es": ("SmartPot", "Cultivo hidropónico inteligente"), "en": ("SmartPot", "Smart hydroponic growing")},
+        ),
+        (
+            _secs(s2 + 18),
+            _secs(s3 - 8),
+            {"es": ("Modular por diseño", name["es"]), "en": ("Modular by design", name["en"])},
+        ),
+        (
+            _secs(s3 + 14),
+            _secs(s4 - 8),
+            {
+                "es": ("Mira cómo funciona por dentro", "Agua, nutrientes y datos de los sensores en tiempo real"),
+                "en": ("See how it works inside", "Water, nutrients and sensor data in real time"),
+            },
+        ),
+        (
+            _secs(s4 + 14),
+            _secs(s5 - 6),
+            {
+                "es": ("Riego, luz y ventilación automáticos", "El agente de SmartPot decide cuándo actuar"),
+                "en": ("Automatic watering, light and airflow", "SmartPot's agent decides when to act"),
+            },
+        ),
         (_secs(s5 + 6), _secs(end), {"es": ("SmartPot", "smartpot.app"), "en": ("SmartPot", "smartpot.app")}),
     ]
     base = "SmartPot_{}_ad".format(b.system["code"])
     out = os.path.join(ctx.root, "videos")
     for lang in ("es", "en"):
-        video.encode(frames_dir, os.path.join(out, "{}_{}.mp4".format(base, lang)),
-                     os.path.join(out, base + ".webp") if lang == "es" else None, FPS, captions, lang, "ad", vh,
-                     webp_width=640)
+        video.encode(
+            frames_dir,
+            os.path.join(out, "{}_{}.mp4".format(base, lang)),
+            os.path.join(out, base + ".webp") if lang == "es" else None,
+            FPS,
+            captions,
+            lang,
+            "ad",
+            vh,
+            webp_width=640,
+        )
     for frame, tag in ((60, "unit"), (200, "build"), (330, "xray"), (540, "hero")):
-        video.poster(frames_dir, min(frame, end), os.path.join(ctx.args.build, "posters",
-                                                                "{}_{}.jpg".format(base, tag)), 1600)
+        video.poster(
+            frames_dir, min(frame, end), os.path.join(ctx.args.build, "posters", "{}_{}.jpg".format(base, tag)), 1600
+        )
 
 
 # --- 3. Recursos web -----------------------------------------------------------------
 
 PARTS = {
     "Pump": ("WATER_PUMP", "actuator", "Bomba de agua", "Water pump", ["WATER_PUMP"], []),
-    "AirPump": ("WATER_PUMP", "actuator", "Bomba de aire (canal WATER_PUMP)", "Air pump (WATER_PUMP channel)",
-                ["WATER_PUMP"], []),
+    "AirPump": (
+        "WATER_PUMP",
+        "actuator",
+        "Bomba de aire (canal WATER_PUMP)",
+        "Air pump (WATER_PUMP channel)",
+        ["WATER_PUMP"],
+        [],
+    ),
     "LEDBar": ("UV_LIGHT", "actuator", "Iluminación LED", "LED grow light", ["UV_LIGHT"], []),
     "LEDPanel": ("UV_LIGHT", "actuator", "Panel LED", "LED grow panel", ["UV_LIGHT"], []),
     "ClipFan": ("FAN", "actuator", "Ventilador", "Fan", ["FAN"], []),
     "Humidifier": ("HUMIDIFIER", "actuator", "Humidificador", "Humidifier", ["HUMIDIFIER"], []),
-    "Dosers": ("DOSERS", "actuator", "Dosificadores pH y nutrientes", "pH and nutrient dosers",
-               ["PH_DOSER", "NUTRIENT_DOSER"], []),
+    "Dosers": (
+        "DOSERS",
+        "actuator",
+        "Dosificadores pH y nutrientes",
+        "pH and nutrient dosers",
+        ["PH_DOSER", "NUTRIENT_DOSER"],
+        [],
+    ),
     "ControlBox": ("CONTROL_UNIT", "controller", "Unidad de control", "Control unit", [], []),
-    "BME280Shield": ("SENSOR_CLIMATE", "sensor", "Clima (BME280)", "Climate (BME280)", [],
-                     ["temperature", "humidity", "atmosphere"]),
+    "BME280Shield": (
+        "SENSOR_CLIMATE",
+        "sensor",
+        "Clima (BME280)",
+        "Climate (BME280)",
+        [],
+        ["temperature", "humidity", "atmosphere"],
+    ),
     "BH1750": ("SENSOR_LIGHT", "sensor", "Luz (BH1750)", "Light (BH1750)", [], ["brightness"]),
     "SoilProbe": ("SENSOR_SOIL", "sensor", "Humedad del sustrato", "Substrate moisture", [], ["soilMoisture"]),
     "ph": ("SENSOR_PH", "sensor", "Sonda de pH", "pH probe", [], ["ph"]),
@@ -336,8 +439,15 @@ def tag_parts(build):
         pid, kind, es, en, actuators, telemetry = PARTS[key]
         counts[pid] = counts.get(pid, 0) + 1
         uid = pid if counts[pid] == 1 else "{}_{}".format(pid, counts[pid])
-        obj["smartpot"] = {"id": uid, "part": pid, "kind": kind, "label_es": es, "label_en": en,
-                           "actuators": actuators, "telemetry": telemetry}
+        obj["smartpot"] = {
+            "id": uid,
+            "part": pid,
+            "kind": kind,
+            "label_es": es,
+            "label_en": en,
+            "actuators": actuators,
+            "telemetry": telemetry,
+        }
         tagged.append((obj, uid, pid, kind, es, en, actuators, telemetry))
     return tagged
 
@@ -408,8 +518,10 @@ def web(ctx):
     cam.parent = pivot
     cam.matrix_world = world
     anchors = {uid: (obj, _anchor(obj), _box(obj)) for obj, uid, *_ in tagged}
-    parts = [{"id": uid, "part": pid, "kind": kind, "label": {"es": es, "en": en}, "actuators": acts,
-              "telemetry": tel} for _o, uid, pid, kind, es, en, acts, tel in tagged]
+    parts = [
+        {"id": uid, "part": pid, "kind": kind, "label": {"es": es, "en": en}, "actuators": acts, "telemetry": tel}
+        for _o, uid, pid, kind, es, en, acts, tel in tagged
+    ]
     spins = {}
     for crop in ctx.crops:
         show(b, crop)
@@ -429,8 +541,14 @@ def web(ctx):
                 p = world_to_camera_view(scene, cam, point)
                 if p.z <= 0 or not (0 <= p.x <= 1 and 0 <= p.y <= 1):
                     continue
-                spots.append({"id": uid, "x": round(p.x, 4), "y": round(1 - p.y, 4),
-                              "visible": _visible(scene, cam, point, obj, box)})
+                spots.append(
+                    {
+                        "id": uid,
+                        "x": round(p.x, 4),
+                        "y": round(1 - p.y, 4),
+                        "visible": _visible(scene, cam, point, obj, box),
+                    }
+                )
             frames.append({"file": "spin/{}/{:02d}.webp".format(crop.lower(), k), "yaw": yaw, "hotspots": spots})
         spins[crop] = frames
     pivot.rotation_euler = (0, 0, 0)
@@ -449,16 +567,29 @@ def web(ctx):
         return [round(v.x, 4), round(v.z, 4), round(-v.y, 4)]
 
     def gl_box(lo, hi):
-        return {"min": [round(lo.x, 4), round(lo.z, 4), round(-hi.y, 4)],
-                "max": [round(hi.x, 4), round(hi.z, 4), round(-lo.y, 4)]}
+        return {
+            "min": [round(lo.x, 4), round(lo.z, 4), round(-hi.y, 4)],
+            "max": [round(hi.x, 4), round(hi.z, 4), round(-lo.y, 4)],
+        }
 
     manifest = {
-        "system": ctx.key, "code": code, "form": b.system["form"], "name": b.system["name"], "crops": ctx.crops,
-        "units": "m", "up": "+Y", "glb": {k: os.path.basename(v) for k, v in glbs.items()},
+        "system": ctx.key,
+        "code": code,
+        "form": b.system["form"],
+        "name": b.system["name"],
+        "crops": ctx.crops,
+        "units": "m",
+        "up": "+Y",
+        "glb": {k: os.path.basename(v) for k, v in glbs.items()},
         "parts": [dict(p, anchor=gl(anchors[p["id"]][1]), box=gl_box(*anchors[p["id"]][2])) for p in parts],
-        "spin": {"frames": frames_n, "size": list(size), "camera": {"elevation_deg": 12, "lens_mm": 50},
-                 "crops": spins},
-        "author": spec.DRAWN_BY, "company": spec.COMPANY,
+        "spin": {
+            "frames": frames_n,
+            "size": list(size),
+            "camera": {"elevation_deg": 12, "lens_mm": 50},
+            "crops": spins,
+        },
+        "author": spec.DRAWN_BY,
+        "company": spec.COMPANY,
     }
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=2, ensure_ascii=False)

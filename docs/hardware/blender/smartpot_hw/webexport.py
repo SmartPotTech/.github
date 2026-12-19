@@ -116,10 +116,19 @@ def export(collections, path):
             o.select_set(True)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.export_scene.gltf(
-        filepath=path, export_format="GLB", use_selection=True, export_apply=True, export_extras=True,
-        export_yup=True, export_cameras=False, export_lights=False, export_animations=False,
-        export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6,
-        export_draco_position_quantization=14, export_draco_normal_quantization=10,
+        filepath=path,
+        export_format="GLB",
+        use_selection=True,
+        export_apply=True,
+        export_extras=True,
+        export_yup=True,
+        export_cameras=False,
+        export_lights=False,
+        export_animations=False,
+        export_draco_mesh_compression_enable=True,
+        export_draco_mesh_compression_level=6,
+        export_draco_position_quantization=14,
+        export_draco_normal_quantization=10,
     )
     print("GLB", path, round(os.path.getsize(path) / 1e6, 2), "MB")
     return path

@@ -21,28 +21,100 @@ def jobs(systems):
     out = []
     for key in systems:
         code = SYSTEMS[key]
-        out.append(("stills", key, ["--system", key, "--save", "--stills", "--details", "--plan"],
-                    os.path.join(ROOT, "models", "SmartPot_{}.blend".format(code))))
-    out.append(("stills", "control", ["--system", "control", "--stills", "--plan", "--res", "1200x1500"],
-                os.path.join(ROOT, "build", "plan", "SP-CTL", "views.json")))
-    out.append(("stills", "all", ["--system", "all", "--res", "2400x1100"],
-                os.path.join(ROOT, "build", "stills", "SmartPot_lineup.png")))
+        out.append(
+            (
+                "stills",
+                key,
+                ["--system", key, "--save", "--stills", "--details", "--plan"],
+                os.path.join(ROOT, "models", "SmartPot_{}.blend".format(code)),
+            )
+        )
+    out.append(
+        (
+            "stills",
+            "control",
+            ["--system", "control", "--stills", "--plan", "--res", "1200x1500"],
+            os.path.join(ROOT, "build", "plan", "SP-CTL", "views.json"),
+        )
+    )
+    out.append(
+        (
+            "stills",
+            "all",
+            ["--system", "all", "--res", "2400x1100"],
+            os.path.join(ROOT, "build", "stills", "SmartPot_lineup.png"),
+        )
+    )
     for key in systems:
         code = SYSTEMS[key]
-        out.append(("assembly", key, ["--system", key, "--assembly"],
-                    os.path.join(ROOT, "videos", "SmartPot_{}_assembly_en.mp4".format(code))))
+        out.append(
+            (
+                "assembly",
+                key,
+                ["--system", key, "--assembly"],
+                os.path.join(ROOT, "videos", "SmartPot_{}_assembly_en.mp4".format(code)),
+            )
+        )
     for key in systems:
         code = SYSTEMS[key]
-        out.append(("ads", key, ["--system", key, "--ad", "--video-res", "1920x1080"],
-                    os.path.join(ROOT, "videos", "SmartPot_{}_ad_en.mp4".format(code))))
+        out.append(
+            (
+                "ads",
+                key,
+                ["--system", key, "--ad", "--video-res", "1920x1080"],
+                os.path.join(ROOT, "videos", "SmartPot_{}_ad_en.mp4".format(code)),
+            )
+        )
     for key in systems:
         code = SYSTEMS[key]
-        out.append(("turntable", key, ["--system", key, "--video"],
-                    os.path.join(ROOT, "videos", "SmartPot_{}_{}_turntable.mp4".format(code, FIRST_CROP[key]))))
+        out.append(
+            (
+                "turntable",
+                key,
+                ["--system", key, "--video"],
+                os.path.join(ROOT, "videos", "SmartPot_{}_{}_turntable.mp4".format(code, FIRST_CROP[key])),
+            )
+        )
     for key in systems:
         code = SYSTEMS[key]
         out.append(("web", key, ["--system", key, "--web"], os.path.join(ROOT, "web", code, "manifest.json")))
     return out
+
+
+def publish_renders():
+    """Copia las fotos de build/stills a renders/ como JPEG (los PNG de 16 bits pesan demasiado)."""
+    src_dir = os.path.join(ROOT, "build", "stills")
+    dst_dir = os.path.join(ROOT, "renders")
+    if not os.path.isdir(src_dir):
+        return
+    os.makedirs(dst_dir, exist_ok=True)
+    for name in sorted(os.listdir(src_dir)):
+        if not name.endswith(".png"):
+            continue
+        src = os.path.join(src_dir, name)
+        dst = os.path.join(dst_dir, name[:-4] + ".jpg")
+        if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src):
+            continue
+        subprocess.run(
+            [
+                "magick",
+                src,
+                "-background",
+                "white",
+                "-alpha",
+                "remove",
+                "-resize",
+                "2400x2400>",
+                "-sampling-factor",
+                "4:2:0",
+                "-quality",
+                "90",
+                "-strip",
+                dst,
+            ],
+            check=True,
+        )
+        print("jpeg", name, flush=True)
 
 
 def main():
@@ -62,13 +134,17 @@ def main():
         print("run ", kind, key, flush=True)
         cmd = [BLENDER, "-b", "--factory-startup", "-P", os.path.join(HERE, "build.py"), "--"] + argv
         res = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
-        tail = [ln for ln in res.stdout.splitlines() if ln.startswith(("RENDERED", "ENCODED", "GLB", "PLAN", "SAVED",
-                                                                     "WEB", "Traceback", "Error"))]
+        tail = [
+            ln
+            for ln in res.stdout.splitlines()
+            if ln.startswith(("RENDERED", "ENCODED", "GLB", "PLAN", "SAVED", "WEB", "Traceback", "Error"))
+        ]
         print("done", kind, key, "{:.0f}s".format(time.time() - t0), "rc", res.returncode, flush=True)
         for ln in tail[-6:]:
             print("     ", ln, flush=True)
         if res.returncode != 0 or any("Traceback" in ln for ln in res.stdout.splitlines() + res.stderr.splitlines()):
             print(res.stdout[-3000:], res.stderr[-3000:], file=sys.stderr, flush=True)
+    publish_renders()
 
 
 if __name__ == "__main__":

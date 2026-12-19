@@ -74,15 +74,15 @@ def shape_lettuce(t):
 
 
 def shape_ovate(t):
-    return math.sin(math.pi * t ** 0.82) ** 0.85
+    return math.sin(math.pi * t**0.82) ** 0.85
 
 
 def shape_spade(t):
-    return math.sin(math.pi * t ** 0.62) ** 0.8
+    return math.sin(math.pi * t**0.62) ** 0.8
 
 
 def shape_round(t):
-    return math.sin(math.pi * t ** 0.9) ** 0.65
+    return math.sin(math.pi * t**0.9) ** 0.65
 
 
 def shape_elliptic(t):
@@ -90,15 +90,29 @@ def shape_elliptic(t):
 
 
 def shape_lanceolate(t):
-    return math.sin(math.pi * t ** 0.72) ** 1.1
+    return math.sin(math.pi * t**0.72) ** 1.1
 
 
 def shape_petal(t):
-    return math.sin(math.pi * t ** 1.4) ** 0.7
+    return math.sin(math.pi * t**1.4) ** 0.7
 
 
-def leaf(length, width, shape, nu=9, nv=16, fold=0.0, droop=0.0, ruffle=0.0, ruffle_freq=6.0, phase=0.0,
-         serration=0.0, teeth=0, crinkle=0.0, twist=0.0):
+def leaf(
+    length,
+    width,
+    shape,
+    nu=9,
+    nv=16,
+    fold=0.0,
+    droop=0.0,
+    ruffle=0.0,
+    ruffle_freq=6.0,
+    phase=0.0,
+    serration=0.0,
+    teeth=0,
+    crinkle=0.0,
+    twist=0.0,
+):
     """Lámina a lo largo de +Y local con la cara hacia +Z. Devuelve (verts, faces, uvs) en mm.
 
     fold > 0 levanta los bordes (cuenco); droop curva la punta hacia abajo; ruffle riza el
@@ -109,7 +123,7 @@ def leaf(length, width, shape, nu=9, nv=16, fold=0.0, droop=0.0, ruffle=0.0, ruf
     centre = []
     for i in range(nv):
         t = i / (nv - 1)
-        a = -droop * t ** 1.3
+        a = -droop * t**1.3
         tangent = Vector((0.0, math.cos(a), math.sin(a)))
         normal = Vector((0.0, -math.sin(a), math.cos(a)))
         centre.append((pos.copy(), tangent, normal, t))
@@ -156,7 +170,7 @@ def tube(points, radii, sides=8, cap=True):
     verts, uvs = [], []
     for i in range(n):
         if i:
-            normal = (normal - tangents[i] * normal.dot(tangents[i]))
+            normal = normal - tangents[i] * normal.dot(tangents[i])
             normal = normal.normalized() if normal.length > 1e-9 else normal
         binormal = tangents[i].cross(normal)
         for k in range(sides):
@@ -223,8 +237,12 @@ def frame(direction, up=Vector((0, 0, 1))):
 
 def placed(origin, yaw, pitch, roll=0.0):
     """Traslada a origin y orienta +Y local con rumbo yaw y elevación pitch (radianes)."""
-    return (Matrix.Translation(Vector(origin)) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(pitch, 4, "X")
-            @ Matrix.Rotation(roll, 4, "Y"))
+    return (
+        Matrix.Translation(Vector(origin))
+        @ Matrix.Rotation(yaw, 4, "Z")
+        @ Matrix.Rotation(pitch, 4, "X")
+        @ Matrix.Rotation(roll, 4, "Y")
+    )
 
 
 def flower(b, origin, facing, size, rng, petal_mat="petal", centre_mat="flower_center", petals=5):
@@ -241,8 +259,15 @@ def calyx(b, matrix, radius, sepals, rng, length=1.0, droop=0.6):
     for k in range(sepals):
         yaw = TAU * k / sepals + rng.uniform(-0.12, 0.12)
         v, f, uv = leaf(radius * length, radius * 0.38, shape_lanceolate, nu=5, nv=7, fold=0.2, droop=droop)
-        b.add(v, f, "calyx", uv, matrix @ placed((0, 0, 0), yaw, math.radians(rng.uniform(5, 25))), age=0.6,
-              rand=rng.random())
+        b.add(
+            v,
+            f,
+            "calyx",
+            uv,
+            matrix @ placed((0, 0, 0), yaw, math.radians(rng.uniform(5, 25))),
+            age=0.6,
+            rand=rng.random(),
+        )
 
 
 # --- Especies ----------------------------------------------------------------
@@ -257,12 +282,23 @@ def lettuce(name, seed, lib, scale=1.0):
     for i in range(n):
         a = i / (n - 1)
         yaw = i * GOLDEN + rng.uniform(-0.15, 0.15)
-        length = (52 + 118 * a ** 0.85) * scale * rng.uniform(0.9, 1.08)
+        length = (52 + 118 * a**0.85) * scale * rng.uniform(0.9, 1.08)
         width = length * (1.0 - 0.18 * a) * rng.uniform(0.92, 1.05)
-        pitch = math.radians(80 - 58 * a ** 0.9 + rng.uniform(-6, 6))
-        v, f, uv = leaf(length, width, shape_lettuce, nu=13, nv=22, fold=0.95 - 0.75 * a, droop=0.35 + 1.0 * a,
-                        ruffle=(3.0 + 7.5 * a) * scale, ruffle_freq=rng.uniform(5.5, 8.5), phase=rng.uniform(0, TAU),
-                        crinkle=0.6, twist=rng.uniform(-0.15, 0.15))
+        pitch = math.radians(80 - 58 * a**0.9 + rng.uniform(-6, 6))
+        v, f, uv = leaf(
+            length,
+            width,
+            shape_lettuce,
+            nu=13,
+            nv=22,
+            fold=0.95 - 0.75 * a,
+            droop=0.35 + 1.0 * a,
+            ruffle=(3.0 + 7.5 * a) * scale,
+            ruffle_freq=rng.uniform(5.5, 8.5),
+            phase=rng.uniform(0, TAU),
+            crinkle=0.6,
+            twist=rng.uniform(-0.15, 0.15),
+        )
         r0 = (3 + 9 * a) * scale
         origin = (r0 * math.cos(yaw + math.pi / 2), r0 * math.sin(yaw + math.pi / 2), (2 + 6 * (1 - a)) * scale)
         b.add(v, f, "lettuce", uv, placed(origin, yaw, pitch), age=a, rand=rng.random())
@@ -286,11 +322,21 @@ def spinach(name, seed, lib, scale=1.0):
             pts.append(d * (plen * s * math.cos(e)) + Vector((0, 0, plen * s * math.sin(e) + 4)))
         v, f, uv = tube(pts, [2.4 * scale, 1.6 * scale], 6, cap=False)
         b.add(v, f, "stem", uv)
-        length = (70 + 55 * a ** 0.8) * scale * rng.uniform(0.92, 1.08)
-        v, f, uv = leaf(length, length * 0.64, shape_spade, nu=11, nv=18, fold=0.3, droop=0.25 + 0.55 * a,
-                        crinkle=1.8, twist=rng.uniform(-0.2, 0.2), ruffle=1.2 * scale, ruffle_freq=4)
-        b.add(v, f, "spinach", uv, placed(pts[-1], yaw, elev - math.radians(34)), age=0.4 + 0.6 * a,
-              rand=rng.random())
+        length = (70 + 55 * a**0.8) * scale * rng.uniform(0.92, 1.08)
+        v, f, uv = leaf(
+            length,
+            length * 0.64,
+            shape_spade,
+            nu=11,
+            nv=18,
+            fold=0.3,
+            droop=0.25 + 0.55 * a,
+            crinkle=1.8,
+            twist=rng.uniform(-0.2, 0.2),
+            ruffle=1.2 * scale,
+            ruffle_freq=4,
+        )
+        b.add(v, f, "spinach", uv, placed(pts[-1], yaw, elev - math.radians(34)), age=0.4 + 0.6 * a, rand=rng.random())
     return b.build(name, lib)
 
 
@@ -314,13 +360,22 @@ def basil(name, seed, lib, scale=1.0):
             a = k / max(1, nodes - 1)
             for side in (0, math.pi):
                 yaw = k * math.pi / 2 + side + rng.uniform(-0.15, 0.15)
-                length = (leaf0 - (leaf0 - 26) * a ** 1.1) * scale * rng.uniform(0.9, 1.1)
+                length = (leaf0 - (leaf0 - 26) * a**1.1) * scale * rng.uniform(0.9, 1.1)
                 pitch = math.radians(18 + 40 * a + rng.uniform(-8, 8))
                 petiole = Vector((math.cos(yaw + math.pi / 2), math.sin(yaw + math.pi / 2), 0.25)) * 10 * scale
                 v, f, uv = tube([p, p + petiole], 1.0 * scale, 5, cap=False)
                 b.add(v, f, "stem", uv)
-                v, f, uv = leaf(length, length * 0.62, shape_ovate, nu=11, nv=16, fold=-0.42, droop=0.35 + 0.2 * (1 - a),
-                                crinkle=0.7, twist=rng.uniform(-0.2, 0.2))
+                v, f, uv = leaf(
+                    length,
+                    length * 0.62,
+                    shape_ovate,
+                    nu=11,
+                    nv=16,
+                    fold=-0.42,
+                    droop=0.35 + 0.2 * (1 - a),
+                    crinkle=0.7,
+                    twist=rng.uniform(-0.2, 0.2),
+                )
                 b.add(v, f, "basil", uv, placed(p + petiole, yaw, pitch), age=0.3 + 0.6 * (1 - a), rand=rng.random())
             if depth == 0 and k in (1, 2) and rng.random() < 0.85:
                 yaw = k * math.pi / 2 + math.pi / 4 + rng.choice((0, math.pi))
@@ -342,6 +397,7 @@ def _strawberry_fruit(length, radius, rng):
         prof = math.sin(math.pi / 2 * min(1.0, t / 0.8) ** 0.62) * (1 - 0.4 * max(0.0, (t - 0.8) / 0.2) ** 2)
         wobble = 1 + 0.03 * math.sin(3 * theta + rng.uniform(0, 0.01))
         return radius * prof * wobble, z
+
     return sphere(length / 2, 1.0, 16, 12, deform)
 
 
@@ -367,8 +423,9 @@ def strawberry(name, seed, lib, scale=1.0, down=(0, 0, -1)):
             ly = yaw + side
             pitch = math.radians(12 + rng.uniform(-6, 10) - (4 if side else 0))
             sz = size * (1.0 if side == 0 else 0.88)
-            v, f, uv = leaf(sz, sz * 0.74, shape_round, nu=11, nv=14, fold=0.38, droop=0.18, serration=0.11,
-                            teeth=10, crinkle=1.0)
+            v, f, uv = leaf(
+                sz, sz * 0.74, shape_round, nu=11, nv=14, fold=0.38, droop=0.18, serration=0.11, teeth=10, crinkle=1.0
+            )
             b.add(v, f, "strawberry_leaf", uv, placed(tip, ly, pitch), age=0.4 + 0.6 * a, rand=rng.random())
     for k in range(rng.randint(4, 6)):
         yaw = rng.uniform(0, TAU)
@@ -400,13 +457,15 @@ def _tomato_fruit(radius, rng):
     def deform(theta, phi, r, z):
         rib = 1 + 0.035 * math.cos(6 * theta) * max(0.0, math.cos(phi))
         return r * rib * rng.uniform(0.995, 1.005), z
+
     return sphere(radius, 0.82, 20, 12, deform)
 
 
 def tomato(name, seed, lib, scale=1.0):
     rng = random.Random(seed)
-    b = Builder(["tomato_leaf", "stem", "tomato_red", "tomato_orange", "tomato_green", "calyx", "petal_yellow",
-                 "flower_center"])
+    b = Builder(
+        ["tomato_leaf", "stem", "tomato_red", "tomato_orange", "tomato_green", "calyx", "petal_yellow", "flower_center"]
+    )
     height = 1020 * scale
     pts = []
     for k in range(25):
@@ -437,8 +496,14 @@ def tomato(name, seed, lib, scale=1.0):
             rach.append(base + out * length * s * 0.92 + Vector((0, 0, length * (0.42 * s - 0.48 * s * s))))
         v, f, uv = tube(rach, [2.6 * scale, 1.2 * scale], 6, cap=False)
         b.add(v, f, "stem", uv)
-        for frac, size, paired in ((0.3, 0.78, True), (0.45, 0.35, True), (0.58, 0.92, True), (0.72, 0.4, True),
-                                   (0.84, 0.95, True), (1.0, 1.1, False)):
+        for frac, size, paired in (
+            (0.3, 0.78, True),
+            (0.45, 0.35, True),
+            (0.58, 0.92, True),
+            (0.72, 0.4, True),
+            (0.84, 0.95, True),
+            (1.0, 1.1, False),
+        ):
             idx = frac * 8
             k = min(7, int(idx))
             p = rach[k].lerp(rach[k + 1], idx - k)
@@ -447,20 +512,43 @@ def tomato(name, seed, lib, scale=1.0):
             L = 62 * size * scale * rng.uniform(0.88, 1.1)
             sides = (1, -1) if paired else (0,)
             for sgn in sides:
-                direction = (side * sgn * math.cos(math.radians(50)) + tangent * math.sin(math.radians(50))) if sgn \
-                    else tangent
+                direction = (
+                    (side * sgn * math.cos(math.radians(50)) + tangent * math.sin(math.radians(50))) if sgn else tangent
+                )
                 direction = (direction + Vector((0, 0, rng.uniform(-0.15, 0.2)))).normalized()
-                v, f, uv = leaf(L, L * 0.52, shape_ovate, nu=9, nv=14, fold=0.22, droop=0.35, serration=0.14,
-                                teeth=7, crinkle=1.6, twist=rng.uniform(-0.3, 0.3))
-                b.add(v, f, "tomato_leaf", uv, Matrix.Translation(p) @ frame(direction), age=0.4 + 0.6 * (1 - a),
-                      rand=rng.random())
+                v, f, uv = leaf(
+                    L,
+                    L * 0.52,
+                    shape_ovate,
+                    nu=9,
+                    nv=14,
+                    fold=0.22,
+                    droop=0.35,
+                    serration=0.14,
+                    teeth=7,
+                    crinkle=1.6,
+                    twist=rng.uniform(-0.3, 0.3),
+                )
+                b.add(
+                    v,
+                    f,
+                    "tomato_leaf",
+                    uv,
+                    Matrix.Translation(p) @ frame(direction),
+                    age=0.4 + 0.6 * (1 - a),
+                    rand=rng.random(),
+                )
     trusses = [(300, "tomato_red"), (520, "tomato_red"), (720, "tomato_orange"), (900, "tomato_green")]
     for t_index, (z, colour) in enumerate(trusses):
         z *= scale
         yaw = t_index * 2.1 + rng.uniform(-0.3, 0.3)
         out = Vector((math.cos(yaw), math.sin(yaw), 0))
         base = stem_point(z)
-        stalk = [base, base + out * 45 * scale + Vector((0, 0, 10 * scale)), base + out * 95 * scale - Vector((0, 0, 25 * scale))]
+        stalk = [
+            base,
+            base + out * 45 * scale + Vector((0, 0, 10 * scale)),
+            base + out * 95 * scale - Vector((0, 0, 25 * scale)),
+        ]
         v, f, uv = tube(stalk, 2.4 * scale, 6, cap=False)
         b.add(v, f, "stem", uv)
         count = rng.randint(4, 6)
@@ -506,6 +594,7 @@ def _pepper_fruit(height, radius, rng):
         if t < 0.15:
             z2 -= height * 0.12 * (0.15 - t) / 0.15
         return radius * math.sin(phi) ** 0.55 * lobe * shoulder * taper, z2
+
     return sphere(height / 2, 1.0, 24, 16, deform)
 
 
@@ -529,10 +618,28 @@ def pepper(name, seed, lib, scale=1.0):
             pet = Vector((math.cos(yaw), math.sin(yaw), 0.35)).normalized() * 22 * scale
             v, f, uv = tube([p, p + pet], 1.4 * scale, 5, cap=False)
             b.add(v, f, "stem", uv)
-            v, f, uv = leaf(L, L * 0.44, shape_elliptic, nu=9, nv=15, fold=0.18, droop=0.45, crinkle=0.5,
-                            ruffle=1.6 * scale, ruffle_freq=3, twist=rng.uniform(-0.25, 0.25))
-            b.add(v, f, "pepper_leaf", uv, placed(p + pet, yaw - math.pi / 2, math.radians(rng.uniform(8, 32))),
-                  age=0.3 + 0.2 * depth, rand=rng.random())
+            v, f, uv = leaf(
+                L,
+                L * 0.44,
+                shape_elliptic,
+                nu=9,
+                nv=15,
+                fold=0.18,
+                droop=0.45,
+                crinkle=0.5,
+                ruffle=1.6 * scale,
+                ruffle_freq=3,
+                twist=rng.uniform(-0.25, 0.25),
+            )
+            b.add(
+                v,
+                f,
+                "pepper_leaf",
+                uv,
+                placed(p + pet, yaw - math.pi / 2, math.radians(rng.uniform(8, 32))),
+                age=0.3 + 0.2 * depth,
+                rand=rng.random(),
+            )
         tip = pts[-1]
         if depth < 2:
             forks.append(tip)

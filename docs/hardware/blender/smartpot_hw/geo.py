@@ -118,8 +118,13 @@ def cylinder(name, d, h, center=(0, 0, 0), mat=None, segments=48, rot=(0, 0, 0),
     """Cilindro (o tronco de cono con d2) centrado en su eje local Z."""
     bm = bmesh.new()
     bmesh.ops.create_cone(
-        bm, cap_ends=cap, cap_tris=False, segments=segments,
-        radius1=m(d / 2), radius2=m((d2 if d2 is not None else d) / 2), depth=m(h),
+        bm,
+        cap_ends=cap,
+        cap_tris=False,
+        segments=segments,
+        radius1=m(d / 2),
+        radius2=m((d2 if d2 is not None else d) / 2),
+        depth=m(h),
     )
     obj = mesh_object(name, bm, mat, smooth=True, sharp_angle=40)
     return place(obj, center, rot)
@@ -192,11 +197,30 @@ def _profile_2020():
 
 def _profile_2040():
     """Perfil 2040: dos secciones 2020 unidas a lo largo de Y local."""
-    top = [(10, 20), (3.1, 20), (3.1, 18.2), (4.5, 18.2), (4.5, 15.0), (-4.5, 15.0), (-4.5, 18.2), (-3.1, 18.2), (-3.1, 20)]
+    top = [
+        (10, 20),
+        (3.1, 20),
+        (3.1, 18.2),
+        (4.5, 18.2),
+        (4.5, 15.0),
+        (-4.5, 15.0),
+        (-4.5, 18.2),
+        (-3.1, 18.2),
+        (-3.1, 20),
+    ]
     left = []
     for cy in (10, -10):
-        left += [(-10, cy + 10), (-10, cy + 3.1), (-8.2, cy + 3.1), (-8.2, cy + 4.5), (-5.0, cy + 4.5),
-                 (-5.0, cy - 4.5), (-8.2, cy - 4.5), (-8.2, cy - 3.1), (-10, cy - 3.1)]
+        left += [
+            (-10, cy + 10),
+            (-10, cy + 3.1),
+            (-8.2, cy + 3.1),
+            (-8.2, cy + 4.5),
+            (-5.0, cy + 4.5),
+            (-5.0, cy - 4.5),
+            (-8.2, cy - 4.5),
+            (-8.2, cy - 3.1),
+            (-10, cy - 3.1),
+        ]
     bottom = [(-x, -y) for x, y in top]
     right = [(-x, -y) for x, y in left]
     return top + left + bottom + right

@@ -29,7 +29,7 @@ VIEWS_W, VIEWS_H = 255.0, 277.0  # zona de vistas de la lámina A3, en mm de pap
 
 
 def parse():
-    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
     ap.add_argument("--system", required=True, choices=sorted(systems.BUILDERS) + ["all", "control"])
     ap.add_argument("--crops", default="", help="Comma-separated subset of the system crops")
@@ -76,11 +76,20 @@ def plan(args, code, key, lo, hi, hide, internals):
     os.makedirs(plan_dir, exist_ok=True)
     scale = choose_scale(lo, hi)
     stage.plan_mode(hide, internals)
-    views = [stage.ortho(v, lo, hi, scale, os.path.join(plan_dir, "{}.png".format(v)), margin=3.0 * scale)
-             for v in ("front", "top", "left")]
-    stage.write_json(os.path.join(plan_dir, "views.json"), {
-        "system": key, "code": code, "scale": scale, "bounds": [list(lo), list(hi)], "views": views,
-    })
+    views = [
+        stage.ortho(v, lo, hi, scale, os.path.join(plan_dir, "{}.png".format(v)), margin=3.0 * scale)
+        for v in ("front", "top", "left")
+    ]
+    stage.write_json(
+        os.path.join(plan_dir, "views.json"),
+        {
+            "system": key,
+            "code": code,
+            "scale": scale,
+            "bounds": [list(lo), list(hi)],
+            "views": views,
+        },
+    )
     print("PLAN", plan_dir, "scale 1:{}".format(scale))
 
 
@@ -182,8 +191,21 @@ def main():
     centre = (lo_all + hi_all) / 2
     studio = stage.studio(lib, tuple(centre), tuple(hi_all - lo_all), "dark" if args.ad else "light")
     target = (centre.x, centre.y, centre.z * 0.95)
-    ctx = scenes.Context(args=args, key=args.system, build=build, lib=lib, crops=crops, lo=lo, hi=hi, lo_all=lo_all,
-                         hi_all=hi_all, centre=centre, target=target, studio=studio, root=ROOT)
+    ctx = scenes.Context(
+        args=args,
+        key=args.system,
+        build=build,
+        lib=lib,
+        crops=crops,
+        lo=lo,
+        hi=hi,
+        lo_all=lo_all,
+        hi_all=hi_all,
+        centre=centre,
+        target=target,
+        studio=studio,
+        root=ROOT,
+    )
     if args.assembly:
         scenes.assembly(ctx)
         return
@@ -223,8 +245,14 @@ def main():
         face = (box.matrix_world.to_3x3() @ geo.v3((0, -1000, 0))).normalized()
         import math
 
-        control = {"name": "control", "target": tuple(box.matrix_world.translation / geo.MM), "distance": 560,
-                   "yaw": math.degrees(math.atan2(face.x, -face.y)) - 18, "elev": 6, "lens": 85}
+        control = {
+            "name": "control",
+            "target": tuple(box.matrix_world.translation / geo.MM),
+            "distance": 560,
+            "yaw": math.degrees(math.atan2(face.x, -face.y)) - 18,
+            "elev": 6,
+            "lens": 85,
+        }
         for d in build.details + [control]:
             cam = stage.camera("Cam_Detail_{}".format(d["name"]), d["lens"])
             stage.aim(cam, d["target"], d["yaw"], d["elev"], d["distance"])
@@ -255,8 +283,12 @@ def main():
         frames_dir = os.path.join(args.build, "frames", code + "_turntable")
         stage.render_frames(frames_dir)
         name = "SmartPot_{}_{}_turntable".format(code, crops[0])
-        video.encode(frames_dir, os.path.join(ROOT, "videos", name + ".mp4"),
-                     os.path.join(ROOT, "videos", name + ".webp"), scenes.FPS)
+        video.encode(
+            frames_dir,
+            os.path.join(ROOT, "videos", name + ".mp4"),
+            os.path.join(ROOT, "videos", name + ".webp"),
+            scenes.FPS,
+        )
         pivot.animation_data_clear()
         pivot.rotation_euler = (0, 0, 0)
         bpy.context.scene.frame_set(1)
@@ -270,16 +302,26 @@ def main():
         cam = stage.camera("Cam_Growth", 50)
         bpy.context.scene.camera = cam
         dist = stage.fit(cam, target, build.hero["yaw"], build.hero["elev"] + 4, lo_all, hi_all, 0.07)
-        stage.flythrough(cam, [(target, build.hero["yaw"] - 8, build.hero["elev"] + 6, dist * 1.04, 50),
-                               (target, build.hero["yaw"] + 8, build.hero["elev"] + 2, dist * 0.9, 50)], frames)
+        stage.flythrough(
+            cam,
+            [
+                (target, build.hero["yaw"] - 8, build.hero["elev"] + 6, dist * 1.04, 50),
+                (target, build.hero["yaw"] + 8, build.hero["elev"] + 2, dist * 0.9, 50),
+            ],
+            frames,
+        )
         stage.ease(cam)
         plant_objs = [o for o in build.plants[crops[0]].objects if o.type == "MESH"]
         stage.grow(plant_objs, 1, int(frames * 0.78))
         frames_dir = os.path.join(args.build, "frames", code + "_growth")
         stage.render_frames(frames_dir)
         name = "SmartPot_{}_{}_growth".format(code, crops[0])
-        video.encode(frames_dir, os.path.join(ROOT, "videos", name + ".mp4"),
-                     os.path.join(ROOT, "videos", name + ".webp"), scenes.FPS)
+        video.encode(
+            frames_dir,
+            os.path.join(ROOT, "videos", name + ".mp4"),
+            os.path.join(ROOT, "videos", name + ".webp"),
+            scenes.FPS,
+        )
 
     if args.plan:
         plan(args, code, args.system, lo, hi, list(build.plants.values()) + [studio], build.internals)

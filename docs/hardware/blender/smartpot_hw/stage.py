@@ -189,8 +189,14 @@ def realtime(res=(1280, 720), samples=32):
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE"
     ee = scene.eevee
-    for attr, value in (("taa_render_samples", samples), ("use_raytracing", True), ("use_shadows", True),
-                        ("shadow_ray_count", 1), ("shadow_step_count", 6), ("use_fast_gi", True)):
+    for attr, value in (
+        ("taa_render_samples", samples),
+        ("use_raytracing", True),
+        ("use_shadows", True),
+        ("shadow_ray_count", 1),
+        ("shadow_step_count", 6),
+        ("use_fast_gi", True),
+    ):
         if hasattr(ee, attr):
             setattr(ee, attr, value)
     scene.render.resolution_x, scene.render.resolution_y = res
@@ -372,8 +378,17 @@ def ortho(view, lo, hi, scale, path, margin=60.0):
     scene.camera = cam
     scene.render.resolution_x, scene.render.resolution_y = res_x, res_y
     render(path)
-    return {"view": view, "file": os.path.basename(path), "u0": u0, "u1": u1, "v0": v0, "v1": v1, "scale": scale,
-            "px_per_mm": PX_PER_MM, "res": [res_x, res_y]}
+    return {
+        "view": view,
+        "file": os.path.basename(path),
+        "u0": u0,
+        "u1": u1,
+        "v0": v0,
+        "v1": v1,
+        "scale": scale,
+        "px_per_mm": PX_PER_MM,
+        "res": [res_x, res_y],
+    }
 
 
 def write_json(path, data):

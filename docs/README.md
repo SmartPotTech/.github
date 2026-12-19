@@ -23,6 +23,10 @@ Markdown files are the single source of truth: GitHub renders them with diagrams
 > [!NOTE]
 > **Migration completed.** [SmartPot Migration](SmartPot_Migration.md) documents the transition from the legacy stack to the canonical Stack B (Go, PostgreSQL + TimescaleDB, Valkey, EMQX, SolidJS, Rust, FastMCP). Stack B is formally deployed and active in production at [smartpot.app](https://smartpot.app).
 
+## Hydroponic Hardware
+
+[`hardware/`](hardware/README.md) holds the four garden designs (drip pot, NFT rack, vertical tower and floating raft) and the shared control unit: Blender models, A3 drawings in first-angle projection with bill of materials, photorealistic renders, assembly videos, commercials, and GLB models with tagged parts for the web app.
+
 ## Component Documentation
 
 This folder brings together the complete platform. Each canonical repository also maintains technical documentation in `docs/` or its `README.md`, sharing the same visual identity, architectural diagrams, and contract specifications:
@@ -158,6 +162,10 @@ Los Markdown son la fuente: GitHub los muestra con sus diagramas y de ellos sale
 
 > [!NOTE]
 > **Migración completada.** [Migración de SmartPot](SmartPot_Migration.md) documenta el proceso y las fases de transición del stack original al nuevo Stack B canónico (Go, PostgreSQL + TimescaleDB, Valkey, EMQX, SolidJS, Rust, FastMCP). El Stack B se encuentra formalmente desplegado y activo en producción en [smartpot.app](https://smartpot.app).
+
+## Hardware hidropónico
+
+[`hardware/`](hardware/README.md) reúne los cuatro diseños de jardín (maceta con goteo, rack NFT, torre vertical y balsa flotante) y la unidad de control común: modelos de Blender, láminas A3 en primer diedro con lista de materiales, renders fotorrealistas, videos de montaje, comerciales y modelos GLB con las piezas etiquetadas para la aplicación web.
 
 ## Documentación de cada componente
 

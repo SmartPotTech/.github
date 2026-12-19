@@ -16,51 +16,81 @@ REVISION = "A"
 # de cada render caen dentro de ellos.
 CROPS = {
     "LETTUCE": {
-        "es": "Lechuga", "en": "Lettuce", "spacing": 220, "height": 230,
+        "es": "Lechuga",
+        "en": "Lettuce",
+        "spacing": 220,
+        "height": 230,
         "lcd": {"temperature": 19.4, "humidity": 62, "brightness": 940, "soilMoisture": 71, "ph": 6.0, "tds": 720},
     },
     "SPINACH": {
-        "es": "Espinaca", "en": "Spinach", "spacing": 220, "height": 210,
+        "es": "Espinaca",
+        "en": "Spinach",
+        "spacing": 220,
+        "height": 210,
         "lcd": {"temperature": 18.7, "humidity": 60, "brightness": 880, "soilMoisture": 69, "ph": 6.5, "tds": 1430},
     },
     "BASIL": {
-        "es": "Albahaca", "en": "Basil", "spacing": 220, "height": 320,
+        "es": "Albahaca",
+        "en": "Basil",
+        "spacing": 220,
+        "height": 320,
         "lcd": {"temperature": 24.6, "humidity": 52, "brightness": 1240, "soilMoisture": 61, "ph": 6.1, "tds": 910},
     },
     "STRAWBERRY": {
-        "es": "Fresa", "en": "Strawberry", "spacing": 210, "height": 220,
+        "es": "Fresa",
+        "en": "Strawberry",
+        "spacing": 210,
+        "height": 220,
         "lcd": {"temperature": 21.8, "humidity": 66, "brightness": 1180, "soilMoisture": 70, "ph": 5.9, "tds": 840},
     },
     "TOMATO": {
-        "es": "Tomate", "en": "Tomato", "spacing": 450, "height": 1000,
+        "es": "Tomate",
+        "en": "Tomato",
+        "spacing": 450,
+        "height": 1000,
         "lcd": {"temperature": 24.3, "humidity": 68, "brightness": 1420, "soilMoisture": 64, "ph": 6.0, "tds": 2050},
     },
     "PEPPER": {
-        "es": "Pimentón", "en": "Bell pepper", "spacing": 450, "height": 650,
+        "es": "Pimentón",
+        "en": "Bell pepper",
+        "spacing": 450,
+        "height": 650,
         "lcd": {"temperature": 25.1, "humidity": 61, "brightness": 1380, "soilMoisture": 63, "ph": 6.2, "tds": 1760},
     },
 }
 
 # Piezas comerciales comunes a los cuatro sistemas.
-PROFILE = 20            # perfil de aluminio 2020 (ranura de 6 mm)
+PROFILE = 20  # perfil de aluminio 2020 (ranura de 6 mm)
 NET_CUP = {"lip_d": 66, "top_d": 52, "bottom_d": 40, "h": 50, "hole_d": 52}
 CONTROL_BOX = {"w": 200, "h": 150, "d": 75}
 LED_BAR = {"w": 30, "h": 12}
 
 POT = {
-    "key": "pot", "form": "POT", "code": "SP-POT", "sheet": "SP-HW-01",
+    "key": "pot",
+    "form": "POT",
+    "code": "SP-POT",
+    "sheet": "SP-HW-01",
     "name": {"es": "Maceta con goteo recirculante", "en": "Recirculating drip pot"},
     "crops": ["TOMATO", "PEPPER"],
     "tank": {"x": 500, "y": 380, "z": 300, "wall": 4, "radius": 25, "lid": 20, "water": 220, "litres": 40},
     "pot": {"x": -40, "y": 0, "top_d": 320, "base_d": 240, "h": 300, "lip": 12, "fill_below_rim": 30, "litres": 18},
     "frame": {"x": 275, "y": 215, "front_y": -200, "h": 1900, "mid_z": 1000},
     "light": {"len": 450, "z": 1700},
-    "cage": {"rings": [(300, 750), (380, 1050), (440, 1350)], "foot_r": 100, "foot_z": 470, "top_r": 220, "top_z": 1380},
+    "cage": {
+        "rings": [(300, 750), (380, 1050), (440, 1350)],
+        "foot_r": 100,
+        "foot_z": 470,
+        "top_r": 220,
+        "top_z": 1380,
+    },
     "pump": {"flow": 240, "drippers": 4, "dripper_flow": 2},
 }
 
 NFT = {
-    "key": "nft", "form": "NFT", "code": "SP-NFT", "sheet": "SP-HW-02",
+    "key": "nft",
+    "form": "NFT",
+    "code": "SP-NFT",
+    "sheet": "SP-HW-02",
     "name": {"es": "Rack NFT de tres niveles", "en": "Three-level NFT rack"},
     "crops": ["LETTUCE", "SPINACH", "BASIL"],
     "frame": {"x": 700, "y": 190, "h": 1900},
@@ -70,12 +100,16 @@ NFT = {
     "holes_x": [-550, -330, -110, 110, 330, 550],
     "light": {"len": 1200},
     "tank": {"x": 700, "y": 420, "z": 230, "cx": -290, "wall": 4, "radius": 25, "lid": 20, "water": 180, "litres": 50},
-    "riser_x": 850, "return_x": -860,
+    "riser_x": 850,
+    "return_x": -860,
     "pump": {"flow": 600, "per_channel": 1.5},
 }
 
 TOWER = {
-    "key": "tower", "form": "TOWER", "code": "SP-TWR", "sheet": "SP-HW-03",
+    "key": "tower",
+    "form": "TOWER",
+    "code": "SP-TWR",
+    "sheet": "SP-HW-03",
     "name": {"es": "Torre vertical", "en": "Vertical tower"},
     "crops": ["STRAWBERRY", "LETTUCE"],
     "tank": {"d": 520, "z": 380, "wall": 5, "lid": 20, "water": 300, "litres": 60},
@@ -87,7 +121,10 @@ TOWER = {
 }
 
 RAFT = {
-    "key": "raft", "form": "RAFT", "code": "SP-RFT", "sheet": "SP-HW-04",
+    "key": "raft",
+    "form": "RAFT",
+    "code": "SP-RFT",
+    "sheet": "SP-HW-04",
     "name": {"es": "Balsa flotante (DWC)", "en": "Floating raft (DWC)"},
     "crops": ["LETTUCE", "BASIL"],
     "table": {"x": 480, "y": 280, "deck_z": 700, "deck_t": 15, "shelf_z": 150},
@@ -140,15 +177,22 @@ def dims_pot():
     return [
         ("front", "h", (-hx, 0, 0), (hx, 0, 0), -8, None),
         ("front", "h", (-f["x"] - 10, 0, f["h"] + 20), (f["x"] + 10, 0, f["h"] + 20), 8, None),
-        ("front", "h", (p["x"] - pr, 0, lid + p["h"]), (p["x"] + pr, 0, lid + p["h"]), 6, "\u00d8{}".format(p["top_d"])),
+        (
+            "front",
+            "h",
+            (p["x"] - pr, 0, lid + p["h"]),
+            (p["x"] + pr, 0, lid + p["h"]),
+            6,
+            "\u00d8{}".format(p["top_d"]),
+        ),
         ("front", "v", (hx, 0, 0), (hx, 0, lid), 10, None),
-        ("front", "v", (p["x"] + pr, 0, lid), (p["x"] + pr, 0, lid + p["h"]), 18, None),
+        ("front", "v", (p["x"] + pr, 0, lid), (p["x"] + pr, 0, lid + p["h"]), 16, None),
         ("front", "v", (f["x"] + 10, 0, 0), (f["x"] + 10, 0, f["h"] + 20), 14, None),
         ("front", "v", (light["len"] / 2, 0, 0), (light["len"] / 2, 0, light["z"]), 24, None),
-        ("top", "h", (-f["x"] - 10, 0, 0), (f["x"] + 10, 0, 0), -8, None),
+        ("top", "h", (-f["x"] - 10, f["front_y"], 0), (f["x"] + 10, f["front_y"], 0), -8, None),
         ("top", "v", (hx, -hy, 0), (hx, hy, 0), 10, None),
-        ("left", "h", (0, f["front_y"], 0), (0, f["y"] + 10, 0), -8, None),
-        ("left", "h", (0, -hy, lid), (0, hy, lid), -26, None),
+        ("left", "h", (0, f["front_y"], 0), (0, f["y"] + 10, 0), -16, None),
+        ("left", "h", (0, -hy, lid), (0, hy, lid), -24, None),
     ]
 
 
@@ -168,11 +212,11 @@ def dims_nft():
         ("front", "v", (ends, 0, t1), (ends, 0, t2), 10, None),
         ("front", "v", (ends, 0, t2), (ends, 0, t3), 10, None),
         ("front", "v", (f["x"] + 10, 0, 0), (f["x"] + 10, 0, f["h"] + 20), 26, None),
-        ("top", "h", (-ends, 0, 0), (ends, 0, 0), -8, None),
+        ("top", "h", (-ends, -tk["y"] / 2, 0), (ends, -tk["y"] / 2, 0), -8, None),
         ("top", "v", (f["x"] + 10, -f["y"] - 10, 0), (f["x"] + 10, f["y"] + 10, 0), 14, None),
-        ("top", "v", (-half, NFT["tube_y"][0], 0), (-half, NFT["tube_y"][1], 0), -10, None),
+        ("top", "v", (-half, NFT["tube_y"][0], 0), (-half, NFT["tube_y"][1], 0), -20, None),
         ("left", "h", (0, -f["y"] - 10, 0), (0, f["y"] + 10, 0), -8, None),
-        ("left", "v", (0, -tk["y"] / 2, 0), (0, -tk["y"] / 2, tank_top(NFT)), -10, None),
+        ("left", "v", (0, -tk["y"] / 2, 0), (0, -tk["y"] / 2, tank_top(NFT)), 8, None),
     ]
 
 
@@ -186,7 +230,7 @@ def dims_tower():
         ("front", "v", (col["d"] / 2, 0, col["z0"]), (col["d"] / 2, 0, col["z1"] + col["cap_h"]), 34, None),
         ("front", "v", (-col["d"] / 2, 0, pk["z"][0]), (-col["d"] / 2, 0, pk["z"][1]), -34, None),
         ("front", "v", (poles["r"], 0, 0), (poles["r"], 0, poles["h"]), 12, None),
-        ("top", "h", (-poles["r"] / 2 - 10, 0, 0), (poles["r"] + 10, 0, 0), -8, None),
+        ("top", "h", (-poles["r"] / 2 - 10, -poles["r"] * 0.866, 0), (poles["r"] + 10, 0, 0), -8, None),
         ("left", "h", (0, -r, 0), (0, r, 0), -8, None),
     ]
 
@@ -203,7 +247,7 @@ def dims_raft():
         ("front", "v", (light["w"] / 2, 0, top), (light["w"] / 2, 0, light["z"]), 14, None),
         ("front", "v", (g["x"] + 10, 0, 0), (g["x"] + 10, 0, g["h"] + 20), 26, None),
         ("top", "v", (tk["x"] / 2, -tk["y"] / 2, 0), (tk["x"] / 2, tk["y"] / 2, 0), 10, None),
-        ("top", "h", (-rf["x"] / 2, 0, 0), (rf["x"] / 2, 0, 0), -8, None),
+        ("top", "h", (-rf["x"] / 2, -rf["y"] / 2, 0), (rf["x"] / 2, -rf["y"] / 2, 0), -12, None),
         ("top", "v", (-tk["x"] / 2 - 20, rf["holes_y"][0], 0), (-tk["x"] / 2 - 20, rf["holes_y"][1], 0), -8, None),
         ("left", "h", (0, -tk["y"] / 2, 0), (0, tk["y"] / 2, 0), -8, None),
     ]
@@ -229,10 +273,20 @@ DIMS = {"pot": dims_pot, "nft": dims_nft, "tower": dims_tower, "raft": dims_raft
 # (cantidad, descripción es, descripción en, especificación)
 
 _COMMON_TAIL = [
-    ("1", "Unidad de control SmartPot (ver SP-HW-05)", "SmartPot control unit (see SP-HW-05)", "ESP32 · 4 relés · LCD2004"),
+    (
+        "1",
+        "Unidad de control SmartPot (ver SP-HW-05)",
+        "SmartPot control unit (see SP-HW-05)",
+        "ESP32 · 4 relés · LCD2004",
+    ),
     ("1", "Sondas de pH (BNC) y TDS", "pH (BNC) and TDS probes", "pH 0–14 · TDS 0–1000 ppm"),
     ("1", "BME280 en abrigo y sensor de luz BH1750", "BME280 in shield and BH1750 light sensor", "I²C 0x76 · 0x23"),
-    ("1", "Dosificadoras peristálticas ×2 y botellas 1 L (opcional)", "Peristaltic dosers ×2 and 1 L bottles (optional)", "12 V · pH− · nutrientes"),
+    (
+        "1",
+        "Dosificadoras peristálticas ×2 y botellas 1 L (opcional)",
+        "Peristaltic dosers ×2 and 1 L bottles (optional)",
+        "12 V · pH− · nutrientes",
+    ),
 ]
 
 BOM = {
@@ -250,11 +304,12 @@ BOM = {
         ("1", "Ventilador de pinza (FAN)", "Clip fan (FAN)", "Ø150 · 5 V"),
         ("1", "Humidificador ultrasónico (HUMIDIFIER)", "Ultrasonic humidifier (HUMIDIFIER)", "2 L"),
         ("1", "Sensor de humedad capacitivo v1.2", "Capacitive moisture sensor v1.2", "ADC GPIO32"),
-    ] + _COMMON_TAIL,
+    ]
+    + _COMMON_TAIL,
     "nft": [
         ("6", "Tubo PVC sanitario 110 mm", "110 mm PVC drain pipe", "1500 · e = 2,2"),
         ("12", "Tapón PVC 110 mm", "110 mm PVC end cap", "Ø116"),
-        ("36", "Canastilla de red 2\"", "2\" net cup", "Ø52 · h 50"),
+        ("36", 'Canastilla de red 2"', '2" net cup', "Ø52 · h 50"),
         ("1", "Depósito HDPE negro 700×420×230", "Black HDPE tank 700×420×230", "50 L útiles / usable"),
         ("1", "Bomba sumergible", "Submersible pump", "12 V CC · 600 L/h"),
         ("1", "Montante PE 25 mm + 6 válvulas de 16 mm", "25 mm PE riser + 6 × 16 mm valves", "1–2 L/min por canal"),
@@ -264,24 +319,26 @@ BOM = {
         ("3", "Barra LED espectro completo (UV_LIGHT)", "Full-spectrum LED bar (UV_LIGHT)", "1200 mm · 40 W"),
         ("1", "Ventilador de pinza (FAN)", "Clip fan (FAN)", "Ø150 · 5 V"),
         ("1", "Humidificador ultrasónico (HUMIDIFIER)", "Ultrasonic humidifier (HUMIDIFIER)", "2 L"),
-    ] + _COMMON_TAIL,
+    ]
+    + _COMMON_TAIL,
     "tower": [
         ("1", "Depósito cilíndrico HDPE", "Round HDPE tank", "Ø520×380 · 60 L"),
         ("1", "Columna PVC 160 mm con tapa", "160 mm PVC column with cap", "1500 · e = 3,2"),
-        ("24", "Bolsillo PVC 2\" a 45°", "2\" PVC pocket at 45°", "Ø63 · 110"),
-        ("24", "Canastilla de red 2\" + coco", "2\" net cup + coir", "Ø52 · h 50"),
-        ("1", "Bomba sumergible + tubo interior ½\"", "Submersible pump + ½\" inner riser", "800 L/h · 1,6 m"),
+        ("24", 'Bolsillo PVC 2" a 45°', '2" PVC pocket at 45°', "Ø63 · 110"),
+        ("24", 'Canastilla de red 2" + coco', '2" net cup + coir', "Ø52 · h 50"),
+        ("1", 'Bomba sumergible + tubo interior ½"', 'Submersible pump + ½" inner riser', "800 L/h · 1,6 m"),
         ("1", "Difusor de cabeza (riego por gravedad)", "Top spray head (gravity trickle)", "—"),
         ("9", "Perfil aluminio 2020 negro", "Black 2020 aluminium extrusion", "3×2020 · 6×970"),
         ("3", "Barra LED vertical (UV_LIGHT)", "Vertical LED bar (UV_LIGHT)", "1400 mm · 45 W"),
         ("1", "Ventilador de pinza (FAN)", "Clip fan (FAN)", "Ø150 · 5 V"),
         ("1", "Humidificador ultrasónico (HUMIDIFIER)", "Ultrasonic humidifier (HUMIDIFIER)", "2 L"),
         ("1", "Sensor de humedad capacitivo v1.2", "Capacitive moisture sensor v1.2", "en un bolsillo"),
-    ] + _COMMON_TAIL,
+    ]
+    + _COMMON_TAIL,
     "raft": [
         ("1", "Tina HDPE negra con ceja", "Black HDPE tub with lip", "1000×600×260 · 115 L"),
         ("1", "Balsa de poliestireno alimentario", "Food-grade polystyrene raft", "960×560×30"),
-        ("15", "Canastilla de red 2\"", "2\" net cup", "Ø52 · paso 180×170"),
+        ("15", 'Canastilla de red 2"', '2" net cup', "Ø52 · paso 180×170"),
         ("1", "Bomba de aire (canal WATER_PUMP)", "Air pump (WATER_PUMP channel)", "6 L/min · 2 salidas"),
         ("2", "Difusor de barra", "Air-stone bar", "Ø25×300"),
         ("1", "Mesa de perfil 2040 con repisa", "2040 extrusion table with shelf", "1000×600×700"),
@@ -290,7 +347,8 @@ BOM = {
         ("1", "Panel LED tipo quantum board (UV_LIGHT)", "Quantum-board LED panel (UV_LIGHT)", "600×300 · 100 W"),
         ("1", "Ventilador de pinza (FAN)", "Clip fan (FAN)", "Ø150 · 5 V"),
         ("1", "Humidificador ultrasónico (HUMIDIFIER)", "Ultrasonic humidifier (HUMIDIFIER)", "2 L"),
-    ] + _COMMON_TAIL,
+    ]
+    + _COMMON_TAIL,
 }
 
 NOTES = {
@@ -324,13 +382,13 @@ NOTES = {
     },
     "tower": {
         "es": [
-            "La bomba sube la solución por el tubo interior de ½\" y cae por gravedad sobre los 24 bolsillos.",
+            'La bomba sube la solución por el tubo interior de ½" y cae por gravedad sobre los 24 bolsillos.',
             "Bolsillos a 45°, 4 por nivel, girados 45° entre niveles para no darse sombra.",
             "Tres barras LED verticales a 560 mm del eje iluminan la torre de forma pareja.",
             "Sustrato de coco en las canastillas: el sensor capacitivo va en un bolsillo del nivel medio.",
         ],
         "en": [
-            "The pump lifts the solution up the ½\" inner riser and it trickles down over the 24 pockets.",
+            'The pump lifts the solution up the ½" inner riser and it trickles down over the 24 pockets.',
             "Pockets at 45°, four per level, rotated 45° between levels so they do not shade each other.",
             "Three vertical LED bars 560 mm from the axis light the tower evenly.",
             "Coir in the net cups: the capacitive sensor sits in a mid-level pocket.",

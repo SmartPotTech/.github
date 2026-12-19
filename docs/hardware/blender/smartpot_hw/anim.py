@@ -1,6 +1,5 @@
 """Assembly, x-ray, water flow, data pulses and power-on animations (technical videos and the ad)."""
 
-
 import bpy
 from mathutils import Vector
 
@@ -30,7 +29,7 @@ def _base(name):
     n = name.split(".")[0]
     for p in _PREFIXES:
         if n.startswith(p):
-            return n[len(p):]
+            return n[len(p) :]
     return n
 
 
@@ -374,8 +373,11 @@ def air_paths(build):
             if n.startswith("air_stone"):
                 c = obj.matrix_world.translation / geo.MM
                 for dx in (-120, -40, 40, 120):
-                    paths.append(path_from_points("bubbles", [(c.x + dx, c.y, c.z + 15),
-                                                              (c.x + dx * 1.1, c.y + 10, spec.raft_water_z() - 6)]))
+                    paths.append(
+                        path_from_points(
+                            "bubbles", [(c.x + dx, c.y, c.z + 15), (c.x + dx * 1.1, c.y + 10, spec.raft_water_z() - 6)]
+                        )
+                    )
     return paths
 
 
@@ -389,16 +391,27 @@ def water_volume(build, lib_mat):
     t = s["tank"]
     geo.use(build.hydraulics)
     if "d" in t:
-        obj = geo.cylinder("water_volume", t["d"] - 2 * t["wall"] - 2, t["water"], (0, 0, t["wall"] + t["water"] / 2),
-                           lib_mat, 64)
+        obj = geo.cylinder(
+            "water_volume", t["d"] - 2 * t["wall"] - 2, t["water"], (0, 0, t["wall"] + t["water"] / 2), lib_mat, 64
+        )
     elif "cx" in t:
-        obj = geo.box("water_volume", (t["x"] - 2 * t["wall"] - 4, t["y"] - 2 * t["wall"] - 4, t["water"]),
-                      (t["cx"], 0, t["wall"] + t["water"] / 2), lib_mat, radius=t.get("radius", 20) * 0.7)
+        obj = geo.box(
+            "water_volume",
+            (t["x"] - 2 * t["wall"] - 4, t["y"] - 2 * t["wall"] - 4, t["water"]),
+            (t["cx"], 0, t["wall"] + t["water"] / 2),
+            lib_mat,
+            radius=t.get("radius", 20) * 0.7,
+        )
     elif s["code"] == "SP-RFT":
         return None
     else:
-        obj = geo.box("water_volume", (t["x"] - 2 * t["wall"] - 4, t["y"] - 2 * t["wall"] - 4, t["water"]),
-                      (0, 0, t["wall"] + t["water"] / 2), lib_mat, radius=t.get("radius", 20) * 0.7)
+        obj = geo.box(
+            "water_volume",
+            (t["x"] - 2 * t["wall"] - 4, t["y"] - 2 * t["wall"] - 4, t["water"]),
+            (0, 0, t["wall"] + t["water"] / 2),
+            lib_mat,
+            radius=t.get("radius", 20) * 0.7,
+        )
     return obj
 
 

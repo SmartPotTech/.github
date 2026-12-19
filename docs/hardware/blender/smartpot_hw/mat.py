@@ -10,7 +10,7 @@ def srgb(hex_color):
     hex_color = hex_color.lstrip("#")
     out = []
     for i in (0, 2, 4):
-        c = int(hex_color[i:i + 2], 16) / 255
+        c = int(hex_color[i : i + 2], 16) / 255
         out.append(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
     return (*out, 1.0)
 
@@ -72,8 +72,20 @@ def _bump(nt, bsdf, scale=60.0, strength=0.08, detail=6.0, distance=0.0005, kind
     return tex
 
 
-def simple(name, hex_color, rough=0.5, metallic=0.0, coat=0.0, spec=0.5, bump=None, sss=0.0, transmission=0.0,
-           ior=1.45, sheen=0.0, alpha=1.0):
+def simple(
+    name,
+    hex_color,
+    rough=0.5,
+    metallic=0.0,
+    coat=0.0,
+    spec=0.5,
+    bump=None,
+    sss=0.0,
+    transmission=0.0,
+    ior=1.45,
+    sheen=0.0,
+    alpha=1.0,
+):
     if name in _CACHE:
         return _CACHE[name]
     mat, nt, out = _new(name)
@@ -130,8 +142,18 @@ def speckled(name, base_hex, speck_hex, rough=0.85, scale=180.0, threshold=0.62,
     return mat
 
 
-def leaf(name, young_hex, old_hex, rough=0.45, translucency=0.3, vein_hex=None, bump_strength=0.15, sheen=0.0,
-         coat=0.0, vein_density=9.0):
+def leaf(
+    name,
+    young_hex,
+    old_hex,
+    rough=0.45,
+    translucency=0.3,
+    vein_hex=None,
+    bump_strength=0.15,
+    sheen=0.0,
+    coat=0.0,
+    vein_density=9.0,
+):
     """Hoja: color por edad (atributo «age»), variación por hoja («leafrand»), nervaduras por UV y
     translucidez para que la luz atraviese el limbo."""
     if name in _CACHE:
@@ -331,7 +353,9 @@ def library():
         "silicone": simple("silicone_clear", "#E9EFEA", 0.15, transmission=0.75, ior=1.41),
         "netcup": simple("netcup_black", "#141615", 0.45),
         "clay": speckled("clay_pebbles", "#8A4A2A", "#5E2E19", rough=0.9, scale=90, threshold=0.55, bump_strength=0.9),
-        "coco": speckled("coco_perlite", "#3A2317", "#E9E6DF", rough=0.95, scale=220, threshold=0.66, bump_strength=0.8),
+        "coco": speckled(
+            "coco_perlite", "#3A2317", "#E9E6DF", rough=0.95, scale=220, threshold=0.66, bump_strength=0.8
+        ),
         "terracotta": simple("terracotta_pp", "#D9734E", 0.55, bump={"scale": 500, "strength": 0.03}),
         "foam": speckled("foam_white", "#F1F1EC", "#E2E3DC", rough=0.92, scale=320, threshold=0.5, bump_strength=0.3),
         "phenolic": simple("phenolic_ply", "#3C2A22", 0.45, coat=0.2, bump={"scale": 60, "strength": 0.03}),
@@ -375,18 +399,71 @@ def library():
 
 def plant_library():
     return {
-        "lettuce": leaf("leaf_lettuce", "#C9E27A", "#5F9E2E", rough=0.42, translucency=0.38, vein_hex="#EAF5C4",
-                        bump_strength=0.25, vein_density=7.0),
-        "spinach": leaf("leaf_spinach", "#3F7F24", "#1F4F16", rough=0.32, translucency=0.22, vein_hex="#7FB25A",
-                        bump_strength=0.2, coat=0.15, vein_density=8.0),
-        "basil": leaf("leaf_basil", "#7FC24A", "#3E8A24", rough=0.28, translucency=0.3, vein_hex="#A9DB7C",
-                      bump_strength=0.22, coat=0.2, vein_density=10.0),
-        "strawberry_leaf": leaf("leaf_strawberry", "#5E9A35", "#2F5F1E", rough=0.5, translucency=0.22,
-                                vein_hex="#86B861", bump_strength=0.35, sheen=0.3, vein_density=12.0),
-        "tomato_leaf": leaf("leaf_tomato", "#5D9A36", "#33652A", rough=0.55, translucency=0.25, vein_hex="#8DBF66",
-                            bump_strength=0.3, sheen=0.4, vein_density=10.0),
-        "pepper_leaf": leaf("leaf_pepper", "#4F8F2E", "#24561B", rough=0.25, translucency=0.22, vein_hex="#7DB35B",
-                            bump_strength=0.15, coat=0.25, vein_density=9.0),
+        "lettuce": leaf(
+            "leaf_lettuce",
+            "#C9E27A",
+            "#5F9E2E",
+            rough=0.42,
+            translucency=0.38,
+            vein_hex="#EAF5C4",
+            bump_strength=0.25,
+            vein_density=7.0,
+        ),
+        "spinach": leaf(
+            "leaf_spinach",
+            "#3F7F24",
+            "#1F4F16",
+            rough=0.32,
+            translucency=0.22,
+            vein_hex="#7FB25A",
+            bump_strength=0.2,
+            coat=0.15,
+            vein_density=8.0,
+        ),
+        "basil": leaf(
+            "leaf_basil",
+            "#7FC24A",
+            "#3E8A24",
+            rough=0.28,
+            translucency=0.3,
+            vein_hex="#A9DB7C",
+            bump_strength=0.22,
+            coat=0.2,
+            vein_density=10.0,
+        ),
+        "strawberry_leaf": leaf(
+            "leaf_strawberry",
+            "#5E9A35",
+            "#2F5F1E",
+            rough=0.5,
+            translucency=0.22,
+            vein_hex="#86B861",
+            bump_strength=0.35,
+            sheen=0.3,
+            vein_density=12.0,
+        ),
+        "tomato_leaf": leaf(
+            "leaf_tomato",
+            "#5D9A36",
+            "#33652A",
+            rough=0.55,
+            translucency=0.25,
+            vein_hex="#8DBF66",
+            bump_strength=0.3,
+            sheen=0.4,
+            vein_density=10.0,
+        ),
+        "pepper_leaf": leaf(
+            "leaf_pepper",
+            "#4F8F2E",
+            "#24561B",
+            rough=0.25,
+            translucency=0.22,
+            vein_hex="#7DB35B",
+            bump_strength=0.15,
+            coat=0.25,
+            vein_density=9.0,
+        ),
         "stem": simple("stem_green", "#5E8C3A", 0.55, sss=0.2, sheen=0.3),
         "stem_pale": simple("stem_pale", "#C8D9A0", 0.5, sss=0.3),
         "tomato_red": simple("fruit_tomato_red", "#C7261A", 0.18, coat=0.6, sss=0.25),

@@ -38,10 +38,16 @@ def net_cup(lib, fill="clay"):
     """Canastilla de 2" con arcilla expandida o coco; origen en el fondo de la canastilla."""
     c = spec.NET_CUP
     rl, rt, rb, h = c["lip_d"] / 2, c["top_d"] / 2, c["bottom_d"] / 2, c["h"]
-    cup = geo.lathe("netcup", [(0, 0), (rb, 0), (rt, h - 3), (rl, h - 3), (rl, h), (rt - 1.4, h), (rb - 1.4, 1.4),
-                               (0, 1.4)], lib["netcup"], 40, closed=True)
-    top = geo.lathe("netcup_fill", [(0, h - 4), (rt - 1.6, h - 5), (rt - 1.6, h - 18), (0, h - 18)],
-                    lib[fill], 32, closed=True)
+    cup = geo.lathe(
+        "netcup",
+        [(0, 0), (rb, 0), (rt, h - 3), (rl, h - 3), (rl, h), (rt - 1.4, h), (rb - 1.4, 1.4), (0, 1.4)],
+        lib["netcup"],
+        40,
+        closed=True,
+    )
+    top = geo.lathe(
+        "netcup_fill", [(0, h - 4), (rt - 1.6, h - 5), (rt - 1.6, h - 18), (0, h - 18)], lib[fill], 32, closed=True
+    )
     return geo.join("NetCup", [cup, top])
 
 
@@ -68,8 +74,23 @@ def lid(name, size, center, mat, radius=10):
 
 def round_tank(name, d, z, wall, mat, z0=0):
     r = d / 2
-    body = geo.lathe(name, [(0, 0), (r - 6, 0), (r, 6), (r, z - 8), (r + 6, z - 4), (r + 6, z), (r - wall, z),
-                            (r - wall, wall), (0, wall)], mat, 72, closed=True)
+    body = geo.lathe(
+        name,
+        [
+            (0, 0),
+            (r - 6, 0),
+            (r, 6),
+            (r, z - 8),
+            (r + 6, z - 4),
+            (r + 6, z),
+            (r - wall, z),
+            (r - wall, wall),
+            (0, wall),
+        ],
+        mat,
+        72,
+        closed=True,
+    )
     return geo.place(body, (0, 0, z0))
 
 
@@ -126,21 +147,40 @@ def quantum_board(lib, w, d, loc, hang=0):
     if hang:
         for x in (-w / 2 + 20, w / 2 - 20):
             for y in (-d / 2 + 20, d / 2 - 20):
-                parts.append(geo.rod_between("qb_rope", 1.5, (x, y, 18), (x * 0.9, y * 0.4, 18 + hang), lib["rubber"], 8))
+                parts.append(
+                    geo.rod_between("qb_rope", 1.5, (x, y, 18), (x * 0.9, y * 0.4, 18 + hang), lib["rubber"], 8)
+                )
     return group("LEDPanel", parts, loc)
 
 
 def clip_fan(lib, loc, rot=(0, 0, 0)):
     """Ventilador de pinza Ø150; sopla hacia +Y local."""
-    parts = [geo.lathe("fan_ring", [(68, -14), (76, -14), (76, 14), (68, 14)], lib["fan"], 48, closed=True,
-                       rot=(90, 0, 0))]
+    parts = [
+        geo.lathe("fan_ring", [(68, -14), (76, -14), (76, 14), (68, 14)], lib["fan"], 48, closed=True, rot=(90, 0, 0))
+    ]
     for k, r in enumerate((20, 35, 50, 65)):
-        parts.append(geo.lathe("fan_grill", [(r - 1, 14), (r + 1, 14), (r + 1, 16), (r - 1, 16)], lib["fan"], 40,
-                               closed=True, rot=(90, 0, 0)))
+        parts.append(
+            geo.lathe(
+                "fan_grill",
+                [(r - 1, 14), (r + 1, 14), (r + 1, 16), (r - 1, 16)],
+                lib["fan"],
+                40,
+                closed=True,
+                rot=(90, 0, 0),
+            )
+        )
     for k in range(8):
         a = math.radians(45 * k)
-        parts.append(geo.rod_between("fan_spoke", 2.2, (12 * math.cos(a), -15, 12 * math.sin(a)),
-                                     (72 * math.cos(a), -15, 72 * math.sin(a)), lib["fan"], 6))
+        parts.append(
+            geo.rod_between(
+                "fan_spoke",
+                2.2,
+                (12 * math.cos(a), -15, 12 * math.sin(a)),
+                (72 * math.cos(a), -15, 72 * math.sin(a)),
+                lib["fan"],
+                6,
+            )
+        )
     parts.append(geo.cylinder("fan_hub", 34, 26, (0, 0, 0), lib["fan"], 32, rot=(90, 0, 0)))
     for k in range(5):
         a = 72 * k
@@ -169,10 +209,28 @@ def control_box(lib, loc, rot=(0, 0, 0)):
         geo.box("cb_bezel", (98, 4, 60), (0, -d / 2 - 2, -6), lib["chip"], radius=1.5),
         geo.box("cb_screen", (78, 1, 28), (0, -d / 2 - 4.3, -6), lib["lcd"]),
     ]
-    parts.append(geo.text("cb_brand", "SmartPot", 11, (-w / 2 + 16, -d / 2 - 2.2, h / 2 - 22), (90, 0, 0),
-                          lib["white_ink"], align="LEFT"))
-    parts.append(geo.text("cb_model", "CONTROL UNIT", 4.2, (w / 2 - 14, -d / 2 - 2.2, h / 2 - 22), (90, 0, 0),
-                          lib["white_ink"], align="RIGHT"))
+    parts.append(
+        geo.text(
+            "cb_brand",
+            "SmartPot",
+            11,
+            (-w / 2 + 16, -d / 2 - 2.2, h / 2 - 22),
+            (90, 0, 0),
+            lib["white_ink"],
+            align="LEFT",
+        )
+    )
+    parts.append(
+        geo.text(
+            "cb_model",
+            "CONTROL UNIT",
+            4.2,
+            (w / 2 - 14, -d / 2 - 2.2, h / 2 - 22),
+            (90, 0, 0),
+            lib["white_ink"],
+            align="RIGHT",
+        )
+    )
     for k, (label, mat) in enumerate((("PWR", "status_green"), ("WiFi", "status_green"), ("MQTT", "status_amber"))):
         x = -30 + 30 * k
         parts.append(geo.cylinder("cb_led", 5, 2, (x, -d / 2 - 1.2, -50), lib[mat], 16, rot=(90, 0, 0)))
@@ -247,8 +305,16 @@ def lcd_overlay(lib, crop, box, coll, states=("P", "L", "-")):
     out = []
     for row, line in enumerate(spec.lcd_rows(crop, states)):
         body = line.replace("\u25b2", "*")
-        obj = geo.text("lcd_{}_{}".format(crop.lower(), row), body, 4.6, (-37.5, -d / 2 - 4.9, 4.2 - row * 6.6),
-                       (90, 0, 0), lib["lcd_text"], font=font, align="LEFT")
+        obj = geo.text(
+            "lcd_{}_{}".format(crop.lower(), row),
+            body,
+            4.6,
+            (-37.5, -d / 2 - 4.9, 4.2 - row * 6.6),
+            (90, 0, 0),
+            lib["lcd_text"],
+            font=font,
+            align="LEFT",
+        )
         for c in list(obj.users_collection):
             c.objects.unlink(obj)
         coll.objects.link(obj)
@@ -265,8 +331,15 @@ def bme_shield(lib, loc, rot=(0, 0, 0)):
     parts = []
     for k in range(6):
         z = k * 10
-        parts.append(geo.lathe("shield_plate", [(0, z + 6), (40, z), (40, z + 1.6), (14 if k < 5 else 0, z + 7.6)],
-                               lib["white_plastic"], 40, closed=True))
+        parts.append(
+            geo.lathe(
+                "shield_plate",
+                [(0, z + 6), (40, z), (40, z + 1.6), (14 if k < 5 else 0, z + 7.6)],
+                lib["white_plastic"],
+                40,
+                closed=True,
+            )
+        )
     for a in (0, 120, 240):
         x, y = 30 * math.cos(math.radians(a)), 30 * math.sin(math.radians(a))
         parts.append(geo.rod_between("shield_post", 4, (x, y, -4), (x, y, 60), lib["white_plastic"], 8))
@@ -288,8 +361,9 @@ def ph_probe(lib, top, depth=140):
     return [
         geo.cylinder("ph_cap", 16, 26, (x, y, z + 13), lib["epoxy"], 24),
         geo.cylinder("ph_body", 12, depth, (x, y, z - depth / 2), lib["epoxy"], 24),
-        geo.lathe("ph_bulb", [(0, -8), (5, -4), (6, 0), (0, 0)], lib["glass"], 20, closed=True,
-                  center=(x, y, z - depth)),
+        geo.lathe(
+            "ph_bulb", [(0, -8), (5, -4), (6, 0), (0, 0)], lib["glass"], 20, closed=True, center=(x, y, z - depth)
+        ),
         geo.cylinder("ph_grommet", 22, 4, (x, y, z + 1), lib["rubber"], 24),
     ]
 
@@ -353,8 +427,9 @@ def humidifier(lib, loc):
 def bottle(lib, name, loc, cap, label):
     x, y, z = loc
     parts = [
-        geo.lathe(name, [(0, 0), (40, 0), (42, 6), (42, 150), (30, 185), (15, 195), (15, 205), (0, 205)],
-                  lib["bottle"], 40),
+        geo.lathe(
+            name, [(0, 0), (40, 0), (42, 6), (42, 150), (30, 185), (15, 195), (15, 205), (0, 205)], lib["bottle"], 40
+        ),
         geo.cylinder(name + "_cap", 34, 22, (0, 0, 214), lib[cap], 32),
         geo.lathe(name + "_label", [(42.6, 40), (42.6, 120)], lib["label"], 40),
         geo.text(name + "_txt", label, 13, (0, -43.4, 80), (90, 0, 0), lib["ink"]),
@@ -370,8 +445,17 @@ def doser_unit(lib, loc, rot=(0, 0, 0)):
         parts.append(geo.cylinder("dose_cover", 42, 22, (x, -63, 62), lib["glass"], 32, rot=(90, 0, 0)))
         for r in range(3):
             a = math.radians(120 * r + 15)
-            parts.append(geo.cylinder("dose_roller", 9, 14, (x + 11 * math.cos(a), -60, 62 + 11 * math.sin(a)),
-                                      lib["white_plastic"], 12, rot=(90, 0, 0)))
+            parts.append(
+                geo.cylinder(
+                    "dose_roller",
+                    9,
+                    14,
+                    (x + 11 * math.cos(a), -60, 62 + 11 * math.sin(a)),
+                    lib["white_plastic"],
+                    12,
+                    rot=(90, 0, 0),
+                )
+            )
         parts.append(geo.text("dose_txt", ("pH-", "NUTRI")[k], 7, (x, -45.6, 28), (90, 0, 0), lib["white_ink"]))
     return group("Dosers", parts, loc, rot)
 
@@ -384,12 +468,30 @@ def dosing_station(lib, loc, target, rot_z=0):
     b2 = bottle(lib, "bottle_nutri", (x + 55, y + 110, z), "cap_blue", "A+B")
     hoses = []
     for k, (bx, hx) in enumerate(((x - 40, x - 36), (x + 55, x + 36))):
-        hoses.append(geo.sweep("dose_hose_in", [(bx, y + 110, z + 225), (bx, y + 70, z + 260), (hx, y - 20, z + 140),
-                                                (hx, y - 70, z + 86)], 4, lib["silicone"], kind="BEZIER"))
+        hoses.append(
+            geo.sweep(
+                "dose_hose_in",
+                [(bx, y + 110, z + 225), (bx, y + 70, z + 260), (hx, y - 20, z + 140), (hx, y - 70, z + 86)],
+                4,
+                lib["silicone"],
+                kind="BEZIER",
+            )
+        )
         tx, ty, tz = target
-        hoses.append(geo.sweep("dose_hose_out", [(hx, y - 70, z + 40), (hx, y - 120, z + 30),
-                                                 ((hx + tx) / 2, (y + ty) / 2 - 40, max(tz, z) + 90),
-                                                 (tx + 12 * k, ty, tz + 8)], 4, lib["silicone"], kind="BEZIER"))
+        hoses.append(
+            geo.sweep(
+                "dose_hose_out",
+                [
+                    (hx, y - 70, z + 40),
+                    (hx, y - 120, z + 30),
+                    ((hx + tx) / 2, (y + ty) / 2 - 40, max(tz, z) + 90),
+                    (tx + 12 * k, ty, tz + 8),
+                ],
+                4,
+                lib["silicone"],
+                kind="BEZIER",
+            )
+        )
     return [unit, b1, b2] + hoses
 
 
