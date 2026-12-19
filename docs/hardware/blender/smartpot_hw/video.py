@@ -32,7 +32,7 @@ def _alpha(a, b, fade=0.35):
     )
 
 
-def _drawtext(workdir, key, text, font, size, colour, x, y, a, b, box=None):
+def _drawtext(workdir, key, text, font, size, colour, x, y, a, b, box=None, outline=0):
     path = "{}.txt".format(key)
     with open(os.path.join(workdir, path), "w", encoding="utf-8") as fh:
         fh.write(text)
@@ -48,7 +48,48 @@ def _drawtext(workdir, key, text, font, size, colour, x, y, a, b, box=None):
     ]
     if box:
         parts += ["box=1", "boxcolor={}".format(box), "boxborderw=18"]
+    if outline:
+        # Contorno y sombra tenues: el texto se lee aunque pase sobre piezas claras o iluminadas.
+        parts += [
+            "borderw={}".format(outline),
+            "bordercolor=black@0.45",
+            "shadowcolor=black@0.55",
+            "shadowx=0",
+            "shadowy={}".format(outline + 1),
+        ]
     return ":".join(parts)
+
+
+def png_size(path):
+    """Ancho y alto de un PNG leyendo su cabecera IHDR."""
+    with open(path, "rb") as fh:
+        head = fh.read(24)
+    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
+
+def _scrim(ffmpeg, workdir, width, height):
+    """Degradado negro en el tercio inferior, como en los anuncios de producto, para asentar los rótulos."""
+    alpha = "if(lt(Y,H*0.56),0,165*pow((Y-H*0.56)/(H*0.44),1.35))"
+    subprocess.run(
+        [
+            ffmpeg,
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=black:s={}x{}".format(width, height),
+            "-vf",
+            "format=rgba,geq=r=0:g=0:b=0:a='{}'".format(alpha),
+            "-frames:v",
+            "1",
+            "scrim.png",
+        ],
+        check=True,
+        cwd=workdir,
+    )
+    return "scrim.png"
 
 
 def caption_filter(workdir, captions, lang, style, height):
@@ -58,9 +99,12 @@ def caption_filter(workdir, captions, lang, style, height):
     for k, (a, b, texts) in enumerate(captions):
         title, sub = texts[lang]
         if style == "ad":
-            ts, ss = int(height * 0.068), int(height * 0.03)
-            ty = "h*0.74"
-            chain.append(_drawtext(workdir, "c{}t".format(k), title, bold, ts, "white", "(w-text_w)/2", ty, a, b))
+            ts, ss = int(height * 0.066), int(height * 0.034)
+            ty = "h*0.76"
+            line = max(1, height // 540)
+            chain.append(
+                _drawtext(workdir, "c{}t".format(k), title, bold, ts, "white", "(w-text_w)/2", ty, a, b, outline=line)
+            )
             if sub:
                 chain.append(
                     _drawtext(
@@ -69,11 +113,12 @@ def caption_filter(workdir, captions, lang, style, height):
                         sub,
                         regular,
                         ss,
-                        "0xA8EED2",
+                        "0xDDF5EA",
                         "(w-text_w)/2",
-                        "h*0.74+{}".format(int(ts * 1.35)),
+                        "h*0.76+{}".format(int(ts * 1.32)),
                         a + 0.15,
                         b,
+                        outline=line,
                     )
                 )
         else:
@@ -118,7 +163,12 @@ def encode(frames_dir, mp4, webp=None, fps=24, captions=None, lang="es", style="
         return
     os.makedirs(os.path.dirname(mp4), exist_ok=True)
     cmd = [ffmpeg, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", "f_%04d.png"]
-    if captions:
+    if captions and style == "ad":
+        width, full = png_size(os.path.join(frames_dir, "f_0001.png"))
+        cmd += ["-loop", "1", "-i", _scrim(ffmpeg, frames_dir, width, full)]
+        text = caption_filter(frames_dir, captions, lang, style, height)
+        cmd += ["-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1,{}".format(text)]
+    elif captions:
         cmd += ["-vf", caption_filter(frames_dir, captions, lang, style, height)]
     cmd += [
         "-c:v",

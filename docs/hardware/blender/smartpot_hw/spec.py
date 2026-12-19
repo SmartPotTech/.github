@@ -433,3 +433,49 @@ CONTROL_BOM = [
     ("4", "Prensaestopas PG9", "PG9 cable glands", "Ø4–8"),
     ("1", "Regleta de bornes", "Terminal strip", "12 vías / ways"),
 ]
+
+
+# --- Comercial -------------------------------------------------------------------------
+
+# Línea de tiempo del comercial en cuadros a 24 cps: unidad, armado, rayos X, encendido, cierre y fin.
+AD_TIMELINE = (1, 97, 265, 409, 505, 576)
+AD_FPS = 24
+
+
+def ad_captions(key):
+    """Rótulos bilingües del comercial: [(inicio_s, fin_s, {"es": (título, subtítulo), "en": (...)})]."""
+    s1, s2, s3, s4, s5, end = AD_TIMELINE
+    name = SYSTEMS[key]["name"]
+
+    def secs(frame):
+        return round((frame - 1) / AD_FPS, 2)
+
+    return [
+        (
+            secs(s1 + 10),
+            secs(s2 - 6),
+            {"es": ("SmartPot", "Cultivo hidropónico inteligente"), "en": ("SmartPot", "Smart hydroponic growing")},
+        ),
+        (
+            secs(s2 + 18),
+            secs(s3 - 8),
+            {"es": ("Modular por diseño", name["es"]), "en": ("Modular by design", name["en"])},
+        ),
+        (
+            secs(s3 + 14),
+            secs(s4 - 8),
+            {
+                "es": ("Mira cómo funciona por dentro", "Agua, nutrientes y datos de los sensores en tiempo real"),
+                "en": ("See how it works inside", "Water, nutrients and sensor data in real time"),
+            },
+        ),
+        (
+            secs(s4 + 14),
+            secs(s5 - 6),
+            {
+                "es": ("Riego, luz y ventilación automáticos", "El agente de SmartPot decide cuándo actuar"),
+                "en": ("Automatic watering, light and airflow", "SmartPot's agent decides when to act"),
+            },
+        ),
+        (secs(s5 + 6), secs(end), {"es": ("SmartPot", "smartpot.app"), "en": ("SmartPot", "smartpot.app")}),
+    ]

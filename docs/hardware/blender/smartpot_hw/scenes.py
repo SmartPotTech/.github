@@ -170,7 +170,7 @@ def advert(ctx):
     box_shells = [o for o in shell_objs if o.name.startswith(("cb_body", "cb_lid"))] + box_extra
 
     # Línea de tiempo (24 cps).
-    s1, s2, s3, s4, s5, end = 1, 97, 265, 409, 505, 576
+    s1, s2, s3, s4, s5, end = spec.AD_TIMELINE
     scene.frame_start, scene.frame_end = 1, end
     scene.render.fps = FPS
 
@@ -306,36 +306,7 @@ def advert(ctx):
     stage.render_frames(frames_dir)
     vh = vh * scene.render.resolution_percentage // 100
 
-    name = spec.SYSTEMS[ctx.key]["name"]
-    captions = [
-        (
-            _secs(s1 + 10),
-            _secs(s2 - 6),
-            {"es": ("SmartPot", "Cultivo hidropónico inteligente"), "en": ("SmartPot", "Smart hydroponic growing")},
-        ),
-        (
-            _secs(s2 + 18),
-            _secs(s3 - 8),
-            {"es": ("Modular por diseño", name["es"]), "en": ("Modular by design", name["en"])},
-        ),
-        (
-            _secs(s3 + 14),
-            _secs(s4 - 8),
-            {
-                "es": ("Mira cómo funciona por dentro", "Agua, nutrientes y datos de los sensores en tiempo real"),
-                "en": ("See how it works inside", "Water, nutrients and sensor data in real time"),
-            },
-        ),
-        (
-            _secs(s4 + 14),
-            _secs(s5 - 6),
-            {
-                "es": ("Riego, luz y ventilación automáticos", "El agente de SmartPot decide cuándo actuar"),
-                "en": ("Automatic watering, light and airflow", "SmartPot's agent decides when to act"),
-            },
-        ),
-        (_secs(s5 + 6), _secs(end), {"es": ("SmartPot", "smartpot.app"), "en": ("SmartPot", "smartpot.app")}),
-    ]
+    captions = spec.ad_captions(ctx.key)
     base = "SmartPot_{}_ad".format(b.system["code"])
     out = os.path.join(ctx.root, "videos")
     for lang in ("es", "en"):
