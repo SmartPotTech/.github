@@ -298,15 +298,15 @@ def control_internals(lib, box):
     return parts
 
 
-def lcd_overlay(lib, crop, box, coll, states=("P", "L", "-")):
+def lcd_overlay(lib, crop, box, coll, states=("P", "L", "-"), readings=None, tag=""):
     """Las cuatro filas del LCD2004 de una especie, hijas de la caja y en la colección del cultivo."""
     d = spec.CONTROL_BOX["d"]
     font = mono_font()
     out = []
-    for row, line in enumerate(spec.lcd_rows(crop, states)):
+    for row, line in enumerate(spec.lcd_rows(crop, states, readings=readings)):
         body = line.replace("\u25b2", "*")
         obj = geo.text(
-            "lcd_{}_{}".format(crop.lower(), row),
+            "lcd{}_{}_{}".format(tag, crop.lower(), row),
             body,
             4.6,
             (-37.5, -d / 2 - 4.9, 4.2 - row * 6.6),
@@ -396,6 +396,19 @@ def submersible_pump(lib, loc):
         geo.box("pump_body", (80, 60, 62), (0, 0, 31), lib["chip"], radius=8),
         geo.cylinder("pump_outlet", 16, 40, (20, 0, 80), lib["chip"], 20),
     ]
+    # Rodete dentro de la carcasa (solo se ve en rayos X): cubo y seis álabes curvos sobre el eje Z.
+    rotor = bpy.data.objects.new("pump_rotor", None)
+    geo.link(rotor)
+    rotor.location = geo.v3((20, 0, 30))
+    blades = [geo.cylinder("pump_hub", 12, 16, (0, 0, 0), lib["white_plastic"], 20)]
+    for k in range(6):
+        blade = geo.box("pump_blade", (16, 1.6, 14), (0, 0, 0), lib["white_plastic"], radius=0.4)
+        blade.data.transform(Matrix.Translation((geo.m(13), 0, 0)))
+        blade.rotation_euler = (0, 0, math.radians(60 * k))
+        blades.append(blade)
+    for blade in blades:
+        blade.parent = rotor
+    parts.append(rotor)
     return group("Pump", parts, loc)
 
 

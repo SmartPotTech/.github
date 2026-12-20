@@ -148,7 +148,7 @@ def build_pot(lib, plib):
 
     geo.use(b.hydraulics)
     pump = eq.submersible_pump(lib, (150, 100, t["wall"]))
-    for child in pump.children:
+    for child in pump.children_recursive:
         geo.mark_internal(child, b.internals)
     geo.mark_internal(pump, b.internals)
     hose_up = geo.sweep("pot_hose_in", [(170, 100, 84), (170, 120, 200), (170, 120, lid_top)], 13, lib["hose"])
@@ -260,7 +260,7 @@ def build_nft(lib, plib):
 
     geo.use(b.hydraulics)
     pump = eq.submersible_pump(lib, (-150, 110, tk["wall"]))
-    for child in list(pump.children) + [pump]:
+    for child in list(pump.children_recursive) + [pump]:
         geo.mark_internal(child, b.internals)
     geo.mark_internal(geo.sweep("nft_feed_in", [(-130, 110, 84), (-130, 150, lid_top)], 16, lib["hose"]), b.internals)
     rx = s["riser_x"]
@@ -435,7 +435,7 @@ def build_tower(lib, plib):
 
     geo.use(b.hydraulics)
     pump = eq.submersible_pump(lib, (-40, -30, tk["wall"]))
-    for child in list(pump.children) + [pump]:
+    for child in list(pump.children_recursive) + [pump]:
         geo.mark_internal(child, b.internals)
     geo.mark_internal(
         geo.rod_between("tower_riser", 21, (-20, -30, 84), (0, 0, col["z1"] - 10), lib["hose"], 16), b.internals
