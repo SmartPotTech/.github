@@ -141,10 +141,45 @@ def aim(cam, target, yaw, elev, distance):
     cam.rotation_euler = (geo.v3(target) - cam.location).to_track_quat("-Z", "Y").to_euler()
 
 
-def fit(cam, target, yaw, elev, lo, hi, margin=0.06):
-    """Busca la distancia mínima a la que la caja lo..hi entra en el cuadro con margen."""
+def hull(collections, exclude=()):
+    """Esquinas de la caja de cada objeto visible, en mm.
+
+    Encuadrar con estos puntos y no con la caja global evita el aire que dejan las esquinas vacías de la caja (en
+    perspectiva, las esquinas cercanas se proyectan mucho más afuera que el objeto real).
+    """
+    objs = [o for coll in collections for o in coll.all_objects if not any(o.name.startswith(e) for e in exclude)]
+    return hull_objects(objs)
+
+
+def hull_objects(objs):
+    """Como hull(), para una lista de objetos y todos sus hijos."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    out, seen = [], set()
+    for root in objs:
+        for obj in [root] + list(root.children_recursive):
+            if obj.name in seen or obj.type not in {"MESH", "CURVE"} or obj.hide_render:
+                continue
+            seen.add(obj.name)
+            ev = obj.evaluated_get(depsgraph)
+            if obj.type == "MESH":
+                points = [Vector(c) for c in ev.bound_box]
+            else:
+                mesh = ev.to_mesh()
+                verts = mesh.vertices
+                step = max(1, len(verts) // 48)
+                points = [verts[i].co.copy() for i in range(0, len(verts), step)]
+                ev.to_mesh_clear()
+            out += [(ev.matrix_world @ c) / geo.MM for c in points]
+    return out
+
+
+def fit(cam, target, yaw, elev, lo, hi, margin=0.06, points=None):
+    """Busca la distancia mínima a la que la caja lo..hi (o los puntos dados) entra en el cuadro con margen."""
     scene = bpy.context.scene
-    corners = [Vector((x, y, z)) for x in (lo.x, hi.x) for y in (lo.y, hi.y) for z in (lo.z, hi.z)]
+    if points:
+        corners = points
+    else:
+        corners = [Vector((x, y, z)) for x in (lo.x, hi.x) for y in (lo.y, hi.y) for z in (lo.z, hi.z)]
     near, far = 500.0, 30000.0
     for _ in range(40):
         mid = (near + far) / 2
@@ -301,11 +336,15 @@ def _fcurves(action):
 
 
 def render_frames(directory):
+    """Renderiza la animación en directory; con SMARTPOT_RESUME=1 conserva los cuadros ya hechos y sigue desde ahí."""
     os.makedirs(directory, exist_ok=True)
-    for name in os.listdir(directory):
-        if name.startswith("f_") and name.endswith(".png"):
-            os.remove(os.path.join(directory, name))
     scene = bpy.context.scene
+    resume = os.environ.get("SMARTPOT_RESUME") == "1"
+    if not resume:
+        for name in os.listdir(directory):
+            if name.startswith("f_") and name.endswith(".png"):
+                os.remove(os.path.join(directory, name))
+    scene.render.use_overwrite = not resume
     scene.render.filepath = os.path.join(directory, "f_")
     bpy.ops.render.render(animation=True)
     print("FRAMES", directory)
