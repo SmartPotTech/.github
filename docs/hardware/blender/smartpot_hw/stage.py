@@ -39,7 +39,8 @@ def studio(lib, centre, size, mood="light"):
     """Ciclorama curvo detrás del sistema, piso continuo y luces de área (claro técnico u oscuro de anuncio)."""
     coll = geo.collection("Studio")
     geo.use(coll)
-    prof = [(-9000, 0), (2600, 0)]
+    # Piso delantero largo: en tomas de lado o desde detrás de una pieza no debe verse su borde contra el vacío.
+    prof = [(-40000, 0), (2600, 0)]
     for k in range(1, 13):
         a = math.pi / 2 * k / 12
         prof.append((2600 + 2400 * math.sin(a), 2400 * (1 - math.cos(a))))
@@ -65,9 +66,10 @@ def studio(lib, centre, size, mood="light"):
     if dark:
         # Anuncio: clave suave y fría, contraluces de marca (verde hoja y azul agua) y cenital tenue.
         lights = [
-            ("key", (-3000, -3400, 2600), 900, (2600, 1400), (0.92, 0.97, 1.0)),
-            ("rim_green", (3000, 2200, 1700), 1500, (500, 3600), mat.srgb("#00B074")[:3]),
-            ("rim_blue", (-3200, 2300, 1900), 1300, (500, 3600), mat.srgb("#2D9CDB")[:3]),
+            ("key", (-3000, -3400, 3000), 760, (3000, 1800), (0.95, 0.98, 1.0)),
+            ("fill", (3600, -2600, 1200), 160, (2400, 2400), (0.9, 0.95, 1.0)),
+            ("rim_green", (3000, 2200, 1700), 1100, (500, 3600), mat.srgb("#00B074")[:3]),
+            ("rim_blue", (-3200, 2300, 1900), 950, (500, 3600), mat.srgb("#2D9CDB")[:3]),
             ("top", (0, 300, 4300), 130, (1800, 1800), white),
         ]
     else:
@@ -98,14 +100,34 @@ def studio(lib, centre, size, mood="light"):
     bg = world.node_tree.nodes.get("Background")
     bg.inputs["Color"].default_value = (0.012, 0.016, 0.015, 1) if dark else (0.66, 0.68, 0.7, 1)
     bg.inputs["Strength"].default_value = 1.0 if dark else 0.32
+    if dark:
+        # Para la cámara el fondo es casi negro (igual que el estudio en penumbra); la luz ambiente no cambia.
+        nt = world.node_tree
+        path = nt.nodes.new("ShaderNodeLightPath")
+        black = nt.nodes.new("ShaderNodeBackground")
+        black.inputs["Color"].default_value = (0.0015, 0.002, 0.002, 1)
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        out = next(n for n in nt.nodes if n.bl_idname == "ShaderNodeOutputWorld")
+        nt.links.new(path.outputs["Is Camera Ray"], mix.inputs["Fac"])
+        nt.links.new(bg.outputs[0], mix.inputs[1])
+        nt.links.new(black.outputs[0], mix.inputs[2])
+        nt.links.new(mix.outputs[0], out.inputs["Surface"])
     bpy.context.scene.world = world
     return coll
+
+
+# Formatos de video: escritorio horizontal y móvil vertical (mismo número de píxeles).
+FORMATS = {"desktop": (1920, 1080), "mobile": (1080, 1920)}
 
 
 def camera(name, lens=50):
     data = bpy.data.cameras.new(name)
     data.lens = lens
     data.sensor_width = 36
+    # Con AUTO el sensor de 36 mm va en el lado largo: un plano macro conserva su escala en vertical y horizontal.
+    data.sensor_fit = "AUTO"
+    data.clip_start = 0.004
+    data.clip_end = 120
     obj = bpy.data.objects.new(name, data)
     bpy.context.scene.collection.objects.link(obj)
     return obj
@@ -461,43 +483,6 @@ def ease(obj):
                 kp.easing = "AUTO"
 
 
-def glow(strength=0.6, threshold=1.2, size=7):
-    """Resplandor suave de las fuentes emisivas (compositor)."""
-    scene = bpy.context.scene
-    try:
-        tree = bpy.data.node_groups.new("Glow", "CompositorNodeTree")
-        tree.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-        rl = tree.nodes.new("CompositorNodeRLayers")
-        g = tree.nodes.new("CompositorNodeGlare")
-        for value in ("Bloom", "BLOOM", "Fog Glow", "FOG_GLOW"):
-            try:
-                g.inputs["Type"].default_value = value
-                break
-            except (TypeError, ValueError):
-                continue
-        g.inputs["Threshold"].default_value = threshold
-        g.inputs["Strength"].default_value = strength
-        try:
-            g.inputs["Size"].default_value = size / 10.0
-        except (TypeError, ValueError):
-            pass
-        out = tree.nodes.new("NodeGroupOutput")
-        tree.links.new(rl.outputs["Image"], g.inputs["Image"])
-        tree.links.new(g.outputs[0], out.inputs[0])
-        scene.compositing_node_group = tree
-        scene.render.use_compositing = True
-        return True
-    except (AttributeError, KeyError, RuntimeError, TypeError) as exc:
-        print("WARNING glow disabled:", exc)
-        return False
-
-
-def no_glow():
-    scene = bpy.context.scene
-    if hasattr(scene, "compositing_node_group"):
-        scene.compositing_node_group = None
-
-
 def shadow_floor(lib, centre, radius_mm=4000):
     """Disco de piso que solo captura sombras (para recortes con fondo transparente)."""
     obj = geo.cylinder("shadow_floor", radius_mm * 2, 2, (centre[0], centre[1], -1), lib["shadow_catcher"], 64)
@@ -508,7 +493,7 @@ def shadow_floor(lib, centre, radius_mm=4000):
     return obj
 
 
-def dof(cam, target_mm, fstop=2.8):
+def dof(cam, target_mm, fstop=4.0):
     """Profundidad de campo con foco en un vacío: sigue al objetivo aunque la cámara se mueva."""
     focus = bpy.data.objects.new(cam.name + "_focus", None)
     bpy.context.scene.collection.objects.link(focus)
