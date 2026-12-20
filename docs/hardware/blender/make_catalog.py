@@ -25,7 +25,10 @@ VIDEO = re.compile(
     r"^SmartPot_(?P<code>SP-[A-Z]+)_(?:(?P<crop>[A-Z]+)_)?(?P<kind>ad|assembly|turntable)"
     r"(?:_(?P<fmt>desktop|mobile))?(?:_(?P<lang>es|en))?\.mp4$"
 )
-STILL = re.compile(r"^(?P<code>SP-[A-Z]+)_(?P<crop>[A-Z]+)(?:_detail_(?P<detail>[a-z]+))?\.jpg$")
+# Foto de catálogo, encuadre por formato de pantalla (_desktop, _mobile) o detalle (_detail_<pieza>).
+STILL = re.compile(
+    r"^(?P<code>SP-[A-Z]+)_(?P<crop>[A-Z]+)(?:_(?P<format>desktop|mobile))?(?:_detail_(?P<detail>[a-z]+))?\.jpg$"
+)
 # Momento del video que sirve de póster: el producto entero, no un fundido ni un rótulo.
 POSTER_AT = {"ad": 0.07, "assembly": 0.97, "turntable": 0.0}
 
@@ -146,7 +149,9 @@ def stills(code):
     for name in sorted(os.listdir(folder)):
         m = STILL.match(name)
         if m and m["code"] == code:
-            items.append({"crop": m["crop"], "detail": m["detail"], **still(os.path.join(folder, name))})
+            items.append(
+                {"crop": m["crop"], "detail": m["detail"], "format": m["format"], **still(os.path.join(folder, name))}
+            )
     return items
 
 

@@ -27,6 +27,8 @@ from smartpot_hw import advert, equipment, geo, mat, scenes, spec, stage, system
 ROOT = os.path.dirname(HERE)
 SCALES = (1, 2, 5, 10, 20, 50)  # escalas normalizadas (ISO 5455)
 VIEWS_W, VIEWS_H = 255.0, 277.0  # zona de vistas de la lámina A3, en mm de papel
+# Foto principal: la de catálogo (--res) y una por formato de pantalla, para la portada en escritorio y en móvil.
+STILL_FORMATS = {"": None, "desktop": (2400, 1350), "mobile": (1350, 2400)}
 
 
 def parse():
@@ -102,7 +104,8 @@ def plan(args, code, key, lo, hi, hide, internals):
 def lineup(args):
     """Los cuatro sistemas en fila, cada uno con su primer cultivo, en una sola foto."""
     lib, plib = mat.library(), mat.plant_library()
-    cursor, gap = 0.0, 380.0
+    # Separación justa para que no se toquen: con más aire los cuatro quedaban pequeños en la foto.
+    cursor, gap = 0.0, 180.0
     groups = []
     for key in ("pot", "nft", "tower", "raft"):
         build = systems.BUILDERS[key](lib, plib)
@@ -125,7 +128,7 @@ def lineup(args):
         w, h = w // 3, h // 3
     stage.realistic(samples, (w, h))
     cam = stage.camera("Cam_Lineup", 50)
-    stage.fit(cam, (centre.x, centre.y, centre.z * 0.9), 14, 7, lo, hi, 0.03)
+    stage.fit_centered(cam, (centre.x, centre.y, centre.z * 0.9), 14, 7, lo, hi, 0.02, points=stage.hull(groups))
     bpy.context.scene.camera = cam
     stage.render(os.path.join(args.build, "stills", "SmartPot_lineup.png"))
     if args.save:
@@ -251,9 +254,24 @@ def main():
     if args.stills:
         for crop in crops:
             show(build, crop)
-            bpy.context.scene.camera = hero_cam
-            stage.realistic(samples, (w, h))
-            stage.render(os.path.join(args.build, "stills", "{}_{}.png".format(code, crop)))
+            # Encuadre con las piezas de este cultivo y no con la caja global, que deja aire en sus esquinas vacías.
+            pts = stage.hull(hardware + [build.plants[crop]])
+            for fmt, size in STILL_FORMATS.items():
+                sw, sh = size if size else (w, h)
+                if args.quick and size:
+                    sw, sh = sw // 3, sh // 3
+                stage.realistic(samples, (sw, sh))
+                yaw, elev = build.hero["yaw"], build.hero["elev"]
+                if fmt == "mobile":
+                    # En vertical manda el ancho: girar hacia el costado angosta los sistemas anchos y los acerca.
+                    yaw = min(
+                        (yaw + k for k in (0, 8, 16, 24)),
+                        key=lambda y: stage.fit(hero_cam, target, y, elev, lo_all, hi_all, 0.03, points=pts),
+                    )
+                stage.fit_centered(hero_cam, target, yaw, elev, lo_all, hi_all, 0.03, points=pts)
+                bpy.context.scene.camera = hero_cam
+                name = "{}_{}{}.png".format(code, crop, "_" + fmt if fmt else "")
+                stage.render(os.path.join(args.build, "stills", name))
 
     if args.details:
         box = build.box

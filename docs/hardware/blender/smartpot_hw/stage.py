@@ -199,6 +199,31 @@ def fit(cam, target, yaw, elev, lo, hi, margin=0.06, points=None):
     return far
 
 
+def fit_centered(cam, target, yaw, elev, lo, hi, margin=0.03, points=None, passes=4):
+    """Como fit(), pero corre el punto de mira hasta centrar las piezas en el cuadro.
+
+    fit() deja el punto de mira en el centro y en perspectiva las piezas quedan corridas hacia un lado: el aire de ese
+    lado obliga a alejar la cámara. Centradas, la cámara se acerca y el producto llena el cuadro.
+    """
+    scene = bpy.context.scene
+    corners = points or [Vector((x, y, z)) for x in (lo.x, hi.x) for y in (lo.y, hi.y) for z in (lo.z, hi.z)]
+    target = Vector(target)
+    dist = fit(cam, tuple(target), yaw, elev, lo, hi, margin, points=corners)
+    for _ in range(passes):
+        bpy.context.view_layer.update()
+        ps = [world_to_camera_view(scene, cam, geo.v3(c)) for c in corners]
+        dx = (min(p.x for p in ps) + max(p.x for p in ps)) / 2 - 0.5
+        dy = (min(p.y for p in ps) + max(p.y for p in ps)) / 2 - 0.5
+        # Ancho y alto visibles por unidad de distancia: el marco de view_frame está a la profundidad -z.
+        frame = cam.data.view_frame(scene=scene)
+        depth = -frame[0].z
+        w = (max(v.x for v in frame) - min(v.x for v in frame)) / depth
+        h = (max(v.y for v in frame) - min(v.y for v in frame)) / depth
+        target = target + cam.matrix_world.to_3x3() @ Vector((dx * w * dist, dy * h * dist, 0))
+        dist = fit(cam, tuple(target), yaw, elev, lo, hi, margin, points=corners)
+    return dist
+
+
 def gpu():
     # SMARTPOT_DEVICE=CPU deja la GPU libre para otro render (por ejemplo, un carril EEVEE en paralelo).
     if os.environ.get("SMARTPOT_DEVICE", "").upper() == "CPU":
