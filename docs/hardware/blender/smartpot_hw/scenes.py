@@ -9,7 +9,7 @@ import bpy
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
-from . import anim, spec, stage, video
+from . import anim, geo, spec, stage, video
 
 FPS = 24
 
@@ -28,7 +28,8 @@ def show(build, crop):
 
 def _frames_dir(ctx, key):
     d = os.path.join(ctx.args.build, "frames", key)
-    if os.path.isdir(d):
+    # Con SMARTPOT_RESUME=1 se conservan los cuadros hechos para retomar un render cortado.
+    if os.path.isdir(d) and os.environ.get("SMARTPOT_RESUME") != "1":
         shutil.rmtree(d)
     return d
 
@@ -102,27 +103,17 @@ def assembly(ctx):
     scene = bpy.context.scene
     scene.frame_start, scene.frame_end = 1, total
     scene.render.fps = FPS
-    vw, vh = (int(v) for v in ctx.args.video_res.split("x"))
-    stage.realtime((vw, vh))
+    fmt = ctx.args.format
+    stage.realtime(stage.FORMATS[fmt])
     cam = stage.camera("Cam_Assembly", 42)
     scene.camera = cam
-    dist = stage.fit(cam, ctx.target, ctx.build.hero["yaw"], 14, ctx.lo_all, ctx.hi_all, 0.09)
-    yaw = ctx.build.hero["yaw"]
-    stage.flythrough(
-        cam,
-        [
-            (ctx.target, yaw - 26, 22, dist * 1.08, 42),
-            (ctx.target, yaw - 6, 16, dist * 1.02, 42),
-            (ctx.target, yaw + 10, 11, dist * 0.98, 42),
-        ],
-        total,
-    )
-    stage.ease(cam)
+    _step_camera(ctx, cam, steps, marks, total, hold)
     if ctx.args.quick:
         scene.render.resolution_percentage = 50
-    if _probe_frames(ctx, b.system["code"] + "_assembly"):
+    key = "{}_assembly_{}".format(b.system["code"], fmt)
+    if _probe_frames(ctx, key):
         return
-    frames_dir = _frames_dir(ctx, b.system["code"] + "_assembly")
+    frames_dir = _frames_dir(ctx, key)
     stage.render_frames(frames_dir)
 
     captions, index = [], []
@@ -142,7 +133,7 @@ def assembly(ctx):
             )
         )
         index.append({"step": n, "key": step, "es": es, "en": en, "frame": min(z + hold // 2, total)})
-    name = "SmartPot_{}_assembly".format(b.system["code"])
+    name = "SmartPot_{}_assembly_{}".format(b.system["code"], fmt)
     out = os.path.join(ctx.root, "videos")
     for lang in ("es", "en"):
         video.encode(
@@ -154,7 +145,9 @@ def assembly(ctx):
             lang,
             "tech",
         )
-    # Cuadros clave para la lámina de secuencia de armado.
+    # Cuadros clave para la lámina de secuencia de armado (del formato horizontal).
+    if fmt != "desktop":
+        return
     steps_dir = os.path.join(ctx.args.build, "steps", b.system["code"])
     os.makedirs(steps_dir, exist_ok=True)
     for item in index:
@@ -162,6 +155,53 @@ def assembly(ctx):
         item["file"] = "step_{}.png".format(item["step"])
         shutil.copyfile(src, os.path.join(steps_dir, item["file"]))
     stage.write_json(os.path.join(steps_dir, "steps.json"), {"code": b.system["code"], "crop": crop, "steps": index})
+
+
+def _step_camera(ctx, cam, steps, marks, total, hold):
+    """Cámara que se acerca a las piezas de cada paso mientras llegan y al final vuelve al conjunto armado.
+
+    Un empty de mira con Track-To orienta la cámara (sin saltos de ángulo); el encuadre de cada paso sale de la caja
+    de sus piezas ya armadas, con un mínimo de contexto para que se entienda dónde van.
+    """
+    scene = bpy.context.scene
+    yaw0 = ctx.build.hero["yaw"]
+    scene.frame_set(total)
+    bpy.context.view_layer.update()
+    b = ctx.build
+    every = stage.hull([b.structure, b.hydraulics, b.electronics, b.internals, b.plants[ctx.crops[0]]])
+    wide = stage.fit(cam, ctx.target, yaw0, 14, ctx.lo_all, ctx.hi_all, 0.05, points=every)
+    order = [s for s in anim.STEPS if s in marks]
+    keys = [(1, Vector(ctx.target), yaw0 - 18, 18, wide)]
+    for i, step in enumerate(order):
+        pts = stage.hull_objects(steps[step])
+        if not pts:
+            continue
+        lo = Vector([min(p[k] for p in pts) for k in range(3)])
+        hi = Vector([max(p[k] for p in pts) for k in range(3)])
+        centre = (lo + hi) / 2
+        yaw = yaw0 - 14 + 28 * i / max(1, len(order) - 1)
+        elev = 22 if step in ("reservoir", "hydraulics") else 15
+        # Margen amplio: la pieza llega con algo del sistema alrededor para que se entienda dónde va.
+        d = stage.fit(cam, tuple(centre), yaw, elev, lo, hi, 0.14, points=pts)
+        d = min(max(d, wide * 0.38), wide * 0.92)
+        a, z = marks[step]
+        keys.append((a + 16, centre, yaw, elev, d))
+        keys.append((z + hold - 1, centre, yaw + 4, elev - 2, d * 0.94))
+    keys.append((total, Vector(ctx.target), yaw0 + 10, 12, wide))
+    scene.frame_set(1)
+    aim = bpy.data.objects.new(cam.name + "_aim", None)
+    scene.collection.objects.link(aim)
+    for f, target, yaw, elev, d in keys:
+        stage.aim(cam, tuple(target), yaw, elev, d)
+        cam.keyframe_insert("location", frame=f)
+        aim.location = geo.v3(tuple(target))
+        aim.keyframe_insert("location", frame=f)
+    con = cam.constraints.new("TRACK_TO")
+    con.target = aim
+    con.track_axis = "TRACK_NEGATIVE_Z"
+    con.up_axis = "UP_Y"
+    stage.ease(cam)
+    stage.ease(aim)
 
 
 # --- 2. Comercial: ver advert.py ---------------------------------------------------
