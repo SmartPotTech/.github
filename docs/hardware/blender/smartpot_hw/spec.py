@@ -149,9 +149,9 @@ def raft_water_z():
     return RAFT["table"]["deck_z"] + t["wall"] + t["water"]
 
 
-def lcd_rows(crop, states=("P", "L", "-"), online=True):
-    """Las cuatro filas del LCD2004 tal como las arma display.py del firmware."""
-    r = CROPS[crop]["lcd"]
+def lcd_rows(crop, states=("P", "L", "-"), online=True, readings=None):
+    """Las cuatro filas del LCD2004 tal como las arma display.py del firmware (readings cambia algunos valores)."""
+    r = dict(CROPS[crop]["lcd"], **(readings or {}))
     rows = [
         "T {:4.1f}C H {:3.0f}%".format(r["temperature"], r["humidity"]),
         "Light {:5.0f} lux".format(r["brightness"]),
@@ -438,44 +438,102 @@ CONTROL_BOM = [
 # --- Comercial -------------------------------------------------------------------------
 
 # Línea de tiempo del comercial en cuadros a 24 cps: unidad, armado, rayos X, encendido, cierre y fin.
-AD_TIMELINE = (1, 97, 265, 409, 505, 576)
+# Comercial en siete actos a 24 cps: inicio de cada acto y cuadro final.
+AD_ACTS = (1, 169, 385, 601, 769, 1033, 1177, 1296)
 AD_FPS = 24
+
+# Qué detecta el agente en cada sistema, cómo se ve en el LCD antes de actuar y qué relé conmuta primero.
+AD_STORY = {
+    "pot": {
+        "roots": "pot",
+        "water": "drip",
+        "variable": "soilMoisture",
+        "before": {"soilMoisture": 28},
+        "states": (("-", "L", "-"), ("P", "L", "F")),
+        "relays": (0, 1, 2),
+    },
+    "tower": {
+        "roots": "tower",
+        "water": "spray",
+        "variable": "soilMoisture",
+        "before": {"soilMoisture": 31},
+        "states": (("-", "L", "-"), ("P", "L", "F")),
+        "relays": (0, 1, 2),
+    },
+    "nft": {
+        "roots": "nft",
+        "water": "film",
+        "variable": "temperature",
+        "before": {"temperature": 29.6},
+        "states": (("P", "L", "-"), ("P", "L", "F")),
+        "relays": (2, 0, 1),
+    },
+    "raft": {
+        "roots": "raft",
+        "water": "bubbles",
+        "variable": "brightness",
+        "before": {"brightness": 160},
+        "states": (("P", "-", "-"), ("P", "L", "F")),
+        "relays": (1, 0, 2),
+    },
+}
 
 
 def ad_captions(key):
-    """Rótulos bilingües del comercial: [(inicio_s, fin_s, {"es": (título, subtítulo), "en": (...)})]."""
-    s1, s2, s3, s4, s5, end = AD_TIMELINE
+    """Rótulos bilingües del comercial: [(inicio_s, fin_s, {"es": (título, subtítulo), "en": (...)})].
+
+    Títulos cortos (≤ 22 caracteres) para que quepan en el formato vertical.
+    """
+    a1, a2, a3, a4, a5, a6, a7, end = AD_ACTS
     name = SYSTEMS[key]["name"]
+    soil = key in ("pot", "tower")
 
     def secs(frame):
         return round((frame - 1) / AD_FPS, 2)
 
+    sense = "pH, TDS, sustrato, luz y clima, en vivo" if soil else "pH, TDS, luz y clima, en vivo"
+    sense_en = "pH, TDS, substrate, light and climate, live" if soil else "pH, TDS, light and climate, live"
+    respond = {
+        "pot": ("Sustrato seco: goteo directo a las raíces", "Dry substrate: drip straight to the roots"),
+        "tower": ("Sustrato seco: riego desde la cima", "Dry substrate: watering from the top"),
+        "nft": ("Calor: ventilador y película de agua", "Heat: fan on, water film flowing"),
+        "raft": ("Poca luz: luz de cultivo y aire", "Low light: grow light and air on"),
+    }[key]
     return [
+        (secs(a1 + 12), secs(a2 - 8), {"es": ("SmartPot", name["es"]), "en": ("SmartPot", name["en"])}),
         (
-            secs(s1 + 10),
-            secs(s2 - 6),
-            {"es": ("SmartPot", "Cultivo hidropónico inteligente"), "en": ("SmartPot", "Smart hydroponic growing")},
+            secs(a2 + 20),
+            secs(a3 - 10),
+            {"es": ("Siente cada variable", sense), "en": ("Senses every variable", sense_en)},
         ),
         (
-            secs(s2 + 18),
-            secs(s3 - 8),
-            {"es": ("Modular por diseño", name["es"]), "en": ("Modular by design", name["en"])},
-        ),
-        (
-            secs(s3 + 14),
-            secs(s4 - 8),
+            secs(a3 + 16),
+            secs(a4 - 10),
             {
-                "es": ("Mira cómo funciona por dentro", "Agua, nutrientes y datos de los sensores en tiempo real"),
-                "en": ("See how it works inside", "Water, nutrients and sensor data in real time"),
+                "es": ("Un ESP32 en el centro", "Filtra cada lectura y la muestra en pantalla"),
+                "en": ("An ESP32 at the core", "Filters every reading and shows it on screen"),
             },
         ),
         (
-            secs(s4 + 14),
-            secs(s5 - 6),
+            secs(a4 + 14),
+            secs(a5 - 8),
             {
-                "es": ("Riego, luz y ventilación automáticos", "El agente de SmartPot decide cuándo actuar"),
-                "en": ("Automatic watering, light and airflow", "SmartPot's agent decides when to act"),
+                "es": ("Viaja cifrado", "MQTT sobre TLS 1.3 hasta el agente SmartPot"),
+                "en": ("Encrypted in transit", "MQTT over TLS 1.3 to the SmartPot agent"),
             },
         ),
-        (secs(s5 + 6), secs(end), {"es": ("SmartPot", "smartpot.app"), "en": ("SmartPot", "smartpot.app")}),
+        (
+            secs(a5 + 20),
+            secs(a6 - 10),
+            {"es": ("Actúa por sí solo", respond[0]), "en": ("Acts on its own", respond[1])},
+        ),
+        (
+            secs(a6 + 12),
+            secs(a7 - 8),
+            {
+                "es": ("Crece en su punto", "Agua, nutrientes y luz justo donde hacen falta"),
+                "en": ("Grows right on point", "Water, nutrients and light right where needed"),
+            },
+        ),
+        (secs(a7 + 30), secs(end), {"es": ("SmartPot", "smartpot.app"), "en": ("SmartPot", "smartpot.app")}, "end"),
     ]
