@@ -68,8 +68,8 @@ def png_size(path):
 
 
 def _scrim(ffmpeg, workdir, width, height):
-    """Degradado negro en el tercio inferior, como en los anuncios de producto, para asentar los rótulos."""
-    alpha = "if(lt(Y,H*0.56),0,165*pow((Y-H*0.56)/(H*0.44),1.35))"
+    """Degradado negro en la franja inferior, solo mientras hay rótulo, para asentarlo sin tapar la imagen."""
+    alpha = "if(lt(Y,H*0.62),0,140*pow((Y-H*0.62)/(H*0.38),1.5))"
     subprocess.run(
         [
             ffmpeg,
@@ -92,19 +92,27 @@ def _scrim(ffmpeg, workdir, width, height):
     return "scrim.png"
 
 
-def caption_filter(workdir, captions, lang, style, height):
-    """captions: [(inicio_s, fin_s, {"es": (título, subtítulo), "en": (...)})]."""
+def caption_filter(workdir, captions, lang, style, width, height):
+    """captions: [(inicio_s, fin_s, {"es": (título, subtítulo), "en": (...)}[, lugar])].
+
+    Los tamaños salen del lado corto: el rótulo mide lo mismo en escritorio (16:9) y en móvil (9:16). Con lugar "end",
+    en escritorio el rótulo va a la derecha (el producto queda a la izquierda) y en móvil abajo, como los demás.
+    """
     bold, regular = _font("bold", workdir), _font("regular", workdir)
+    short = min(width, height)
+    portrait = height > width
     chain = []
-    for k, (a, b, texts) in enumerate(captions):
+    for k, (a, b, texts, *place) in enumerate(captions):
         title, sub = texts[lang]
         if style == "ad":
-            ts, ss = int(height * 0.066), int(height * 0.034)
-            ty = "h*0.76"
-            line = max(1, height // 540)
-            chain.append(
-                _drawtext(workdir, "c{}t".format(k), title, bold, ts, "white", "(w-text_w)/2", ty, a, b, outline=line)
-            )
+            ts, ss = int(short * (0.062 if portrait else 0.066)), int(short * (0.033 if portrait else 0.034))
+            ty = "h*0.79" if portrait else "h*0.76"
+            x = "(w-text_w)/2"
+            if place and place[0] == "end" and not portrait:
+                ts, ss = int(ts * 1.35), int(ss * 1.2)
+                x, ty = "w*0.55", "h*0.40"
+            line = max(1, short // 540)
+            chain.append(_drawtext(workdir, "c{}t".format(k), title, bold, ts, "white", x, ty, a, b, outline=line))
             if sub:
                 chain.append(
                     _drawtext(
@@ -114,15 +122,16 @@ def caption_filter(workdir, captions, lang, style, height):
                         regular,
                         ss,
                         "0xDDF5EA",
-                        "(w-text_w)/2",
-                        "h*0.76+{}".format(int(ts * 1.32)),
+                        x,
+                        "{}+{}".format(ty, int(ts * 1.32)),
                         a + 0.15,
                         b,
                         outline=line,
                     )
                 )
         else:
-            ts, ss = int(height * 0.042), int(height * 0.026)
+            ts, ss = int(short * 0.042), int(short * 0.026)
+            left = str(int(short * 0.05))
             chain.append(
                 _drawtext(
                     workdir,
@@ -131,7 +140,7 @@ def caption_filter(workdir, captions, lang, style, height):
                     bold,
                     ts,
                     "0x0B3D2B",
-                    "54",
+                    left,
                     "h-{}".format(int(ts * 2.9)),
                     a,
                     b,
@@ -147,7 +156,7 @@ def caption_filter(workdir, captions, lang, style, height):
                         regular,
                         ss,
                         "0x5B6B63",
-                        "54",
+                        left,
                         "h-{}".format(int(ss * 1.9)),
                         a,
                         b,
@@ -156,20 +165,24 @@ def caption_filter(workdir, captions, lang, style, height):
     return ",".join(chain)
 
 
-def encode(frames_dir, mp4, webp=None, fps=24, captions=None, lang="es", style="tech", height=720, webp_width=560):
+def encode(frames_dir, mp4, webp=None, fps=24, captions=None, lang="es", style="tech", preview=960):
+    """MP4 con rótulos y, si se pide, vista previa WebP cuyo lado largo mide preview píxeles."""
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         print("WARNING ffmpeg not found; frames kept in", frames_dir)
         return
     os.makedirs(os.path.dirname(mp4), exist_ok=True)
+    width, height = png_size(os.path.join(frames_dir, "f_0001.png"))
     cmd = [ffmpeg, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", "f_%04d.png"]
     if captions and style == "ad":
-        width, full = png_size(os.path.join(frames_dir, "f_0001.png"))
-        cmd += ["-loop", "1", "-i", _scrim(ffmpeg, frames_dir, width, full)]
-        text = caption_filter(frames_dir, captions, lang, style, height)
-        cmd += ["-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1,{}".format(text)]
+        cmd += ["-loop", "1", "-i", _scrim(ffmpeg, frames_dir, width, height)]
+        text = caption_filter(frames_dir, captions, lang, style, width, height)
+        side = width > height
+        spans = [(c[0], c[1]) for c in captions if not (side and len(c) > 3 and c[3] == "end")]
+        on = "+".join("between(t,{},{})".format(a, b) for a, b in spans) or "0"
+        cmd += ["-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1:enable='{}',{}".format(on, text)]
     elif captions:
-        cmd += ["-vf", caption_filter(frames_dir, captions, lang, style, height)]
+        cmd += ["-vf", caption_filter(frames_dir, captions, lang, style, width, height)]
     cmd += [
         "-c:v",
         "libx264",
@@ -202,13 +215,15 @@ def encode(frames_dir, mp4, webp=None, fps=24, captions=None, lang="es", style="
                 "-i",
                 "f_%04d.png",
                 "-vf",
-                "fps=12,scale={}:-2:flags=lanczos".format(webp_width),
+                "fps=12,scale={}:flags=lanczos".format(
+                    "{}:-2".format(preview) if width >= height else "-2:{}".format(preview)
+                ),
                 "-c:v",
                 "libwebp",
                 "-loop",
                 "0",
                 "-q:v",
-                "60",
+                "70",
                 "-compression_level",
                 "6",
                 os.path.abspath(webp),
@@ -219,12 +234,14 @@ def encode(frames_dir, mp4, webp=None, fps=24, captions=None, lang="es", style="
     print("ENCODED", mp4, webp or "")
 
 
-def poster(frames_dir, frame, out_jpg, width=1280):
-    """Extrae un cuadro como imagen de portada."""
+def poster(frames_dir, frame, out_jpg, size=1600):
+    """Extrae un cuadro como imagen de portada (lado largo de hasta size píxeles)."""
     ffmpeg = shutil.which("ffmpeg")
     src = os.path.join(frames_dir, "f_{:04d}.png".format(frame))
+    width, height = png_size(src)
+    scale = "{}:-2".format(min(size, width)) if width >= height else "-2:{}".format(min(size, height))
     os.makedirs(os.path.dirname(out_jpg), exist_ok=True)
     subprocess.run(
-        [ffmpeg, "-y", "-loglevel", "error", "-i", src, "-vf", "scale={}:-2".format(width), "-q:v", "3", out_jpg],
+        [ffmpeg, "-y", "-loglevel", "error", "-i", src, "-vf", "scale=" + scale, "-q:v", "3", out_jpg],
         check=True,
     )
