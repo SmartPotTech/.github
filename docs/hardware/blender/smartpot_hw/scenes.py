@@ -9,7 +9,7 @@ import bpy
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
-from . import anim, geo, spec, stage, video
+from . import anim, spec, stage, video
 
 FPS = 24
 
@@ -40,10 +40,38 @@ def _probe_frames(ctx, key):
     scene = bpy.context.scene
     out = os.path.join(ctx.args.build, "probe", key)
     os.makedirs(out, exist_ok=True)
+    picks = [tuple(float(v) for v in xy.split(",")) for xy in os.environ.get("SMARTPOT_PICK", "").split(";") if xy]
     for f in [int(x) for x in ctx.args.frames.split(",")]:
         scene.frame_set(f)
+        for x, y in picks:
+            print("PICK", f, x, y, _pick(scene, x, y))
         stage.render(os.path.join(out, "f_{:04d}.png".format(f)))
     return True
+
+
+def _pick(scene, x, y):
+    """Objetos que atraviesa el rayo de la cámara por el punto (x, y) del cuadro (0..1 desde arriba a la izquierda)."""
+    from bpy_extras.view3d_utils import region_2d_to_vector_3d  # noqa: F401  (solo para comprobar que existe)
+
+    cam = scene.camera
+    dg = bpy.context.evaluated_depsgraph_get()
+    frame = cam.data.view_frame(scene=scene)
+    tr, br, bl, tl = [cam.matrix_world @ v for v in frame]
+    top = tl.lerp(tr, x)
+    bottom = bl.lerp(br, x)
+    target = top.lerp(bottom, y)
+    origin = cam.matrix_world.translation
+    direction = (target - origin).normalized()
+    names = []
+    start = origin.copy()
+    for _ in range(8):
+        hit, loc, _n, _i, obj, _m = scene.ray_cast(dg, start, direction)
+        if not hit:
+            break
+        m = obj.active_material
+        names.append("{}[{}|x={} s={}]".format(obj.name, m.name if m else "-", obj.get("xray"), obj.get("solid")))
+        start = loc + direction * 0.0005
+    return names
 
 
 def _secs(frame):
@@ -96,7 +124,6 @@ def assembly(ctx):
         return
     frames_dir = _frames_dir(ctx, b.system["code"] + "_assembly")
     stage.render_frames(frames_dir)
-    vh = vh * scene.render.resolution_percentage // 100
 
     captions, index = [], []
     order = [s for s in anim.STEPS if s in marks]
@@ -126,7 +153,6 @@ def assembly(ctx):
             captions,
             lang,
             "tech",
-            vh,
         )
     # Cuadros clave para la lámina de secuencia de armado.
     steps_dir = os.path.join(ctx.args.build, "steps", b.system["code"])
@@ -138,193 +164,7 @@ def assembly(ctx):
     stage.write_json(os.path.join(steps_dir, "steps.json"), {"code": b.system["code"], "crop": crop, "steps": index})
 
 
-# --- 2. Comercial ------------------------------------------------------------------
-
-
-def _front(obj, local=(0, -1, 0)):
-    return (obj.matrix_world.to_3x3() @ Vector(local)).normalized()
-
-
-def _yaw_of(direction):
-    """Yaw (convención de stage.aim) de una cámara que mira la cara con normal direction."""
-    return math.degrees(math.atan2(direction.x, -direction.y))
-
-
-def advert(ctx):
-    """Anuncio estilo producto: interior de la unidad, armado en vuelo, rayos X con flujo y datos, encendido."""
-    b, crop, lib = ctx.build, ctx.crops[0], ctx.lib
-    scene = bpy.context.scene
-    show(b, crop)
-    box = b.box
-    lcd_objs = [o for o in b.plants[crop].objects if o.name.startswith("lcd_")]
-    internals = [o for o in box.children if o.name.startswith("ci_")]
-
-    # Agua del depósito, carcasas fantasma y partículas.
-    water = anim.water_volume(b, anim._xray_copy(lib["water_core"], "#2D9CDB", 2.4))
-    if water is not None:
-        water["xray"] = 1.0
-    shell_objs = anim.shells(b)
-    anim.xray_setup(shell_objs)
-    box_extra = [o for o in box.children if o.name.startswith(("cb_band", "cb_bezel"))]
-    anim.xray_setup(box_extra)
-    box_shells = [o for o in shell_objs if o.name.startswith(("cb_body", "cb_lid"))] + box_extra
-
-    # Línea de tiempo (24 cps).
-    s1, s2, s3, s4, s5, end = spec.AD_TIMELINE
-    scene.frame_start, scene.frame_end = 1, end
-    scene.render.fps = FPS
-
-    # Toma 1: el interior de la unidad se arma, la caja se cierra y el LCD arranca.
-    for k, part in enumerate(sorted(internals, key=lambda o: (o.location.z, o.location.x))):
-        t0 = 8 + int(42 * k / max(1, len(internals) - 1))
-        anim.fly(part, Vector((0, -95, 18)), t0, t0 + 20, "EXPO")
-    for o in box_shells:
-        o["xray"] = 1.0
-        o.keyframe_insert('["xray"]', frame=1)
-    anim.xray_key(box_shells, 66, 0.0, 16)
-    lcd_mats = [lib["lcd"], lib["lcd_text"]]
-    anim.power_on(lcd_mats, 82)
-    for o in lcd_objs:
-        anim._hide_until(o, 86)
-
-    # Toma 2: el resto del sistema vuela a su sitio.
-    steps = anim.classify(b, skip={box})
-    plants = steps.pop("plants", [])
-    if water is not None:
-        anim._hide_until(water, s2 + 40)
-    frames = {
-        "frame": 30,
-        "reservoir": 18,
-        "growing": 28,
-        "hydraulics": 22,
-        "cups": 22,
-        "electronics": 26,
-        "wiring": 20,
-    }
-    anim.assemble(
-        steps,
-        s2,
-        frames,
-        ctx.centre,
-        style="ad",
-        order=[k for k in anim.STEPS if k != "plants"],
-        stagger=0.6,
-        kind="EXPO",
-    )
-
-    # Toma 3: rayos X con agua, aire y datos en movimiento.
-    anim.xray_key(shell_objs, s3, 1.0, 16)
-    anim.stream(anim.water_paths(b), s3 + 6, s4 + 14, lib["flow_water"], speed=300, spacing=65, d=9)
-    air = anim.air_paths(b)
-    if air:
-        anim.stream(air, s3 + 6, s4 + 14, lib["flow_air"], speed=220, spacing=45, d=6)
-    anim.stream(anim.data_paths(b), s3 + 18, s4 + 14, lib["pulse"], speed=650, spacing=150, d=7, elong=3.0)
-
-    # Toma 4: carcasas opacas, luces encendidas y el cultivo crece.
-    anim.xray_key(shell_objs, s4, 0.0, 16)
-    anim.power_on([lib["led"], lib.get("led_dots")], s4 + 8)
-    for k, p in enumerate(sorted(plants, key=lambda o: o.matrix_world.translation.x)):
-        t0 = s4 + 12 + int(30 * k / max(1, len(plants) - 1))
-        anim.grow(p, t0, t0 + 50)
-
-    # Cámaras por toma, con marcadores que las cambian.
-    vw, vh = (int(v) for v in ctx.args.video_res.split("x"))
-    stage.realtime((vw, vh), samples=40)
-    stage.glow(0.4, 1.4, 6)
-    box_c = box.matrix_world.translation / geo.MM
-    face = _front(box)
-    yaw_box = _yaw_of(face)
-    hero = b.hero["yaw"]
-    probe = stage.camera("Cam_Probe", 40)
-    dist = stage.fit(probe, ctx.target, hero, 12, ctx.lo_all, ctx.hi_all, 0.06)
-    bpy.data.objects.remove(probe)
-
-    def shot(name, start, keys, lens, focus=None, fstop=2.2):
-        """keys: [(objetivo, yaw, elevación, distancia, desfase en cuadros desde start)]."""
-        cam = stage.camera(name, lens)
-        for target, yaw, elev, distance, offset in keys:
-            f = start + offset
-            stage.aim(cam, target, yaw, elev, distance)
-            cam.keyframe_insert("location", frame=f)
-            cam.keyframe_insert("rotation_euler", frame=f)
-        stage.ease(cam)
-        if focus is not None:
-            stage.dof(cam, focus, fstop)
-        marker = scene.timeline_markers.new(name, frame=start)
-        marker.camera = cam
-        return cam
-
-    shot(
-        "Shot_1_Unit",
-        s1,
-        [(tuple(box_c), yaw_box - 34, 14, 840, 0), (tuple(box_c), yaw_box - 12, 6, 680, s2 - s1 - 1)],
-        85,
-        focus=tuple(box_c),
-        fstop=2.8,
-    )
-    # Luz de relleno local para la toma macro; se apaga al abrir el plano general.
-    fill = bpy.data.lights.new("macro_fill", "AREA")
-    fill.size = geo.m(320)
-    fill.color = (0.9, 0.97, 1.0)
-    lamp = bpy.data.objects.new("macro_fill", fill)
-    scene.collection.objects.link(lamp)
-    side = Vector((face.y, -face.x, 0)).normalized()
-    lamp.location = geo.v3(tuple(box_c + face * 420 + side * 260 + Vector((0, 0, 220))))
-    lamp.rotation_euler = (geo.v3(tuple(box_c)) - lamp.location).to_track_quat("-Z", "Y").to_euler()
-    for f, e in ((1, 9.0), (s2 - 2, 9.0), (s2, 0.0)):
-        fill.energy = e
-        fill.keyframe_insert("energy", frame=f)
-    shot(
-        "Shot_2_Build",
-        s2,
-        [(ctx.target, hero + 48, 22, dist * 1.22, 0), (ctx.target, hero - 4, 12, dist * 1.02, s3 - s2 - 1)],
-        40,
-    )
-    t_a = (ctx.hi.x * 0.55 + ctx.centre.x * 0.45, ctx.centre.y, ctx.lo.z + (ctx.hi.z - ctx.lo.z) * 0.62)
-    t_b = (ctx.lo.x * 0.35 + ctx.centre.x * 0.65, ctx.centre.y, ctx.lo.z + (ctx.hi.z - ctx.lo.z) * 0.28)
-    shot(
-        "Shot_3_Inside", s3, [(t_a, hero + 22, 14, dist * 0.62, 0), (t_b, hero + 38, 22, dist * 0.58, s4 - s3 - 1)], 45
-    )
-    shot(
-        "Shot_4_Grow",
-        s4,
-        [(ctx.target, hero - 10, 15, dist * 1.12, 0), (ctx.target, hero + 4, 9, dist * 0.97, s5 - s4 - 1)],
-        45,
-    )
-    shot(
-        "Shot_5_End",
-        s5,
-        [(ctx.target, hero + 2, 9, dist * 1.0, 0), (ctx.target, hero + 8, 8, dist * 1.03, end - s5)],
-        45,
-    )
-    scene.camera = scene.objects["Shot_1_Unit"]
-    if ctx.args.quick:
-        scene.render.resolution_percentage = 40
-    if _probe_frames(ctx, b.system["code"] + "_ad"):
-        return
-    frames_dir = _frames_dir(ctx, b.system["code"] + "_ad")
-    stage.render_frames(frames_dir)
-    vh = vh * scene.render.resolution_percentage // 100
-
-    captions = spec.ad_captions(ctx.key)
-    base = "SmartPot_{}_ad".format(b.system["code"])
-    out = os.path.join(ctx.root, "videos")
-    for lang in ("es", "en"):
-        video.encode(
-            frames_dir,
-            os.path.join(out, "{}_{}.mp4".format(base, lang)),
-            os.path.join(out, base + ".webp") if lang == "es" else None,
-            FPS,
-            captions,
-            lang,
-            "ad",
-            vh,
-            webp_width=640,
-        )
-    for frame, tag in ((60, "unit"), (200, "build"), (330, "xray"), (540, "hero")):
-        video.poster(
-            frames_dir, min(frame, end), os.path.join(ctx.args.build, "posters", "{}_{}.jpg".format(base, tag)), 1600
-        )
+# --- 2. Comercial: ver advert.py ---------------------------------------------------
 
 
 # --- 3. Recursos web -----------------------------------------------------------------

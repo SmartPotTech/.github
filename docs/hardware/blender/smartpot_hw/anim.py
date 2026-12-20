@@ -224,6 +224,10 @@ def _xray_copy(material, color, edge):
     nt.links.new(src, mix.inputs[1])
     nt.links.new(add.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    # Mezcla y no tramado: en tramado EEVEE descarta la cara transparente junto con su emisión.
+    m.surface_render_method = "BLENDED"
+    if hasattr(m, "use_transparency_overlap"):
+        m.use_transparency_overlap = False
     if hasattr(m, "use_transparent_shadow"):
         m.use_transparent_shadow = True
     return m

@@ -4,7 +4,7 @@ Usage (from docs/hardware):
     blender -b --factory-startup -P blender/build.py -- --system nft --save --stills --details --plan
     blender -b --factory-startup -P blender/build.py -- --system nft --video        # 360° turntable
     blender -b --factory-startup -P blender/build.py -- --system nft --assembly     # assembly sequence
-    blender -b --factory-startup -P blender/build.py -- --system nft --ad           # commercial
+    blender -b --factory-startup -P blender/build.py -- --system nft --ad --format mobile   # commercial (9:16)
     blender -b --factory-startup -P blender/build.py -- --system nft --web          # GLB + spin + hotspots
     blender -b --factory-startup -P blender/build.py -- --system all                # line-up of the four systems
     blender -b --factory-startup -P blender/build.py -- --system control --stills --plan
@@ -21,7 +21,7 @@ import bpy
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from smartpot_hw import equipment, geo, mat, scenes, spec, stage, systems, video  # noqa: E402
+from smartpot_hw import advert, equipment, geo, mat, scenes, spec, stage, systems, video  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 SCALES = (1, 2, 5, 10, 20, 50)  # escalas normalizadas (ISO 5455)
@@ -47,6 +47,10 @@ def parse():
     ap.add_argument("--res", default="1440x1800")
     ap.add_argument("--video-frames", type=int, default=192)
     ap.add_argument("--video-res", default="1280x720")
+    ap.add_argument(
+        "--format", default="desktop", choices=sorted(stage.FORMATS), help="Video format: desktop 16:9 or mobile 9:16"
+    )
+    ap.add_argument("--ad-samples", type=int, default=40)
     ap.add_argument("--quick", action="store_true", help="Small, fast renders for checking the scene")
     ap.add_argument("--frames", default="", help="Animated modes: render only these frames (comma-separated)")
     ap.add_argument("--build", default=os.path.join(ROOT, "build"))
@@ -216,7 +220,7 @@ def main():
         scenes.assembly(ctx)
         return
     if args.ad:
-        scenes.advert(ctx)
+        advert.run(ctx)
         return
     if args.web:
         scenes.web(ctx)
