@@ -1,0 +1,755 @@
+{
+ "code": "SP-POT",
+ "format": "desktop",
+ "count": 160,
+ "size": [
+  1280,
+  720
+ ],
+ "frames": [
+  {
+   "file": "scroll/desktop/000.webp",
+   "source": 1
+  },
+  {
+   "file": "scroll/desktop/001.webp",
+   "source": 9
+  },
+  {
+   "file": "scroll/desktop/002.webp",
+   "source": 17
+  },
+  {
+   "file": "scroll/desktop/003.webp",
+   "source": 25
+  },
+  {
+   "file": "scroll/desktop/004.webp",
+   "source": 34
+  },
+  {
+   "file": "scroll/desktop/005.webp",
+   "source": 42
+  },
+  {
+   "file": "scroll/desktop/006.webp",
+   "source": 50
+  },
+  {
+   "file": "scroll/desktop/007.webp",
+   "source": 58
+  },
+  {
+   "file": "scroll/desktop/008.webp",
+   "source": 66
+  },
+  {
+   "file": "scroll/desktop/009.webp",
+   "source": 74
+  },
+  {
+   "file": "scroll/desktop/010.webp",
+   "source": 82
+  },
+  {
+   "file": "scroll/desktop/011.webp",
+   "source": 91
+  },
+  {
+   "file": "scroll/desktop/012.webp",
+   "source": 99
+  },
+  {
+   "file": "scroll/desktop/013.webp",
+   "source": 107
+  },
+  {
+   "file": "scroll/desktop/014.webp",
+   "source": 115
+  },
+  {
+   "file": "scroll/desktop/015.webp",
+   "source": 123
+  },
+  {
+   "file": "scroll/desktop/016.webp",
+   "source": 131
+  },
+  {
+   "file": "scroll/desktop/017.webp",
+   "source": 139
+  },
+  {
+   "file": "scroll/desktop/018.webp",
+   "source": 148
+  },
+  {
+   "file": "scroll/desktop/019.webp",
+   "source": 156
+  },
+  {
+   "file": "scroll/desktop/020.webp",
+   "source": 164
+  },
+  {
+   "file": "scroll/desktop/021.webp",
+   "source": 172
+  },
+  {
+   "file": "scroll/desktop/022.webp",
+   "source": 180
+  },
+  {
+   "file": "scroll/desktop/023.webp",
+   "source": 188
+  },
+  {
+   "file": "scroll/desktop/024.webp",
+   "source": 196
+  },
+  {
+   "file": "scroll/desktop/025.webp",
+   "source": 205
+  },
+  {
+   "file": "scroll/desktop/026.webp",
+   "source": 213
+  },
+  {
+   "file": "scroll/desktop/027.webp",
+   "source": 221
+  },
+  {
+   "file": "scroll/desktop/028.webp",
+   "source": 229
+  },
+  {
+   "file": "scroll/desktop/029.webp",
+   "source": 237
+  },
+  {
+   "file": "scroll/desktop/030.webp",
+   "source": 245
+  },
+  {
+   "file": "scroll/desktop/031.webp",
+   "source": 253
+  },
+  {
+   "file": "scroll/desktop/032.webp",
+   "source": 262
+  },
+  {
+   "file": "scroll/desktop/033.webp",
+   "source": 270
+  },
+  {
+   "file": "scroll/desktop/034.webp",
+   "source": 278
+  },
+  {
+   "file": "scroll/desktop/035.webp",
+   "source": 286
+  },
+  {
+   "file": "scroll/desktop/036.webp",
+   "source": 294
+  },
+  {
+   "file": "scroll/desktop/037.webp",
+   "source": 302
+  },
+  {
+   "file": "scroll/desktop/038.webp",
+   "source": 310
+  },
+  {
+   "file": "scroll/desktop/039.webp",
+   "source": 319
+  },
+  {
+   "file": "scroll/desktop/040.webp",
+   "source": 327
+  },
+  {
+   "file": "scroll/desktop/041.webp",
+   "source": 335
+  },
+  {
+   "file": "scroll/desktop/042.webp",
+   "source": 343
+  },
+  {
+   "file": "scroll/desktop/043.webp",
+   "source": 351
+  },
+  {
+   "file": "scroll/desktop/044.webp",
+   "source": 359
+  },
+  {
+   "file": "scroll/desktop/045.webp",
+   "source": 368
+  },
+  {
+   "file": "scroll/desktop/046.webp",
+   "source": 376
+  },
+  {
+   "file": "scroll/desktop/047.webp",
+   "source": 384
+  },
+  {
+   "file": "scroll/desktop/048.webp",
+   "source": 392
+  },
+  {
+   "file": "scroll/desktop/049.webp",
+   "source": 400
+  },
+  {
+   "file": "scroll/desktop/050.webp",
+   "source": 408
+  },
+  {
+   "file": "scroll/desktop/051.webp",
+   "source": 416
+  },
+  {
+   "file": "scroll/desktop/052.webp",
+   "source": 425
+  },
+  {
+   "file": "scroll/desktop/053.webp",
+   "source": 433
+  },
+  {
+   "file": "scroll/desktop/054.webp",
+   "source": 441
+  },
+  {
+   "file": "scroll/desktop/055.webp",
+   "source": 449
+  },
+  {
+   "file": "scroll/desktop/056.webp",
+   "source": 457
+  },
+  {
+   "file": "scroll/desktop/057.webp",
+   "source": 465
+  },
+  {
+   "file": "scroll/desktop/058.webp",
+   "source": 473
+  },
+  {
+   "file": "scroll/desktop/059.webp",
+   "source": 482
+  },
+  {
+   "file": "scroll/desktop/060.webp",
+   "source": 490
+  },
+  {
+   "file": "scroll/desktop/061.webp",
+   "source": 498
+  },
+  {
+   "file": "scroll/desktop/062.webp",
+   "source": 506
+  },
+  {
+   "file": "scroll/desktop/063.webp",
+   "source": 514
+  },
+  {
+   "file": "scroll/desktop/064.webp",
+   "source": 522
+  },
+  {
+   "file": "scroll/desktop/065.webp",
+   "source": 530
+  },
+  {
+   "file": "scroll/desktop/066.webp",
+   "source": 539
+  },
+  {
+   "file": "scroll/desktop/067.webp",
+   "source": 547
+  },
+  {
+   "file": "scroll/desktop/068.webp",
+   "source": 555
+  },
+  {
+   "file": "scroll/desktop/069.webp",
+   "source": 563
+  },
+  {
+   "file": "scroll/desktop/070.webp",
+   "source": 571
+  },
+  {
+   "file": "scroll/desktop/071.webp",
+   "source": 579
+  },
+  {
+   "file": "scroll/desktop/072.webp",
+   "source": 587
+  },
+  {
+   "file": "scroll/desktop/073.webp",
+   "source": 596
+  },
+  {
+   "file": "scroll/desktop/074.webp",
+   "source": 604
+  },
+  {
+   "file": "scroll/desktop/075.webp",
+   "source": 612
+  },
+  {
+   "file": "scroll/desktop/076.webp",
+   "source": 620
+  },
+  {
+   "file": "scroll/desktop/077.webp",
+   "source": 628
+  },
+  {
+   "file": "scroll/desktop/078.webp",
+   "source": 636
+  },
+  {
+   "file": "scroll/desktop/079.webp",
+   "source": 644
+  },
+  {
+   "file": "scroll/desktop/080.webp",
+   "source": 653
+  },
+  {
+   "file": "scroll/desktop/081.webp",
+   "source": 661
+  },
+  {
+   "file": "scroll/desktop/082.webp",
+   "source": 669
+  },
+  {
+   "file": "scroll/desktop/083.webp",
+   "source": 677
+  },
+  {
+   "file": "scroll/desktop/084.webp",
+   "source": 685
+  },
+  {
+   "file": "scroll/desktop/085.webp",
+   "source": 693
+  },
+  {
+   "file": "scroll/desktop/086.webp",
+   "source": 701
+  },
+  {
+   "file": "scroll/desktop/087.webp",
+   "source": 710
+  },
+  {
+   "file": "scroll/desktop/088.webp",
+   "source": 718
+  },
+  {
+   "file": "scroll/desktop/089.webp",
+   "source": 726
+  },
+  {
+   "file": "scroll/desktop/090.webp",
+   "source": 734
+  },
+  {
+   "file": "scroll/desktop/091.webp",
+   "source": 742
+  },
+  {
+   "file": "scroll/desktop/092.webp",
+   "source": 750
+  },
+  {
+   "file": "scroll/desktop/093.webp",
+   "source": 758
+  },
+  {
+   "file": "scroll/desktop/094.webp",
+   "source": 767
+  },
+  {
+   "file": "scroll/desktop/095.webp",
+   "source": 775
+  },
+  {
+   "file": "scroll/desktop/096.webp",
+   "source": 783
+  },
+  {
+   "file": "scroll/desktop/097.webp",
+   "source": 791
+  },
+  {
+   "file": "scroll/desktop/098.webp",
+   "source": 799
+  },
+  {
+   "file": "scroll/desktop/099.webp",
+   "source": 807
+  },
+  {
+   "file": "scroll/desktop/100.webp",
+   "source": 815
+  },
+  {
+   "file": "scroll/desktop/101.webp",
+   "source": 824
+  },
+  {
+   "file": "scroll/desktop/102.webp",
+   "source": 832
+  },
+  {
+   "file": "scroll/desktop/103.webp",
+   "source": 840
+  },
+  {
+   "file": "scroll/desktop/104.webp",
+   "source": 848
+  },
+  {
+   "file": "scroll/desktop/105.webp",
+   "source": 856
+  },
+  {
+   "file": "scroll/desktop/106.webp",
+   "source": 864
+  },
+  {
+   "file": "scroll/desktop/107.webp",
+   "source": 872
+  },
+  {
+   "file": "scroll/desktop/108.webp",
+   "source": 881
+  },
+  {
+   "file": "scroll/desktop/109.webp",
+   "source": 889
+  },
+  {
+   "file": "scroll/desktop/110.webp",
+   "source": 897
+  },
+  {
+   "file": "scroll/desktop/111.webp",
+   "source": 905
+  },
+  {
+   "file": "scroll/desktop/112.webp",
+   "source": 913
+  },
+  {
+   "file": "scroll/desktop/113.webp",
+   "source": 921
+  },
+  {
+   "file": "scroll/desktop/114.webp",
+   "source": 929
+  },
+  {
+   "file": "scroll/desktop/115.webp",
+   "source": 938
+  },
+  {
+   "file": "scroll/desktop/116.webp",
+   "source": 946
+  },
+  {
+   "file": "scroll/desktop/117.webp",
+   "source": 954
+  },
+  {
+   "file": "scroll/desktop/118.webp",
+   "source": 962
+  },
+  {
+   "file": "scroll/desktop/119.webp",
+   "source": 970
+  },
+  {
+   "file": "scroll/desktop/120.webp",
+   "source": 978
+  },
+  {
+   "file": "scroll/desktop/121.webp",
+   "source": 987
+  },
+  {
+   "file": "scroll/desktop/122.webp",
+   "source": 995
+  },
+  {
+   "file": "scroll/desktop/123.webp",
+   "source": 1003
+  },
+  {
+   "file": "scroll/desktop/124.webp",
+   "source": 1011
+  },
+  {
+   "file": "scroll/desktop/125.webp",
+   "source": 1019
+  },
+  {
+   "file": "scroll/desktop/126.webp",
+   "source": 1027
+  },
+  {
+   "file": "scroll/desktop/127.webp",
+   "source": 1035
+  },
+  {
+   "file": "scroll/desktop/128.webp",
+   "source": 1044
+  },
+  {
+   "file": "scroll/desktop/129.webp",
+   "source": 1052
+  },
+  {
+   "file": "scroll/desktop/130.webp",
+   "source": 1060
+  },
+  {
+   "file": "scroll/desktop/131.webp",
+   "source": 1068
+  },
+  {
+   "file": "scroll/desktop/132.webp",
+   "source": 1076
+  },
+  {
+   "file": "scroll/desktop/133.webp",
+   "source": 1084
+  },
+  {
+   "file": "scroll/desktop/134.webp",
+   "source": 1092
+  },
+  {
+   "file": "scroll/desktop/135.webp",
+   "source": 1101
+  },
+  {
+   "file": "scroll/desktop/136.webp",
+   "source": 1109
+  },
+  {
+   "file": "scroll/desktop/137.webp",
+   "source": 1117
+  },
+  {
+   "file": "scroll/desktop/138.webp",
+   "source": 1125
+  },
+  {
+   "file": "scroll/desktop/139.webp",
+   "source": 1133
+  },
+  {
+   "file": "scroll/desktop/140.webp",
+   "source": 1141
+  },
+  {
+   "file": "scroll/desktop/141.webp",
+   "source": 1149
+  },
+  {
+   "file": "scroll/desktop/142.webp",
+   "source": 1158
+  },
+  {
+   "file": "scroll/desktop/143.webp",
+   "source": 1166
+  },
+  {
+   "file": "scroll/desktop/144.webp",
+   "source": 1174
+  },
+  {
+   "file": "scroll/desktop/145.webp",
+   "source": 1182
+  },
+  {
+   "file": "scroll/desktop/146.webp",
+   "source": 1190
+  },
+  {
+   "file": "scroll/desktop/147.webp",
+   "source": 1198
+  },
+  {
+   "file": "scroll/desktop/148.webp",
+   "source": 1206
+  },
+  {
+   "file": "scroll/desktop/149.webp",
+   "source": 1215
+  },
+  {
+   "file": "scroll/desktop/150.webp",
+   "source": 1223
+  },
+  {
+   "file": "scroll/desktop/151.webp",
+   "source": 1231
+  },
+  {
+   "file": "scroll/desktop/152.webp",
+   "source": 1239
+  },
+  {
+   "file": "scroll/desktop/153.webp",
+   "source": 1247
+  },
+  {
+   "file": "scroll/desktop/154.webp",
+   "source": 1255
+  },
+  {
+   "file": "scroll/desktop/155.webp",
+   "source": 1263
+  },
+  {
+   "file": "scroll/desktop/156.webp",
+   "source": 1272
+  },
+  {
+   "file": "scroll/desktop/157.webp",
+   "source": 1280
+  },
+  {
+   "file": "scroll/desktop/158.webp",
+   "source": 1288
+  },
+  {
+   "file": "scroll/desktop/159.webp",
+   "source": 1296
+  }
+ ],
+ "chapters": [
+  {
+   "id": "hero",
+   "from": 0
+  },
+  {
+   "id": "sensors",
+   "from": 21
+  },
+  {
+   "id": "silicon",
+   "from": 47
+  },
+  {
+   "id": "data",
+   "from": 74
+  },
+  {
+   "id": "actuators",
+   "from": 94
+  },
+  {
+   "id": "growth",
+   "from": 127
+  },
+  {
+   "id": "reassembly",
+   "from": 144
+  }
+ ],
+ "acts": [
+  {
+   "from": 1,
+   "to": 20,
+   "es": {
+    "title": "SmartPot",
+    "text": "Maceta con goteo recirculante"
+   },
+   "en": {
+    "title": "SmartPot",
+    "text": "Recirculating drip pot"
+   }
+  },
+  {
+   "from": 23,
+   "to": 46,
+   "es": {
+    "title": "Siente cada variable",
+    "text": "pH, TDS, sustrato, luz y clima, en vivo"
+   },
+   "en": {
+    "title": "Senses every variable",
+    "text": "pH, TDS, substrate, light and climate, live"
+   }
+  },
+  {
+   "from": 49,
+   "to": 72,
+   "es": {
+    "title": "Un ESP32 en el centro",
+    "text": "Filtra cada lectura y la muestra en pantalla"
+   },
+   "en": {
+    "title": "An ESP32 at the core",
+    "text": "Filters every reading and shows it on screen"
+   }
+  },
+  {
+   "from": 75,
+   "to": 93,
+   "es": {
+    "title": "Viaja cifrado",
+    "text": "MQTT sobre TLS 1.3 hasta el agente SmartPot"
+   },
+   "en": {
+    "title": "Encrypted in transit",
+    "text": "MQTT over TLS 1.3 to the SmartPot agent"
+   }
+  },
+  {
+   "from": 97,
+   "to": 125,
+   "es": {
+    "title": "Actúa por sí solo",
+    "text": "Sustrato seco: goteo directo a las raíces"
+   },
+   "en": {
+    "title": "Acts on its own",
+    "text": "Dry substrate: drip straight to the roots"
+   }
+  },
+  {
+   "from": 128,
+   "to": 143,
+   "es": {
+    "title": "Crece en su punto",
+    "text": "Agua, nutrientes y luz justo donde hacen falta"
+   },
+   "en": {
+    "title": "Grows right on point",
+    "text": "Water, nutrients and light right where needed"
+   }
+  }
+ ]
+}
