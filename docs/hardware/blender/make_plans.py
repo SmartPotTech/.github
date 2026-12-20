@@ -811,7 +811,8 @@ def compile_sheet(name, source):
     pdf = os.path.join(OUT, name + ".pdf")
     subprocess.run(["typst", "compile", "--root", TYPST_ROOT, typ, pdf], check=True)
     png = os.path.join(SHEETS, name + "-{p}.png")
-    subprocess.run(["typst", "compile", "--root", TYPST_ROOT, "--format", "png", "--ppi", "110", typ, png], check=True)
+    # 200 ppp: al ampliar la vista previa se leen las cotas y la lista de materiales (con 110 se emborronaban).
+    subprocess.run(["typst", "compile", "--root", TYPST_ROOT, "--format", "png", "--ppi", "200", typ, png], check=True)
     n = 1
     while os.path.exists(png.replace("{p}", str(n))):
         src = png.replace("{p}", str(n))
