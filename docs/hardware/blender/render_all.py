@@ -130,10 +130,16 @@ def main():
     ap.add_argument("--only", default="", help="Comma-separated job kinds: stills,assembly,ads,modes,turntable,web")
     ap.add_argument("--systems", default="nft,tower,pot,raft")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--formats", default="", help="Comma-separated video formats (desktop,mobile); default: all")
     args = ap.parse_args()
     kinds = set(filter(None, args.only.split(",")))
+    formats = set(filter(None, args.formats.split(",")))
     for kind, key, argv, marker in jobs(args.systems.split(",")):
         if kinds and kind not in kinds:
+            continue
+        # El formato va al final de la clave (pot_mobile); los trabajos sin formato (fotos, modos, web) siempre entran.
+        fmt = key.rsplit("_", 1)[-1]
+        if formats and fmt in ("desktop", "mobile") and fmt not in formats:
             continue
         if os.path.exists(marker) and not args.force:
             print("skip", kind, key, flush=True)
