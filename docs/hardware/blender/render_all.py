@@ -161,10 +161,52 @@ def take_lock(kind, key):
     try:
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError:
-        return None
+        # Un carril que murió (falta de memoria, corte) deja su candado: se recupera si su proceso ya no existe.
+        if not stale_lock(path):
+            return None
+        os.remove(path)
+        print("stale lock", os.path.basename(path), flush=True)
+        try:
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            return None
     with os.fdopen(fd, "w") as fh:
         fh.write(str(os.getpid()))
     return path
+
+
+def stale_lock(path):
+    """True si el proceso que dejó el candado ya terminó (o el archivo no trae un PID legible)."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            pid = int(fh.read().strip())
+    except (OSError, ValueError):
+        return True
+    return not process_alive(pid)
+
+
+def process_alive(pid):
+    if os.name == "nt":
+        # En Windows os.kill(pid, 0) terminaría el proceso: se consulta su código de salida.
+        import ctypes
+
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            return False
+        try:
+            code = ctypes.c_ulong()
+            ok = kernel32.GetExitCodeProcess(handle, ctypes.byref(code))
+            return bool(ok) and code.value == 259  # STILL_ACTIVE
+        finally:
+            kernel32.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
 
 
 def run_job(kind, key, argv):
