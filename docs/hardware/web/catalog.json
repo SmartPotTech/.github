@@ -1,0 +1,1334 @@
+{
+ "version": 1,
+ "generated": "2026-12-20",
+ "systems": [
+  {
+   "code": "SP-POT",
+   "key": "pot",
+   "form": "POT",
+   "name": {
+    "es": "Maceta con goteo recirculante",
+    "en": "Recirculating drip pot"
+   },
+   "crops": [
+    "TOMATO",
+    "PEPPER"
+   ],
+   "manifest": "web/SP-POT/manifest.json",
+   "modes": "web/SP-POT/modes.json",
+   "scroll": {
+    "desktop": "web/SP-POT/scroll_desktop.json",
+    "mobile": "web/SP-POT/scroll_mobile.json"
+   },
+   "spin": {
+    "PEPPER": {
+     "dir": "web/SP-POT/spin/pepper",
+     "count": 24,
+     "size": [
+      720,
+      900
+     ]
+    },
+    "TOMATO": {
+     "dir": "web/SP-POT/spin/tomato",
+     "count": 24,
+     "size": [
+      720,
+      900
+     ]
+    }
+   },
+   "videos": [
+    {
+     "kind": "ad",
+     "format": "desktop",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-POT_ad_desktop_en.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 54.0,
+     "poster": "web/posters/SmartPot_SP-POT_ad_desktop_en.webp"
+    },
+    {
+     "kind": "ad",
+     "format": "desktop",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-POT_ad_desktop_es.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 54.0,
+     "poster": "web/posters/SmartPot_SP-POT_ad_desktop_es.webp"
+    },
+    {
+     "kind": "ad",
+     "format": "mobile",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-POT_ad_mobile_en.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 54.0,
+     "poster": "web/posters/SmartPot_SP-POT_ad_mobile_en.webp"
+    },
+    {
+     "kind": "ad",
+     "format": "mobile",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-POT_ad_mobile_es.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 54.0,
+     "poster": "web/posters/SmartPot_SP-POT_ad_mobile_es.webp"
+    },
+    {
+     "kind": "assembly",
+     "format": "desktop",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-POT_assembly_desktop_en.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 23.67,
+     "poster": "web/posters/SmartPot_SP-POT_assembly_desktop_en.webp"
+    },
+    {
+     "kind": "assembly",
+     "format": "desktop",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-POT_assembly_desktop_es.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 23.67,
+     "poster": "web/posters/SmartPot_SP-POT_assembly_desktop_es.webp"
+    },
+    {
+     "kind": "assembly",
+     "format": "mobile",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-POT_assembly_mobile_en.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 23.67,
+     "poster": "web/posters/SmartPot_SP-POT_assembly_mobile_en.webp"
+    },
+    {
+     "kind": "assembly",
+     "format": "mobile",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-POT_assembly_mobile_es.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 23.67,
+     "poster": "web/posters/SmartPot_SP-POT_assembly_mobile_es.webp"
+    },
+    {
+     "kind": "turntable",
+     "format": "desktop",
+     "lang": null,
+     "crop": "TOMATO",
+     "file": "videos/SmartPot_SP-POT_TOMATO_turntable_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_SP-POT_TOMATO_turntable_desktop.webp"
+    },
+    {
+     "kind": "turntable",
+     "format": "mobile",
+     "lang": null,
+     "crop": "TOMATO",
+     "file": "videos/SmartPot_SP-POT_TOMATO_turntable_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_SP-POT_TOMATO_turntable_mobile.webp"
+    }
+   ],
+   "plan": {
+    "sheet": "SP-HW-01",
+    "pdf": "plans/SP-HW-01_SP-POT.pdf",
+    "pages": [
+     {
+      "file": "plans/SP-HW-01_SP-POT_p1.webp",
+      "size": [
+       1819,
+       1286
+      ]
+     },
+     {
+      "file": "plans/SP-HW-01_SP-POT_p2.webp",
+      "size": [
+       1819,
+       1286
+      ]
+     }
+    ]
+   },
+   "stills": [
+    {
+     "crop": "PEPPER",
+     "detail": null,
+     "format": null,
+     "file": "web/stills/SP-POT_PEPPER.webp",
+     "size": [
+      1280,
+      1600
+     ],
+     "original": "renders/SP-POT_PEPPER.jpg",
+     "originalSize": [
+      1440,
+      1800
+     ]
+    },
+    {
+     "crop": "PEPPER",
+     "detail": null,
+     "format": "desktop",
+     "file": "web/stills/SP-POT_PEPPER_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SP-POT_PEPPER_desktop.jpg",
+     "originalSize": [
+      2400,
+      1350
+     ]
+    },
+    {
+     "crop": "PEPPER",
+     "detail": null,
+     "format": "mobile",
+     "file": "web/stills/SP-POT_PEPPER_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SP-POT_PEPPER_mobile.jpg",
+     "originalSize": [
+      1350,
+      2400
+     ]
+    },
+    {
+     "crop": "TOMATO",
+     "detail": null,
+     "format": null,
+     "file": "web/stills/SP-POT_TOMATO.webp",
+     "size": [
+      1280,
+      1600
+     ],
+     "original": "renders/SP-POT_TOMATO.jpg",
+     "originalSize": [
+      1440,
+      1800
+     ]
+    },
+    {
+     "crop": "TOMATO",
+     "detail": null,
+     "format": "desktop",
+     "file": "web/stills/SP-POT_TOMATO_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SP-POT_TOMATO_desktop.jpg",
+     "originalSize": [
+      2400,
+      1350
+     ]
+    },
+    {
+     "crop": "TOMATO",
+     "detail": "control",
+     "format": null,
+     "file": "web/stills/SP-POT_TOMATO_detail_control.webp",
+     "size": [
+      1280,
+      853
+     ],
+     "original": "renders/SP-POT_TOMATO_detail_control.jpg",
+     "originalSize": [
+      1800,
+      1200
+     ]
+    },
+    {
+     "crop": "TOMATO",
+     "detail": "drip",
+     "format": null,
+     "file": "web/stills/SP-POT_TOMATO_detail_drip.webp",
+     "size": [
+      1280,
+      853
+     ],
+     "original": "renders/SP-POT_TOMATO_detail_drip.jpg",
+     "originalSize": [
+      1800,
+      1200
+     ]
+    },
+    {
+     "crop": "TOMATO",
+     "detail": null,
+     "format": "mobile",
+     "file": "web/stills/SP-POT_TOMATO_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SP-POT_TOMATO_mobile.jpg",
+     "originalSize": [
+      1350,
+      2400
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SP-NFT",
+   "key": "nft",
+   "form": "NFT",
+   "name": {
+    "es": "Rack NFT de tres niveles",
+    "en": "Three-level NFT rack"
+   },
+   "crops": [
+    "LETTUCE",
+    "SPINACH",
+    "BASIL"
+   ],
+   "manifest": "web/SP-NFT/manifest.json",
+   "modes": "web/SP-NFT/modes.json",
+   "scroll": {
+    "desktop": "web/SP-NFT/scroll_desktop.json",
+    "mobile": "web/SP-NFT/scroll_mobile.json"
+   },
+   "spin": {
+    "BASIL": {
+     "dir": "web/SP-NFT/spin/basil",
+     "count": 24,
+     "size": [
+      720,
+      900
+     ]
+    },
+    "LETTUCE": {
+     "dir": "web/SP-NFT/spin/lettuce",
+     "count": 24,
+     "size": [
+      720,
+      900
+     ]
+    },
+    "SPINACH": {
+     "dir": "web/SP-NFT/spin/spinach",
+     "count": 24,
+     "size": [
+      720,
+      900
+     ]
+    }
+   },
+   "videos": [
+    {
+     "kind": "ad",
+     "format": "desktop",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-NFT_ad_desktop_en.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 54.0,
+     "poster": "web/posters/SmartPot_SP-NFT_ad_desktop_en.webp"
+    },
+    {
+     "kind": "ad",
+     "format": "desktop",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-NFT_ad_desktop_es.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 54.0,
+     "poster": "web/posters/SmartPot_SP-NFT_ad_desktop_es.webp"
+    },
+    {
+     "kind": "ad",
+     "format": "mobile",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-NFT_ad_mobile_en.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 54.0,
+     "poster": "web/posters/SmartPot_SP-NFT_ad_mobile_en.webp"
+    },
+    {
+     "kind": "ad",
+     "format": "mobile",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-NFT_ad_mobile_es.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 54.0,
+     "poster": "web/posters/SmartPot_SP-NFT_ad_mobile_es.webp"
+    },
+    {
+     "kind": "assembly",
+     "format": "desktop",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-NFT_assembly_desktop_en.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 26.42,
+     "poster": "web/posters/SmartPot_SP-NFT_assembly_desktop_en.webp"
+    },
+    {
+     "kind": "assembly",
+     "format": "desktop",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-NFT_assembly_desktop_es.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 26.42,
+     "poster": "web/posters/SmartPot_SP-NFT_assembly_desktop_es.webp"
+    },
+    {
+     "kind": "assembly",
+     "format": "mobile",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-NFT_assembly_mobile_en.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 26.42,
+     "poster": "web/posters/SmartPot_SP-NFT_assembly_mobile_en.webp"
+    },
+    {
+     "kind": "assembly",
+     "format": "mobile",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-NFT_assembly_mobile_es.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 26.42,
+     "poster": "web/posters/SmartPot_SP-NFT_assembly_mobile_es.webp"
+    },
+    {
+     "kind": "turntable",
+     "format": "desktop",
+     "lang": null,
+     "crop": "LETTUCE",
+     "file": "videos/SmartPot_SP-NFT_LETTUCE_turntable_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_SP-NFT_LETTUCE_turntable_desktop.webp"
+    },
+    {
+     "kind": "turntable",
+     "format": "mobile",
+     "lang": null,
+     "crop": "LETTUCE",
+     "file": "videos/SmartPot_SP-NFT_LETTUCE_turntable_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_SP-NFT_LETTUCE_turntable_mobile.webp"
+    }
+   ],
+   "plan": {
+    "sheet": "SP-HW-02",
+    "pdf": "plans/SP-HW-02_SP-NFT.pdf",
+    "pages": [
+     {
+      "file": "plans/SP-HW-02_SP-NFT_p1.webp",
+      "size": [
+       1819,
+       1286
+      ]
+     },
+     {
+      "file": "plans/SP-HW-02_SP-NFT_p2.webp",
+      "size": [
+       1819,
+       1286
+      ]
+     }
+    ]
+   },
+   "stills": [
+    {
+     "crop": "BASIL",
+     "detail": null,
+     "format": null,
+     "file": "web/stills/SP-NFT_BASIL.webp",
+     "size": [
+      1280,
+      1600
+     ],
+     "original": "renders/SP-NFT_BASIL.jpg",
+     "originalSize": [
+      1440,
+      1800
+     ]
+    },
+    {
+     "crop": "BASIL",
+     "detail": null,
+     "format": "desktop",
+     "file": "web/stills/SP-NFT_BASIL_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SP-NFT_BASIL_desktop.jpg",
+     "originalSize": [
+      2400,
+      1350
+     ]
+    },
+    {
+     "crop": "BASIL",
+     "detail": null,
+     "format": "mobile",
+     "file": "web/stills/SP-NFT_BASIL_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SP-NFT_BASIL_mobile.jpg",
+     "originalSize": [
+      1350,
+      2400
+     ]
+    },
+    {
+     "crop": "LETTUCE",
+     "detail": null,
+     "format": null,
+     "file": "web/stills/SP-NFT_LETTUCE.webp",
+     "size": [
+      1280,
+      1600
+     ],
+     "original": "renders/SP-NFT_LETTUCE.jpg",
+     "originalSize": [
+      1440,
+      1800
+     ]
+    },
+    {
+     "crop": "LETTUCE",
+     "detail": null,
+     "format": "desktop",
+     "file": "web/stills/SP-NFT_LETTUCE_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SP-NFT_LETTUCE_desktop.jpg",
+     "originalSize": [
+      2400,
+      1350
+     ]
+    },
+    {
+     "crop": "LETTUCE",
+     "detail": "channel",
+     "format": null,
+     "file": "web/stills/SP-NFT_LETTUCE_detail_channel.webp",
+     "size": [
+      1280,
+      853
+     ],
+     "original": "renders/SP-NFT_LETTUCE_detail_channel.jpg",
+     "originalSize": [
+      1800,
+      1200
+     ]
+    },
+    {
+     "crop": "LETTUCE",
+     "detail": "control",
+     "format": null,
+     "file": "web/stills/SP-NFT_LETTUCE_detail_control.webp",
+     "size": [
+      1280,
+      853
+     ],
+     "original": "renders/SP-NFT_LETTUCE_detail_control.jpg",
+     "originalSize": [
+      1800,
+      1200
+     ]
+    },
+    {
+     "crop": "LETTUCE",
+     "detail": null,
+     "format": "mobile",
+     "file": "web/stills/SP-NFT_LETTUCE_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SP-NFT_LETTUCE_mobile.jpg",
+     "originalSize": [
+      1350,
+      2400
+     ]
+    },
+    {
+     "crop": "SPINACH",
+     "detail": null,
+     "format": null,
+     "file": "web/stills/SP-NFT_SPINACH.webp",
+     "size": [
+      1280,
+      1600
+     ],
+     "original": "renders/SP-NFT_SPINACH.jpg",
+     "originalSize": [
+      1440,
+      1800
+     ]
+    },
+    {
+     "crop": "SPINACH",
+     "detail": null,
+     "format": "desktop",
+     "file": "web/stills/SP-NFT_SPINACH_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SP-NFT_SPINACH_desktop.jpg",
+     "originalSize": [
+      2400,
+      1350
+     ]
+    },
+    {
+     "crop": "SPINACH",
+     "detail": null,
+     "format": "mobile",
+     "file": "web/stills/SP-NFT_SPINACH_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SP-NFT_SPINACH_mobile.jpg",
+     "originalSize": [
+      1350,
+      2400
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SP-TWR",
+   "key": "tower",
+   "form": "TOWER",
+   "name": {
+    "es": "Torre vertical",
+    "en": "Vertical tower"
+   },
+   "crops": [
+    "STRAWBERRY",
+    "LETTUCE"
+   ],
+   "manifest": "web/SP-TWR/manifest.json",
+   "modes": "web/SP-TWR/modes.json",
+   "scroll": {
+    "desktop": "web/SP-TWR/scroll_desktop.json",
+    "mobile": "web/SP-TWR/scroll_mobile.json"
+   },
+   "spin": {
+    "LETTUCE": {
+     "dir": "web/SP-TWR/spin/lettuce",
+     "count": 24,
+     "size": [
+      720,
+      900
+     ]
+    },
+    "STRAWBERRY": {
+     "dir": "web/SP-TWR/spin/strawberry",
+     "count": 24,
+     "size": [
+      720,
+      900
+     ]
+    }
+   },
+   "videos": [
+    {
+     "kind": "ad",
+     "format": "desktop",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-TWR_ad_desktop_en.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 54.0,
+     "poster": "web/posters/SmartPot_SP-TWR_ad_desktop_en.webp"
+    },
+    {
+     "kind": "ad",
+     "format": "desktop",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-TWR_ad_desktop_es.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 54.0,
+     "poster": "web/posters/SmartPot_SP-TWR_ad_desktop_es.webp"
+    },
+    {
+     "kind": "ad",
+     "format": "mobile",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-TWR_ad_mobile_en.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 54.0,
+     "poster": "web/posters/SmartPot_SP-TWR_ad_mobile_en.webp"
+    },
+    {
+     "kind": "ad",
+     "format": "mobile",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-TWR_ad_mobile_es.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 54.0,
+     "poster": "web/posters/SmartPot_SP-TWR_ad_mobile_es.webp"
+    },
+    {
+     "kind": "assembly",
+     "format": "mobile",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-TWR_assembly_mobile_en.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 26.42,
+     "poster": "web/posters/SmartPot_SP-TWR_assembly_mobile_en.webp"
+    },
+    {
+     "kind": "assembly",
+     "format": "mobile",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-TWR_assembly_mobile_es.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 26.42,
+     "poster": "web/posters/SmartPot_SP-TWR_assembly_mobile_es.webp"
+    },
+    {
+     "kind": "turntable",
+     "format": "desktop",
+     "lang": null,
+     "crop": "STRAWBERRY",
+     "file": "videos/SmartPot_SP-TWR_STRAWBERRY_turntable_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_SP-TWR_STRAWBERRY_turntable_desktop.webp"
+    },
+    {
+     "kind": "turntable",
+     "format": "mobile",
+     "lang": null,
+     "crop": "STRAWBERRY",
+     "file": "videos/SmartPot_SP-TWR_STRAWBERRY_turntable_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_SP-TWR_STRAWBERRY_turntable_mobile.webp"
+    }
+   ],
+   "plan": {
+    "sheet": "SP-HW-03",
+    "pdf": "plans/SP-HW-03_SP-TWR.pdf",
+    "pages": [
+     {
+      "file": "plans/SP-HW-03_SP-TWR_p1.webp",
+      "size": [
+       1819,
+       1286
+      ]
+     },
+     {
+      "file": "plans/SP-HW-03_SP-TWR_p2.webp",
+      "size": [
+       1819,
+       1286
+      ]
+     }
+    ]
+   },
+   "stills": [
+    {
+     "crop": "LETTUCE",
+     "detail": null,
+     "format": null,
+     "file": "web/stills/SP-TWR_LETTUCE.webp",
+     "size": [
+      1280,
+      1600
+     ],
+     "original": "renders/SP-TWR_LETTUCE.jpg",
+     "originalSize": [
+      1440,
+      1800
+     ]
+    },
+    {
+     "crop": "LETTUCE",
+     "detail": null,
+     "format": "desktop",
+     "file": "web/stills/SP-TWR_LETTUCE_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SP-TWR_LETTUCE_desktop.jpg",
+     "originalSize": [
+      2400,
+      1350
+     ]
+    },
+    {
+     "crop": "LETTUCE",
+     "detail": null,
+     "format": "mobile",
+     "file": "web/stills/SP-TWR_LETTUCE_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SP-TWR_LETTUCE_mobile.jpg",
+     "originalSize": [
+      1350,
+      2400
+     ]
+    },
+    {
+     "crop": "STRAWBERRY",
+     "detail": null,
+     "format": null,
+     "file": "web/stills/SP-TWR_STRAWBERRY.webp",
+     "size": [
+      1280,
+      1600
+     ],
+     "original": "renders/SP-TWR_STRAWBERRY.jpg",
+     "originalSize": [
+      1440,
+      1800
+     ]
+    },
+    {
+     "crop": "STRAWBERRY",
+     "detail": null,
+     "format": "desktop",
+     "file": "web/stills/SP-TWR_STRAWBERRY_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SP-TWR_STRAWBERRY_desktop.jpg",
+     "originalSize": [
+      2400,
+      1350
+     ]
+    },
+    {
+     "crop": "STRAWBERRY",
+     "detail": "control",
+     "format": null,
+     "file": "web/stills/SP-TWR_STRAWBERRY_detail_control.webp",
+     "size": [
+      1280,
+      853
+     ],
+     "original": "renders/SP-TWR_STRAWBERRY_detail_control.jpg",
+     "originalSize": [
+      1800,
+      1200
+     ]
+    },
+    {
+     "crop": "STRAWBERRY",
+     "detail": "pockets",
+     "format": null,
+     "file": "web/stills/SP-TWR_STRAWBERRY_detail_pockets.webp",
+     "size": [
+      1280,
+      853
+     ],
+     "original": "renders/SP-TWR_STRAWBERRY_detail_pockets.jpg",
+     "originalSize": [
+      1800,
+      1200
+     ]
+    },
+    {
+     "crop": "STRAWBERRY",
+     "detail": null,
+     "format": "mobile",
+     "file": "web/stills/SP-TWR_STRAWBERRY_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SP-TWR_STRAWBERRY_mobile.jpg",
+     "originalSize": [
+      1350,
+      2400
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SP-RFT",
+   "key": "raft",
+   "form": "RAFT",
+   "name": {
+    "es": "Balsa flotante (DWC)",
+    "en": "Floating raft (DWC)"
+   },
+   "crops": [
+    "LETTUCE",
+    "BASIL"
+   ],
+   "manifest": "web/SP-RFT/manifest.json",
+   "modes": "web/SP-RFT/modes.json",
+   "scroll": {
+    "desktop": "web/SP-RFT/scroll_desktop.json",
+    "mobile": "web/SP-RFT/scroll_mobile.json"
+   },
+   "spin": {
+    "BASIL": {
+     "dir": "web/SP-RFT/spin/basil",
+     "count": 24,
+     "size": [
+      720,
+      900
+     ]
+    },
+    "LETTUCE": {
+     "dir": "web/SP-RFT/spin/lettuce",
+     "count": 24,
+     "size": [
+      720,
+      900
+     ]
+    }
+   },
+   "videos": [
+    {
+     "kind": "ad",
+     "format": "desktop",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-RFT_ad_desktop_en.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 54.0,
+     "poster": "web/posters/SmartPot_SP-RFT_ad_desktop_en.webp"
+    },
+    {
+     "kind": "ad",
+     "format": "desktop",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-RFT_ad_desktop_es.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 54.0,
+     "poster": "web/posters/SmartPot_SP-RFT_ad_desktop_es.webp"
+    },
+    {
+     "kind": "ad",
+     "format": "mobile",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-RFT_ad_mobile_en.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 54.0,
+     "poster": "web/posters/SmartPot_SP-RFT_ad_mobile_en.webp"
+    },
+    {
+     "kind": "ad",
+     "format": "mobile",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-RFT_ad_mobile_es.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 54.0,
+     "poster": "web/posters/SmartPot_SP-RFT_ad_mobile_es.webp"
+    },
+    {
+     "kind": "assembly",
+     "format": "desktop",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-RFT_assembly_desktop_en.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 26.42,
+     "poster": "web/posters/SmartPot_SP-RFT_assembly_desktop_en.webp"
+    },
+    {
+     "kind": "assembly",
+     "format": "desktop",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-RFT_assembly_desktop_es.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 26.42,
+     "poster": "web/posters/SmartPot_SP-RFT_assembly_desktop_es.webp"
+    },
+    {
+     "kind": "assembly",
+     "format": "mobile",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-RFT_assembly_mobile_en.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 26.42,
+     "poster": "web/posters/SmartPot_SP-RFT_assembly_mobile_en.webp"
+    },
+    {
+     "kind": "assembly",
+     "format": "mobile",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-RFT_assembly_mobile_es.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 26.42,
+     "poster": "web/posters/SmartPot_SP-RFT_assembly_mobile_es.webp"
+    },
+    {
+     "kind": "turntable",
+     "format": "desktop",
+     "lang": null,
+     "crop": "LETTUCE",
+     "file": "videos/SmartPot_SP-RFT_LETTUCE_turntable_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_SP-RFT_LETTUCE_turntable_desktop.webp"
+    },
+    {
+     "kind": "turntable",
+     "format": "mobile",
+     "lang": null,
+     "crop": "LETTUCE",
+     "file": "videos/SmartPot_SP-RFT_LETTUCE_turntable_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_SP-RFT_LETTUCE_turntable_mobile.webp"
+    }
+   ],
+   "plan": {
+    "sheet": "SP-HW-04",
+    "pdf": "plans/SP-HW-04_SP-RFT.pdf",
+    "pages": [
+     {
+      "file": "plans/SP-HW-04_SP-RFT_p1.webp",
+      "size": [
+       1819,
+       1286
+      ]
+     },
+     {
+      "file": "plans/SP-HW-04_SP-RFT_p2.webp",
+      "size": [
+       1819,
+       1286
+      ]
+     }
+    ]
+   },
+   "stills": [
+    {
+     "crop": "BASIL",
+     "detail": null,
+     "format": null,
+     "file": "web/stills/SP-RFT_BASIL.webp",
+     "size": [
+      1280,
+      1600
+     ],
+     "original": "renders/SP-RFT_BASIL.jpg",
+     "originalSize": [
+      1440,
+      1800
+     ]
+    },
+    {
+     "crop": "BASIL",
+     "detail": null,
+     "format": "desktop",
+     "file": "web/stills/SP-RFT_BASIL_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SP-RFT_BASIL_desktop.jpg",
+     "originalSize": [
+      2400,
+      1350
+     ]
+    },
+    {
+     "crop": "BASIL",
+     "detail": null,
+     "format": "mobile",
+     "file": "web/stills/SP-RFT_BASIL_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SP-RFT_BASIL_mobile.jpg",
+     "originalSize": [
+      1350,
+      2400
+     ]
+    },
+    {
+     "crop": "LETTUCE",
+     "detail": null,
+     "format": null,
+     "file": "web/stills/SP-RFT_LETTUCE.webp",
+     "size": [
+      1280,
+      1600
+     ],
+     "original": "renders/SP-RFT_LETTUCE.jpg",
+     "originalSize": [
+      1440,
+      1800
+     ]
+    },
+    {
+     "crop": "LETTUCE",
+     "detail": null,
+     "format": "desktop",
+     "file": "web/stills/SP-RFT_LETTUCE_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SP-RFT_LETTUCE_desktop.jpg",
+     "originalSize": [
+      2400,
+      1350
+     ]
+    },
+    {
+     "crop": "LETTUCE",
+     "detail": "control",
+     "format": null,
+     "file": "web/stills/SP-RFT_LETTUCE_detail_control.webp",
+     "size": [
+      1280,
+      853
+     ],
+     "original": "renders/SP-RFT_LETTUCE_detail_control.jpg",
+     "originalSize": [
+      1800,
+      1200
+     ]
+    },
+    {
+     "crop": "LETTUCE",
+     "detail": "raft",
+     "format": null,
+     "file": "web/stills/SP-RFT_LETTUCE_detail_raft.webp",
+     "size": [
+      1280,
+      853
+     ],
+     "original": "renders/SP-RFT_LETTUCE_detail_raft.jpg",
+     "originalSize": [
+      1800,
+      1200
+     ]
+    },
+    {
+     "crop": "LETTUCE",
+     "detail": null,
+     "format": "mobile",
+     "file": "web/stills/SP-RFT_LETTUCE_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SP-RFT_LETTUCE_mobile.jpg",
+     "originalSize": [
+      1350,
+      2400
+     ]
+    }
+   ]
+  }
+ ],
+ "control": {
+  "code": "SP-CTL",
+  "plan": {
+   "sheet": "SP-HW-05",
+   "pdf": "plans/SP-HW-05_SP-CTL.pdf",
+   "pages": [
+    {
+     "file": "plans/SP-HW-05_SP-CTL_p1.webp",
+     "size": [
+      1819,
+      1286
+     ]
+    }
+   ]
+  },
+  "stills": [
+   {
+    "view": "closed",
+    "file": "web/stills/SP-CTL_closed.webp",
+    "size": [
+     1280,
+     1024
+    ],
+    "original": "renders/SP-CTL_closed.jpg",
+    "originalSize": [
+     1500,
+     1200
+    ]
+   },
+   {
+    "view": "inside",
+    "file": "web/stills/SP-CTL_inside.webp",
+    "size": [
+     1280,
+     1024
+    ],
+    "original": "renders/SP-CTL_inside.jpg",
+    "originalSize": [
+     1500,
+     1200
+    ]
+   }
+  ]
+ },
+ "lineup": {
+  "file": "web/stills/SmartPot_lineup.webp",
+  "size": [
+   1280,
+   587
+  ],
+  "original": "renders/SmartPot_lineup.jpg",
+  "originalSize": [
+   2400,
+   1100
+  ]
+ }
+}
