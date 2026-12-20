@@ -272,6 +272,7 @@ services:
     environment:
       API_URL: ${PUBLIC_API_URL}
       MCP_URL: ${MCP_URL:-https://mcp.smartpot.app}
+      MEDIA_URL: ${MEDIA_URL:-https://media.smartpot.app}
     tmpfs:
       - /tmp
       - /etc/nginx/conf.d:uid=101,gid=101
