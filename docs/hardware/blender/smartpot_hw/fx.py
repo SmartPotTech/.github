@@ -116,10 +116,10 @@ def ghost_material(material, cut, color=SIGNAL["ghost"], edge=0.9, base=0.03, na
     lw.inputs["Blend"].default_value = 0.3
     pw = nt.nodes.new("ShaderNodeMath")
     pw.operation = "POWER"
-    pw.inputs[1].default_value = 2.2
+    pw.inputs[1].default_value = 3.5  # silueta fina: un plano visto de lado no debe velar la escena
     nt.links.new(lw.outputs["Facing"], pw.inputs[0])
-    # Opacidad = silueta (Fresnel) + un velo mínimo. Mezcla y no suma: en modo tramado EEVEE descarta una cara del
-    # todo transparente junto con su emisión, así que la silueta tiene que ser algo opaca para verse.
+    # Opacidad = silueta (Fresnel) + un velo mínimo. Mezcla y no suma: la emisión de la silueta pesa lo que su
+    # opacidad, así que un fantasma casi transparente no se vuelve un halo brillante.
     gain = nt.nodes.new("ShaderNodeMath")
     gain.operation = "MULTIPLY_ADD"
     gain.use_clamp = True
@@ -183,9 +183,9 @@ def ghost_material(material, cut, color=SIGNAL["ghost"], edge=0.9, base=0.03, na
     nt.links.new(mix.outputs[0], mix2.inputs[1])
     nt.links.new(line.outputs[0], mix2.inputs[2])
     nt.links.new(mix2.outputs[0], out.inputs["Surface"])
-    if hasattr(m, "use_transparent_shadow"):
-        m.use_transparent_shadow = True
-    return m
+    # Mezcla y no tramado: con las muestras de video el tramado deja grano en la carcasa y en lo que se ve detrás.
+    # Con caras traseras: en las tomas macro la cámara queda dentro del agua y ve su superficie por detrás.
+    return blended(m)
 
 
 def ghost(objs, cut):
