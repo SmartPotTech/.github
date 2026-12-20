@@ -1,0 +1,755 @@
+{
+ "code": "SP-RFT",
+ "format": "mobile",
+ "count": 160,
+ "size": [
+  720,
+  1280
+ ],
+ "frames": [
+  {
+   "file": "scroll/mobile/000.webp",
+   "source": 1
+  },
+  {
+   "file": "scroll/mobile/001.webp",
+   "source": 9
+  },
+  {
+   "file": "scroll/mobile/002.webp",
+   "source": 17
+  },
+  {
+   "file": "scroll/mobile/003.webp",
+   "source": 25
+  },
+  {
+   "file": "scroll/mobile/004.webp",
+   "source": 34
+  },
+  {
+   "file": "scroll/mobile/005.webp",
+   "source": 42
+  },
+  {
+   "file": "scroll/mobile/006.webp",
+   "source": 50
+  },
+  {
+   "file": "scroll/mobile/007.webp",
+   "source": 58
+  },
+  {
+   "file": "scroll/mobile/008.webp",
+   "source": 66
+  },
+  {
+   "file": "scroll/mobile/009.webp",
+   "source": 74
+  },
+  {
+   "file": "scroll/mobile/010.webp",
+   "source": 82
+  },
+  {
+   "file": "scroll/mobile/011.webp",
+   "source": 91
+  },
+  {
+   "file": "scroll/mobile/012.webp",
+   "source": 99
+  },
+  {
+   "file": "scroll/mobile/013.webp",
+   "source": 107
+  },
+  {
+   "file": "scroll/mobile/014.webp",
+   "source": 115
+  },
+  {
+   "file": "scroll/mobile/015.webp",
+   "source": 123
+  },
+  {
+   "file": "scroll/mobile/016.webp",
+   "source": 131
+  },
+  {
+   "file": "scroll/mobile/017.webp",
+   "source": 139
+  },
+  {
+   "file": "scroll/mobile/018.webp",
+   "source": 148
+  },
+  {
+   "file": "scroll/mobile/019.webp",
+   "source": 156
+  },
+  {
+   "file": "scroll/mobile/020.webp",
+   "source": 164
+  },
+  {
+   "file": "scroll/mobile/021.webp",
+   "source": 172
+  },
+  {
+   "file": "scroll/mobile/022.webp",
+   "source": 180
+  },
+  {
+   "file": "scroll/mobile/023.webp",
+   "source": 188
+  },
+  {
+   "file": "scroll/mobile/024.webp",
+   "source": 196
+  },
+  {
+   "file": "scroll/mobile/025.webp",
+   "source": 205
+  },
+  {
+   "file": "scroll/mobile/026.webp",
+   "source": 213
+  },
+  {
+   "file": "scroll/mobile/027.webp",
+   "source": 221
+  },
+  {
+   "file": "scroll/mobile/028.webp",
+   "source": 229
+  },
+  {
+   "file": "scroll/mobile/029.webp",
+   "source": 237
+  },
+  {
+   "file": "scroll/mobile/030.webp",
+   "source": 245
+  },
+  {
+   "file": "scroll/mobile/031.webp",
+   "source": 253
+  },
+  {
+   "file": "scroll/mobile/032.webp",
+   "source": 262
+  },
+  {
+   "file": "scroll/mobile/033.webp",
+   "source": 270
+  },
+  {
+   "file": "scroll/mobile/034.webp",
+   "source": 278
+  },
+  {
+   "file": "scroll/mobile/035.webp",
+   "source": 286
+  },
+  {
+   "file": "scroll/mobile/036.webp",
+   "source": 294
+  },
+  {
+   "file": "scroll/mobile/037.webp",
+   "source": 302
+  },
+  {
+   "file": "scroll/mobile/038.webp",
+   "source": 310
+  },
+  {
+   "file": "scroll/mobile/039.webp",
+   "source": 319
+  },
+  {
+   "file": "scroll/mobile/040.webp",
+   "source": 327
+  },
+  {
+   "file": "scroll/mobile/041.webp",
+   "source": 335
+  },
+  {
+   "file": "scroll/mobile/042.webp",
+   "source": 343
+  },
+  {
+   "file": "scroll/mobile/043.webp",
+   "source": 351
+  },
+  {
+   "file": "scroll/mobile/044.webp",
+   "source": 359
+  },
+  {
+   "file": "scroll/mobile/045.webp",
+   "source": 368
+  },
+  {
+   "file": "scroll/mobile/046.webp",
+   "source": 376
+  },
+  {
+   "file": "scroll/mobile/047.webp",
+   "source": 384
+  },
+  {
+   "file": "scroll/mobile/048.webp",
+   "source": 392
+  },
+  {
+   "file": "scroll/mobile/049.webp",
+   "source": 400
+  },
+  {
+   "file": "scroll/mobile/050.webp",
+   "source": 408
+  },
+  {
+   "file": "scroll/mobile/051.webp",
+   "source": 416
+  },
+  {
+   "file": "scroll/mobile/052.webp",
+   "source": 425
+  },
+  {
+   "file": "scroll/mobile/053.webp",
+   "source": 433
+  },
+  {
+   "file": "scroll/mobile/054.webp",
+   "source": 441
+  },
+  {
+   "file": "scroll/mobile/055.webp",
+   "source": 449
+  },
+  {
+   "file": "scroll/mobile/056.webp",
+   "source": 457
+  },
+  {
+   "file": "scroll/mobile/057.webp",
+   "source": 465
+  },
+  {
+   "file": "scroll/mobile/058.webp",
+   "source": 473
+  },
+  {
+   "file": "scroll/mobile/059.webp",
+   "source": 482
+  },
+  {
+   "file": "scroll/mobile/060.webp",
+   "source": 490
+  },
+  {
+   "file": "scroll/mobile/061.webp",
+   "source": 498
+  },
+  {
+   "file": "scroll/mobile/062.webp",
+   "source": 506
+  },
+  {
+   "file": "scroll/mobile/063.webp",
+   "source": 514
+  },
+  {
+   "file": "scroll/mobile/064.webp",
+   "source": 522
+  },
+  {
+   "file": "scroll/mobile/065.webp",
+   "source": 530
+  },
+  {
+   "file": "scroll/mobile/066.webp",
+   "source": 539
+  },
+  {
+   "file": "scroll/mobile/067.webp",
+   "source": 547
+  },
+  {
+   "file": "scroll/mobile/068.webp",
+   "source": 555
+  },
+  {
+   "file": "scroll/mobile/069.webp",
+   "source": 563
+  },
+  {
+   "file": "scroll/mobile/070.webp",
+   "source": 571
+  },
+  {
+   "file": "scroll/mobile/071.webp",
+   "source": 579
+  },
+  {
+   "file": "scroll/mobile/072.webp",
+   "source": 587
+  },
+  {
+   "file": "scroll/mobile/073.webp",
+   "source": 596
+  },
+  {
+   "file": "scroll/mobile/074.webp",
+   "source": 604
+  },
+  {
+   "file": "scroll/mobile/075.webp",
+   "source": 612
+  },
+  {
+   "file": "scroll/mobile/076.webp",
+   "source": 620
+  },
+  {
+   "file": "scroll/mobile/077.webp",
+   "source": 628
+  },
+  {
+   "file": "scroll/mobile/078.webp",
+   "source": 636
+  },
+  {
+   "file": "scroll/mobile/079.webp",
+   "source": 644
+  },
+  {
+   "file": "scroll/mobile/080.webp",
+   "source": 653
+  },
+  {
+   "file": "scroll/mobile/081.webp",
+   "source": 661
+  },
+  {
+   "file": "scroll/mobile/082.webp",
+   "source": 669
+  },
+  {
+   "file": "scroll/mobile/083.webp",
+   "source": 677
+  },
+  {
+   "file": "scroll/mobile/084.webp",
+   "source": 685
+  },
+  {
+   "file": "scroll/mobile/085.webp",
+   "source": 693
+  },
+  {
+   "file": "scroll/mobile/086.webp",
+   "source": 701
+  },
+  {
+   "file": "scroll/mobile/087.webp",
+   "source": 710
+  },
+  {
+   "file": "scroll/mobile/088.webp",
+   "source": 718
+  },
+  {
+   "file": "scroll/mobile/089.webp",
+   "source": 726
+  },
+  {
+   "file": "scroll/mobile/090.webp",
+   "source": 734
+  },
+  {
+   "file": "scroll/mobile/091.webp",
+   "source": 742
+  },
+  {
+   "file": "scroll/mobile/092.webp",
+   "source": 750
+  },
+  {
+   "file": "scroll/mobile/093.webp",
+   "source": 758
+  },
+  {
+   "file": "scroll/mobile/094.webp",
+   "source": 767
+  },
+  {
+   "file": "scroll/mobile/095.webp",
+   "source": 775
+  },
+  {
+   "file": "scroll/mobile/096.webp",
+   "source": 783
+  },
+  {
+   "file": "scroll/mobile/097.webp",
+   "source": 791
+  },
+  {
+   "file": "scroll/mobile/098.webp",
+   "source": 799
+  },
+  {
+   "file": "scroll/mobile/099.webp",
+   "source": 807
+  },
+  {
+   "file": "scroll/mobile/100.webp",
+   "source": 815
+  },
+  {
+   "file": "scroll/mobile/101.webp",
+   "source": 824
+  },
+  {
+   "file": "scroll/mobile/102.webp",
+   "source": 832
+  },
+  {
+   "file": "scroll/mobile/103.webp",
+   "source": 840
+  },
+  {
+   "file": "scroll/mobile/104.webp",
+   "source": 848
+  },
+  {
+   "file": "scroll/mobile/105.webp",
+   "source": 856
+  },
+  {
+   "file": "scroll/mobile/106.webp",
+   "source": 864
+  },
+  {
+   "file": "scroll/mobile/107.webp",
+   "source": 872
+  },
+  {
+   "file": "scroll/mobile/108.webp",
+   "source": 881
+  },
+  {
+   "file": "scroll/mobile/109.webp",
+   "source": 889
+  },
+  {
+   "file": "scroll/mobile/110.webp",
+   "source": 897
+  },
+  {
+   "file": "scroll/mobile/111.webp",
+   "source": 905
+  },
+  {
+   "file": "scroll/mobile/112.webp",
+   "source": 913
+  },
+  {
+   "file": "scroll/mobile/113.webp",
+   "source": 921
+  },
+  {
+   "file": "scroll/mobile/114.webp",
+   "source": 929
+  },
+  {
+   "file": "scroll/mobile/115.webp",
+   "source": 938
+  },
+  {
+   "file": "scroll/mobile/116.webp",
+   "source": 946
+  },
+  {
+   "file": "scroll/mobile/117.webp",
+   "source": 954
+  },
+  {
+   "file": "scroll/mobile/118.webp",
+   "source": 962
+  },
+  {
+   "file": "scroll/mobile/119.webp",
+   "source": 970
+  },
+  {
+   "file": "scroll/mobile/120.webp",
+   "source": 978
+  },
+  {
+   "file": "scroll/mobile/121.webp",
+   "source": 987
+  },
+  {
+   "file": "scroll/mobile/122.webp",
+   "source": 995
+  },
+  {
+   "file": "scroll/mobile/123.webp",
+   "source": 1003
+  },
+  {
+   "file": "scroll/mobile/124.webp",
+   "source": 1011
+  },
+  {
+   "file": "scroll/mobile/125.webp",
+   "source": 1019
+  },
+  {
+   "file": "scroll/mobile/126.webp",
+   "source": 1027
+  },
+  {
+   "file": "scroll/mobile/127.webp",
+   "source": 1035
+  },
+  {
+   "file": "scroll/mobile/128.webp",
+   "source": 1044
+  },
+  {
+   "file": "scroll/mobile/129.webp",
+   "source": 1052
+  },
+  {
+   "file": "scroll/mobile/130.webp",
+   "source": 1060
+  },
+  {
+   "file": "scroll/mobile/131.webp",
+   "source": 1068
+  },
+  {
+   "file": "scroll/mobile/132.webp",
+   "source": 1076
+  },
+  {
+   "file": "scroll/mobile/133.webp",
+   "source": 1084
+  },
+  {
+   "file": "scroll/mobile/134.webp",
+   "source": 1092
+  },
+  {
+   "file": "scroll/mobile/135.webp",
+   "source": 1101
+  },
+  {
+   "file": "scroll/mobile/136.webp",
+   "source": 1109
+  },
+  {
+   "file": "scroll/mobile/137.webp",
+   "source": 1117
+  },
+  {
+   "file": "scroll/mobile/138.webp",
+   "source": 1125
+  },
+  {
+   "file": "scroll/mobile/139.webp",
+   "source": 1133
+  },
+  {
+   "file": "scroll/mobile/140.webp",
+   "source": 1141
+  },
+  {
+   "file": "scroll/mobile/141.webp",
+   "source": 1149
+  },
+  {
+   "file": "scroll/mobile/142.webp",
+   "source": 1158
+  },
+  {
+   "file": "scroll/mobile/143.webp",
+   "source": 1166
+  },
+  {
+   "file": "scroll/mobile/144.webp",
+   "source": 1174
+  },
+  {
+   "file": "scroll/mobile/145.webp",
+   "source": 1182
+  },
+  {
+   "file": "scroll/mobile/146.webp",
+   "source": 1190
+  },
+  {
+   "file": "scroll/mobile/147.webp",
+   "source": 1198
+  },
+  {
+   "file": "scroll/mobile/148.webp",
+   "source": 1206
+  },
+  {
+   "file": "scroll/mobile/149.webp",
+   "source": 1215
+  },
+  {
+   "file": "scroll/mobile/150.webp",
+   "source": 1223
+  },
+  {
+   "file": "scroll/mobile/151.webp",
+   "source": 1231
+  },
+  {
+   "file": "scroll/mobile/152.webp",
+   "source": 1239
+  },
+  {
+   "file": "scroll/mobile/153.webp",
+   "source": 1247
+  },
+  {
+   "file": "scroll/mobile/154.webp",
+   "source": 1255
+  },
+  {
+   "file": "scroll/mobile/155.webp",
+   "source": 1263
+  },
+  {
+   "file": "scroll/mobile/156.webp",
+   "source": 1272
+  },
+  {
+   "file": "scroll/mobile/157.webp",
+   "source": 1280
+  },
+  {
+   "file": "scroll/mobile/158.webp",
+   "source": 1288
+  },
+  {
+   "file": "scroll/mobile/159.webp",
+   "source": 1296
+  }
+ ],
+ "chapters": [
+  {
+   "id": "hero",
+   "from": 0
+  },
+  {
+   "id": "sensors",
+   "from": 21
+  },
+  {
+   "id": "silicon",
+   "from": 47
+  },
+  {
+   "id": "data",
+   "from": 74
+  },
+  {
+   "id": "actuators",
+   "from": 94
+  },
+  {
+   "id": "growth",
+   "from": 127
+  },
+  {
+   "id": "reassembly",
+   "from": 144
+  }
+ ],
+ "acts": [
+  {
+   "from": 1,
+   "to": 20,
+   "es": {
+    "title": "SmartPot",
+    "text": "Balsa flotante (DWC)"
+   },
+   "en": {
+    "title": "SmartPot",
+    "text": "Floating raft (DWC)"
+   }
+  },
+  {
+   "from": 23,
+   "to": 46,
+   "es": {
+    "title": "Siente cada variable",
+    "text": "pH, TDS, luz y clima, en vivo"
+   },
+   "en": {
+    "title": "Senses every variable",
+    "text": "pH, TDS, light and climate, live"
+   }
+  },
+  {
+   "from": 49,
+   "to": 72,
+   "es": {
+    "title": "Un ESP32 en el centro",
+    "text": "Filtra cada lectura y la muestra en pantalla"
+   },
+   "en": {
+    "title": "An ESP32 at the core",
+    "text": "Filters every reading and shows it on screen"
+   }
+  },
+  {
+   "from": 75,
+   "to": 93,
+   "es": {
+    "title": "Viaja cifrado",
+    "text": "MQTT sobre TLS 1.3 hasta el agente SmartPot"
+   },
+   "en": {
+    "title": "Encrypted in transit",
+    "text": "MQTT over TLS 1.3 to the SmartPot agent"
+   }
+  },
+  {
+   "from": 97,
+   "to": 125,
+   "es": {
+    "title": "Actúa por sí solo",
+    "text": "Poca luz: luz de cultivo y aire"
+   },
+   "en": {
+    "title": "Acts on its own",
+    "text": "Low light: grow light and air on"
+   }
+  },
+  {
+   "from": 128,
+   "to": 143,
+   "es": {
+    "title": "Crece en su punto",
+    "text": "Agua, nutrientes y luz justo donde hacen falta"
+   },
+   "en": {
+    "title": "Grows right on point",
+    "text": "Water, nutrients and light right where needed"
+   }
+  }
+ ]
+}
