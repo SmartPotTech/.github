@@ -113,8 +113,6 @@ def assembly(ctx):
     key = "{}_assembly_{}".format(b.system["code"], fmt)
     if _probe_frames(ctx, key):
         return
-    frames_dir = _frames_dir(ctx, key)
-    stage.render_frames(frames_dir)
 
     captions, index = [], []
     order = [s for s in anim.STEPS if s in marks]
@@ -133,6 +131,19 @@ def assembly(ctx):
             )
         )
         index.append({"step": n, "key": step, "es": es, "en": en, "frame": min(z + hold // 2, total)})
+    steps_dir = os.path.join(ctx.args.build, "steps", b.system["code"])
+    # Solo los cuadros clave de la lámina: el video completo puede hacerse en otro equipo.
+    if ctx.args.steps_only:
+        for item in index:
+            item["file"] = "step_{}.png".format(item["step"])
+            scene.frame_set(item["frame"])
+            stage.render(os.path.join(steps_dir, item["file"]))
+        stage.write_json(
+            os.path.join(steps_dir, "steps.json"), {"code": b.system["code"], "crop": crop, "steps": index}
+        )
+        return
+    frames_dir = _frames_dir(ctx, key)
+    stage.render_frames(frames_dir)
     name = "SmartPot_{}_assembly_{}".format(b.system["code"], fmt)
     out = os.path.join(ctx.root, "videos")
     for lang in ("es", "en"):
@@ -148,7 +159,6 @@ def assembly(ctx):
     # Cuadros clave para la lámina de secuencia de armado (del formato horizontal).
     if fmt != "desktop":
         return
-    steps_dir = os.path.join(ctx.args.build, "steps", b.system["code"])
     os.makedirs(steps_dir, exist_ok=True)
     for item in index:
         src = os.path.join(frames_dir, "f_{:04d}.png".format(item["frame"]))

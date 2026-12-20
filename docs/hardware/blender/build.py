@@ -57,6 +57,9 @@ def parse():
     ap.add_argument("--ad-samples", type=int, default=40)
     ap.add_argument("--quick", action="store_true", help="Small, fast renders for checking the scene")
     ap.add_argument("--frames", default="", help="Animated modes: render only these frames (comma-separated)")
+    ap.add_argument(
+        "--steps-only", action="store_true", help="Assembly: render only the plan keyframes into build/steps"
+    )
     ap.add_argument("--build", default=os.path.join(ROOT, "build"))
     return ap.parse_args(argv)
 
