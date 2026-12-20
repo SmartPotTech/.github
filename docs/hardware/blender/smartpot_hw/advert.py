@@ -356,6 +356,41 @@ def _soil_fill(b, lib, cut, coll):
     return soil
 
 
+def ghost_water(ctx, cut, coll):
+    """Volumen de agua fantasma del depósito (también bajo la balsa); lo usan el comercial y el visor web."""
+    b, lib = ctx.build, ctx.lib
+    m_wat = fx.ghost_material(
+        lib["water_core"], cut, color=fx.SIGNAL["water"], edge=0.3, base=0.035, name="fx_water_ghost"
+    )
+    water = anim.water_volume(b, m_wat)
+    if water is None and ctx.key == "raft":
+        t, tb = spec.RAFT["tank"], spec.RAFT["table"]
+        geo.use(b.hydraulics)
+        water = geo.box(
+            "water_volume",
+            (t["x"] - 2 * t["wall"] - 4, t["y"] - 2 * t["wall"] - 4, t["water"]),
+            (0, 0, tb["deck_z"] + t["wall"] + t["water"] / 2),
+            m_wat,
+            radius=20,
+        )
+        geo.use(coll)
+    water["xray"] = 0.0
+    # La lámina de agua propia de la balsa es un material de transmisión que en EEVEE tapa las raíces: el volumen
+    # fantasma la reemplaza.
+    for o in _named(b, "raft_water"):
+        o.hide_render = True
+    bpy.context.view_layer.update()
+    return water
+
+
+def ghost_shells(b, box):
+    """Carcasas que se vuelven fantasma en rayos X: depósitos, tapas, caja de control y cuerpo de la bomba."""
+    shells = anim.shells(b)
+    shells += [o for o in box.children if o.name.startswith(("cb_band", "cb_bezel"))]
+    shells += [o for o in _named(b, "pump_body", "pump_outlet") if o.type == "MESH" and o not in shells]
+    return shells
+
+
 # --- Comercial ------------------------------------------------------------------------------
 
 
@@ -399,33 +434,11 @@ def run(ctx):
     _ease_all(cut)
 
     box = rig.box
-    shells = anim.shells(b)
-    shells += [o for o in box.children if o.name.startswith(("cb_band", "cb_bezel"))]
-    shells += [o for o in _named(b, "pump_body", "pump_outlet") if o.type == "MESH" and o not in shells]
+    shells = ghost_shells(b, box)
     fx.ghost(shells, cut)
 
     # Agua del depósito (también bajo la balsa) con sus cáusticas.
-    m_wat = fx.ghost_material(
-        lib["water_core"], cut, color=fx.SIGNAL["water"], edge=0.3, base=0.035, name="fx_water_ghost"
-    )
-    water = anim.water_volume(b, m_wat)
-    if water is None and ctx.key == "raft":
-        t, tb = spec.RAFT["tank"], spec.RAFT["table"]
-        geo.use(b.hydraulics)
-        water = geo.box(
-            "water_volume",
-            (t["x"] - 2 * t["wall"] - 4, t["y"] - 2 * t["wall"] - 4, t["water"]),
-            (0, 0, tb["deck_z"] + t["wall"] + t["water"] / 2),
-            m_wat,
-            radius=20,
-        )
-        geo.use(fx_coll)
-    water["xray"] = 0.0
-    # La lámina de agua propia de la balsa es un material de transmisión que en EEVEE tapa las raíces: el volumen
-    # fantasma la reemplaza en todo el comercial.
-    for o in _named(b, "raft_water"):
-        o.hide_render = True
-    bpy.context.view_layer.update()
+    water = ghost_water(ctx, cut, fx_coll)
     w_lo, w_hi = _obj_aabb([water])
     w_size = w_hi - w_lo
     tank = b.system["tank"]

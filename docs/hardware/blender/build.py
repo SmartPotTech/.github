@@ -6,6 +6,7 @@ Usage (from docs/hardware):
     blender -b --factory-startup -P blender/build.py -- --system nft --assembly     # assembly sequence
     blender -b --factory-startup -P blender/build.py -- --system nft --ad --format mobile   # commercial (9:16)
     blender -b --factory-startup -P blender/build.py -- --system nft --web          # GLB + spin + hotspots
+    blender -b --factory-startup -P blender/build.py -- --system nft --web-modes    # web viewer modes
     blender -b --factory-startup -P blender/build.py -- --system all                # line-up of the four systems
     blender -b --factory-startup -P blender/build.py -- --system control --stills --plan
 
@@ -44,6 +45,7 @@ def parse():
     ap.add_argument("--web", action="store_true", help="Tagged GLB, 360° spin frames and hotspots")
     ap.add_argument("--samples", type=int, default=256)
     ap.add_argument("--web-samples", type=int, default=40)
+    ap.add_argument("--web-modes", action="store_true", help="Solid, exploded and x-ray 360° frames for the web viewer")
     ap.add_argument("--res", default="1440x1800")
     ap.add_argument("--video-frames", type=int, default=192)
     ap.add_argument("--video-res", default="1280x720")
@@ -199,7 +201,7 @@ def main():
     everything = hardware + list(build.plants.values())
     lo_all, hi_all = stage.bounds(everything)
     centre = (lo_all + hi_all) / 2
-    studio = stage.studio(lib, tuple(centre), tuple(hi_all - lo_all), "dark" if args.ad else "light")
+    studio = stage.studio(lib, tuple(centre), tuple(hi_all - lo_all), "dark" if args.ad or args.web_modes else "light")
     target = (centre.x, centre.y, centre.z * 0.95)
     ctx = scenes.Context(
         args=args,
@@ -224,6 +226,9 @@ def main():
         return
     if args.web:
         scenes.web(ctx)
+        return
+    if args.web_modes:
+        scenes.web_modes(ctx)
         return
 
     w, h = (int(v) for v in args.res.split("x"))

@@ -449,3 +449,132 @@ def web(ctx):
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=2, ensure_ascii=False)
     print("WEB", out)
+
+
+# --- 4. Visor web por modos ----------------------------------------------------------
+
+MODES = ("solid", "exploded", "xray")
+
+
+def _explode_moves(b, centre):
+    """Desplazamiento en mm de cada pieza raíz en la vista explosionada (una fracción del vuelo del armado).
+
+    Cables y mangueras se ocultan: separados de sus piezas solo ensucian la vista.
+    """
+    moves, hidden = {}, []
+    for step, objs in anim.classify(b).items():
+        for obj in objs:
+            if obj.type == "CURVE" or step == "wiring":
+                hidden.append(obj)
+                continue
+            moves[obj] = anim._offset("growing" if step == "plants" else step, obj, centre, "tech") * 0.42
+    return moves, hidden
+
+
+def _apply_moves(moves, hidden, sign):
+    for obj, off in moves.items():
+        obj.location += off * geo.MM * sign
+    for obj in hidden:
+        obj.hide_render = sign > 0
+    bpy.context.view_layer.update()
+
+
+def web_modes(ctx):
+    """Visor web: giro de 360° en tres modos (sólido, explosionado y rayos X) con el mismo encuadre.
+
+    Los modos comparten cámara y número de cuadro, así que la página cambia de modo sin saltos. Cada cuadro guarda la
+    posición en pantalla de cada pieza etiquetada y si se ve.
+    """
+    from . import advert, fx
+
+    b = ctx.build
+    code, crop = b.system["code"], ctx.crops[0]
+    scene = bpy.context.scene
+    show(b, crop)
+    tagged = tag_parts(b)
+    quick = ctx.args.quick
+    frames_n = 4 if quick else 36
+    size = (320, 400) if quick else (960, 1200)
+    stage.realtime(size, samples=ctx.args.ad_samples)
+    scene.render.film_transparent = False
+    cam = stage.camera("Cam_Modes", 50)
+    scene.camera = cam
+
+    # Un solo encuadre que contiene el sistema armado y explosionado desde cualquier ángulo.
+    colls = [b.structure, b.hydraulics, b.electronics, b.internals, b.plants[crop]]
+    moves, hidden = _explode_moves(b, ctx.centre)
+    pts = stage.hull(colls)
+    _apply_moves(moves, hidden, 1)
+    pts += stage.hull(colls)
+    _apply_moves(moves, hidden, -1)
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    target = tuple((lo + hi) / 2)
+    dist = 0.0
+    for yaw in range(0, 360, 30):
+        dist = max(dist, stage.fit(cam, target, yaw, 12, lo, hi, 0.035, points=pts))
+    stage.aim(cam, target, 0, 12, dist)
+    pivot = stage.rig([ctx.studio], (ctx.centre.x, ctx.centre.y, 0), "ModesRig")
+    world = cam.matrix_world.copy()
+    cam.parent = pivot
+    cam.matrix_world = world
+
+    out = os.path.join(ctx.root, "web", code)
+    modes = {}
+    for mode in MODES:
+        if mode == "exploded":
+            _apply_moves(moves, hidden, 1)
+        if mode == "xray":
+            # Plano de corte bajo el piso: todo lo que tiene material fantasma queda en rayos X.
+            coll = geo.collection("ModesFX")
+            geo.use(coll)
+            cut = bpy.data.objects.new("CutPlane", None)
+            scene.collection.objects.link(cut)
+            cut.location = geo.v3((0, 0, ctx.lo_all.z - 2000))
+            fx.ghost(advert.ghost_shells(b, b.box), cut)
+            advert.ghost_water(ctx, cut, coll)
+            if ctx.key == "pot":
+                advert._soil_fill(b, ctx.lib, cut, coll)
+        anchors = {uid: (obj, _anchor(obj), _box(obj)) for obj, uid, *_ in tagged}
+        frames = []
+        for k in range(frames_n):
+            yaw = 360.0 * k / frames_n
+            pivot.rotation_euler = (0, 0, math.radians(yaw))
+            bpy.context.view_layer.update()
+            png = os.path.join(ctx.args.build, "modes", code, mode, "{:02d}.png".format(k))
+            stage.render(png)
+            rel = "modes/{}/{:02d}.webp".format(mode, k)
+            os.makedirs(os.path.dirname(os.path.join(out, rel)), exist_ok=True)
+            os.system('magick "{}" -quality 80 -define webp:method=6 "{}"'.format(png, os.path.join(out, rel)))
+            spots = []
+            for uid, (obj, point, box) in anchors.items():
+                if obj.hide_render:
+                    continue
+                pt = world_to_camera_view(scene, cam, point)
+                if pt.z <= 0 or not (0 <= pt.x <= 1 and 0 <= pt.y <= 1):
+                    continue
+                seen = mode == "xray" or _visible(scene, cam, point, obj, box)
+                spots.append({"id": uid, "x": round(pt.x, 4), "y": round(1 - pt.y, 4), "visible": seen})
+            frames.append({"file": rel, "yaw": yaw, "hotspots": spots})
+        modes[mode] = frames
+        if mode == "exploded":
+            _apply_moves(moves, hidden, -1)
+        pivot.rotation_euler = (0, 0, 0)
+
+    parts = [
+        {"id": uid, "part": pid, "kind": kind, "label": {"es": es, "en": en}, "actuators": acts, "telemetry": tel}
+        for _o, uid, pid, kind, es, en, acts, tel in tagged
+    ]
+    stage.write_json(
+        os.path.join(out, "modes.json"),
+        {
+            "code": code,
+            "crop": crop,
+            "frames": frames_n,
+            "size": list(size),
+            "camera": {"elevation_deg": 12, "lens_mm": 50},
+            "parts": parts,
+            "modes": modes,
+        },
+    )
+    print("WEB", out)
