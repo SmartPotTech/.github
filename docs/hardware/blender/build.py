@@ -277,17 +277,20 @@ def main():
             stage.render(os.path.join(args.build, "stills", "{}_{}_detail_{}.png".format(code, crops[0], d["name"])))
 
     if args.video:
-        vw, vh = (int(v) for v in args.video_res.split("x"))
         frames = args.video_frames if not args.quick else 24
         show(build, crops[0])
-        stage.realtime((vw, vh))
+        stage.realtime(stage.FORMATS[args.format])
+        if args.quick:
+            bpy.context.scene.render.resolution_percentage = 40
         bpy.context.scene.render.fps = scenes.FPS
         cam = stage.camera("Cam_Turntable", 45)
         bpy.context.scene.camera = cam
         vtarget = (centre.x, centre.y, centre.z * 0.92)
+        # Encuadre con las piezas reales (no con la caja global) para que el sistema llene el cuadro en todo el giro.
+        pts = stage.hull(hardware + [build.plants[crops[0]]])
         dist = 0.0
         for yaw in range(0, 360, 20):
-            dist = max(dist, stage.fit(cam, vtarget, yaw, 12, lo_all, hi_all, 0.06))
+            dist = max(dist, stage.fit(cam, vtarget, yaw, 12, lo_all, hi_all, 0.04, points=pts))
         stage.aim(cam, vtarget, build.hero["yaw"], 12, dist)
         # Gira el estudio (cámara, ciclorama y luces) y no el sistema: mismo resultado, sin resincronizar la escena.
         pivot = stage.rig([studio], (centre.x, centre.y, 0))
@@ -295,9 +298,9 @@ def main():
         cam.parent = pivot
         cam.matrix_world = world
         stage.spin(pivot, frames, reverse=True)
-        frames_dir = os.path.join(args.build, "frames", code + "_turntable")
+        frames_dir = os.path.join(args.build, "frames", "{}_turntable_{}".format(code, args.format))
         stage.render_frames(frames_dir)
-        name = "SmartPot_{}_{}_turntable".format(code, crops[0])
+        name = "SmartPot_{}_{}_turntable_{}".format(code, crops[0], args.format)
         video.encode(
             frames_dir,
             os.path.join(ROOT, "videos", name + ".mp4"),

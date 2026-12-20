@@ -46,36 +46,43 @@ def jobs(systems):
             os.path.join(ROOT, "build", "stills", "SmartPot_lineup.png"),
         )
     )
+    for fmt in ("desktop", "mobile"):
+        for key in systems:
+            code = SYSTEMS[key]
+            out.append(
+                (
+                    "assembly",
+                    "{}_{}".format(key, fmt),
+                    ["--system", key, "--assembly", "--format", fmt],
+                    os.path.join(ROOT, "videos", "SmartPot_{}_assembly_{}_en.mp4".format(code, fmt)),
+                )
+            )
+    # Comerciales: primero todos en escritorio y luego en móvil.
+    for fmt in ("desktop", "mobile"):
+        for key in systems:
+            code = SYSTEMS[key]
+            out.append(
+                (
+                    "ads",
+                    "{}_{}".format(key, fmt),
+                    ["--system", key, "--ad", "--format", fmt],
+                    os.path.join(ROOT, "videos", "SmartPot_{}_ad_{}_en.mp4".format(code, fmt)),
+                )
+            )
     for key in systems:
         code = SYSTEMS[key]
-        out.append(
-            (
-                "assembly",
-                key,
-                ["--system", key, "--assembly"],
-                os.path.join(ROOT, "videos", "SmartPot_{}_assembly_en.mp4".format(code)),
+        out.append(("modes", key, ["--system", key, "--web-modes"], os.path.join(ROOT, "web", code, "modes.json")))
+    for fmt in ("desktop", "mobile"):
+        for key in systems:
+            code = SYSTEMS[key]
+            out.append(
+                (
+                    "turntable",
+                    "{}_{}".format(key, fmt),
+                    ["--system", key, "--video", "--format", fmt],
+                    os.path.join(ROOT, "videos", "SmartPot_{}_{}_turntable_{}.mp4".format(code, FIRST_CROP[key], fmt)),
+                )
             )
-        )
-    for key in systems:
-        code = SYSTEMS[key]
-        out.append(
-            (
-                "ads",
-                key,
-                ["--system", key, "--ad", "--video-res", "1920x1080"],
-                os.path.join(ROOT, "videos", "SmartPot_{}_ad_en.mp4".format(code)),
-            )
-        )
-    for key in systems:
-        code = SYSTEMS[key]
-        out.append(
-            (
-                "turntable",
-                key,
-                ["--system", key, "--video"],
-                os.path.join(ROOT, "videos", "SmartPot_{}_{}_turntable.mp4".format(code, FIRST_CROP[key])),
-            )
-        )
     for key in systems:
         code = SYSTEMS[key]
         out.append(("web", key, ["--system", key, "--web"], os.path.join(ROOT, "web", code, "manifest.json")))
@@ -120,7 +127,7 @@ def publish_renders():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", default="", help="Comma-separated job kinds: stills,assembly,ads,turntable,web")
+    ap.add_argument("--only", default="", help="Comma-separated job kinds: stills,assembly,ads,modes,turntable,web")
     ap.add_argument("--systems", default="nft,tower,pot,raft")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
