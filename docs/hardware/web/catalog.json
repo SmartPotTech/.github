@@ -177,15 +177,15 @@
      {
       "file": "plans/SP-HW-01_SP-POT_p1.webp",
       "size": [
-       1819,
-       1286
+       3307,
+       2339
       ]
      },
      {
       "file": "plans/SP-HW-01_SP-POT_p2.webp",
       "size": [
-       1819,
-       1286
+       3307,
+       2339
       ]
      }
     ]
@@ -497,15 +497,15 @@
      {
       "file": "plans/SP-HW-02_SP-NFT_p1.webp",
       "size": [
-       1819,
-       1286
+       3307,
+       2339
       ]
      },
      {
       "file": "plans/SP-HW-02_SP-NFT_p2.webp",
       "size": [
-       1819,
-       1286
+       3307,
+       2339
       ]
      }
     ]
@@ -769,6 +769,32 @@
     },
     {
      "kind": "assembly",
+     "format": "desktop",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-TWR_assembly_desktop_en.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 26.42,
+     "poster": "web/posters/SmartPot_SP-TWR_assembly_desktop_en.webp"
+    },
+    {
+     "kind": "assembly",
+     "format": "desktop",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-TWR_assembly_desktop_es.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 26.42,
+     "poster": "web/posters/SmartPot_SP-TWR_assembly_desktop_es.webp"
+    },
+    {
+     "kind": "assembly",
      "format": "mobile",
      "lang": "en",
      "crop": null,
@@ -827,15 +853,15 @@
      {
       "file": "plans/SP-HW-03_SP-TWR_p1.webp",
       "size": [
-       1819,
-       1286
+       3307,
+       2339
       ]
      },
      {
       "file": "plans/SP-HW-03_SP-TWR_p2.webp",
       "size": [
-       1819,
-       1286
+       3307,
+       2339
       ]
      }
     ]
@@ -1138,15 +1164,15 @@
      {
       "file": "plans/SP-HW-04_SP-RFT_p1.webp",
       "size": [
-       1819,
-       1286
+       3307,
+       2339
       ]
      },
      {
       "file": "plans/SP-HW-04_SP-RFT_p2.webp",
       "size": [
-       1819,
-       1286
+       3307,
+       2339
       ]
      }
     ]
@@ -1284,8 +1310,8 @@
     {
      "file": "plans/SP-HW-05_SP-CTL_p1.webp",
      "size": [
-      1819,
-      1286
+      3307,
+      2339
      ]
     }
    ]
