@@ -1,0 +1,27 @@
+1
+00:00:00,350 --> 00:00:05,805
+Un tomate en su maceta y, debajo, un depósito que recoge el drenaje y lo reutiliza.
+
+2
+00:00:07,350 --> 00:00:14,584
+Acidez y nutrientes en el depósito, humedad junto a la raíz, luz y aire arriba: una lectura cada 30 segundos.
+
+3
+00:00:16,350 --> 00:00:24,357
+Dentro, piezas estándar: placa, relés y pantalla. Si se cae la conexión, a los cinco minutos apaga bomba y humidificador.
+
+4
+00:00:25,350 --> 00:00:30,375
+El agente conoce el rango ideal del tomate. Si cruza la línea, sale una orden.
+
+5
+00:00:32,350 --> 00:00:40,486
+Sustrato al 28 %. En pantalla aparece la P: bomba encendida. El rotor sube el agua y la placa confirma la orden.
+
+6
+00:00:43,350 --> 00:00:47,768
+Luego espera diez minutos antes de volver a regar. La raíz también respira.
+
+7
+00:00:49,350 --> 00:00:53,804
+Piezas estándar, licencia MIT. Hazla tú: smartpot.app.

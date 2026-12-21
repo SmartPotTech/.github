@@ -1,0 +1,27 @@
+1
+00:00:00,350 --> 00:00:04,328
+Quince lechugas flotan sobre el agua, con las raíces siempre sumergidas.
+
+2
+00:00:07,350 --> 00:00:15,264
+Las sondas atraviesan la balsa y miden la solución. Afuera, luz y clima. Una lectura completa cada 30 segundos.
+
+3
+00:00:16,350 --> 00:00:23,399
+Por dentro, piezas estándar. Cada orden tiene límite, de un segundo a una hora, y la placa confirma que la cumplió.
+
+4
+00:00:25,350 --> 00:00:30,022
+Se va la luz del día. Queda por debajo de lo ideal, y el agente responde.
+
+5
+00:00:32,350 --> 00:00:39,868
+Solo 160 lux. Aparece la L y se enciende el panel. Abajo, la bomba de aire llena el agua de burbujas.
+
+6
+00:00:43,350 --> 00:00:46,914
+La química, con calma: máximo tres dosis al día.
+
+7
+00:00:49,350 --> 00:00:53,800
+Piezas estándar, licencia MIT. Hazla tú: smartpot.app.

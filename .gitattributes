@@ -15,3 +15,5 @@ docs/hardware/videos/*.webp filter=lfs diff=lfs merge=lfs -text
 # Secuencias de cuadros de la web (historia por scroll y visor por modos) también en Git LFS
 docs/hardware/web/*/scroll/**/*.webp filter=lfs diff=lfs merge=lfs -text
 docs/hardware/web/*/modes/**/*.webp filter=lfs diff=lfs merge=lfs -text
+# Voces y tomas de la narración de los comerciales
+docs/hardware/voice/**/*.wav filter=lfs diff=lfs merge=lfs -text

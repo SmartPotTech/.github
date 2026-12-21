@@ -1,0 +1,1 @@
+Every sensor watches its own spot: the solution, the light and the air. If anything leaves the crop's ideal range, the agent responds and the pump switches on. Build your own: smartpot dot app.

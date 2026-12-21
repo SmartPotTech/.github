@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.log
+# Se regeneran con render_video.py desde la toma elegida de cada escena
+videos/*/out/*/clips/
+videos/*/out/*/master_narration.wav
+videos/*/out/*/takes/*.take*.wav

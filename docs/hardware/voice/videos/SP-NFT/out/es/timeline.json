@@ -1,0 +1,58 @@
+[
+ {
+  "id": "01_sistema",
+  "start_sec": 0.35,
+  "end_sec": 4.682,
+  "duration_sec": 4.332,
+  "tempo": 1.0,
+  "text": "Treinta y seis lechugas en tres niveles, alimentadas desde un solo depósito."
+ },
+ {
+  "id": "02_sensores",
+  "start_sec": 7.35,
+  "end_sec": 15.424,
+  "duration_sec": 8.074,
+  "tempo": 1.0,
+  "text": "Dos sondas leen la solución que beben las raíces. Fuera del agua, luz, temperatura y humedad. Todo cada 30 segundos."
+ },
+ {
+  "id": "03_control",
+  "start_sec": 16.35,
+  "end_sec": 24.675,
+  "duration_sec": 8.325,
+  "tempo": 1.0,
+  "text": "Nada raro: placa, relés y pantalla estándar. Si pierde la conexión, a los cinco minutos apaga bomba y humidificador."
+ },
+ {
+  "id": "04_datos",
+  "start_sec": 25.35,
+  "end_sec": 30.451,
+  "duration_sec": 5.101,
+  "tempo": 1.0,
+  "text": "Hace calor. Se pasa del rango ideal de la lechuga, y el agente devuelve una orden."
+ },
+ {
+  "id": "05_respuesta",
+  "start_sec": 32.35,
+  "end_sec": 40.095,
+  "duration_sec": 7.745,
+  "tempo": 1.0,
+  "text": "29,6 °C. En pantalla aparece la F, de ventilador. El aire se mueve y la bomba mantiene el agua corriendo."
+ },
+ {
+  "id": "06_crecimiento",
+  "start_sec": 43.35,
+  "end_sec": 48.054,
+  "duration_sec": 4.704,
+  "tempo": 1.0,
+  "text": "El pH y los nutrientes, sin prisa: máximo tres dosis al día."
+ },
+ {
+  "id": "07_cierre",
+  "start_sec": 49.35,
+  "end_sec": 53.804,
+  "duration_sec": 4.454,
+  "tempo": 1.079,
+  "text": "Piezas estándar, licencia MIT. Hazlo tú: smartpot.app."
+ }
+]

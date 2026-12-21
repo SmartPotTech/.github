@@ -1,0 +1,58 @@
+[
+ {
+  "id": "01_sistema",
+  "start_sec": 0.35,
+  "end_sec": 4.79,
+  "duration_sec": 4.441,
+  "tempo": 1.0,
+  "text": "Twenty-four strawberry plants on a single column, with water running down the inside."
+ },
+ {
+  "id": "02_sensores",
+  "start_sec": 7.35,
+  "end_sec": 13.821,
+  "duration_sec": 6.471,
+  "tempo": 1.0,
+  "text": "Tank, pocket, light and air: each sensor watches its own spot, and they all report every 30 seconds."
+ },
+ {
+  "id": "03_control",
+  "start_sec": 16.35,
+  "end_sec": 23.33,
+  "duration_sec": 6.98,
+  "tempo": 1.0,
+  "text": "The lid comes off: board, relays and display, all standard. And every order has a limit: one second to one hour."
+ },
+ {
+  "id": "04_datos",
+  "start_sec": 25.35,
+  "end_sec": 30.453,
+  "duration_sec": 5.103,
+  "tempo": 1.0,
+  "text": "The agent knows the strawberry's ideal range. Below the line, it answers with an order."
+ },
+ {
+  "id": "05_respuesta",
+  "start_sec": 32.35,
+  "end_sec": 39.33,
+  "duration_sec": 6.98,
+  "tempo": 1.0,
+  "text": "Substrate at 31%. The P on the display is the pump: it pushes water to the top, and gravity feeds every level."
+ },
+ {
+  "id": "06_crecimiento",
+  "start_sec": 43.35,
+  "end_sec": 47.35,
+  "duration_sec": 4.0,
+  "tempo": 1.0,
+  "text": "Between waterings, at least ten minutes, so the roots never sit soaked."
+ },
+ {
+  "id": "07_cierre",
+  "start_sec": 49.35,
+  "end_sec": 53.793,
+  "duration_sec": 4.443,
+  "tempo": 1.037,
+  "text": "Standard parts, MIT license. Build yours at smartpot.app."
+ }
+]

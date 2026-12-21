@@ -1,0 +1,27 @@
+1
+00:00:00,350 --> 00:00:05,217
+One potted tomato. Below it, a tank that collects the drainage and reuses it.
+
+2
+00:00:07,350 --> 00:00:14,177
+Acidity and nutrients in the tank, moisture at the root, light and air above: one reading every 30 seconds.
+
+3
+00:00:16,350 --> 00:00:24,798
+Inside, standard parts: board, relays and display. If the connection drops, after five minutes it shuts off pump and humidifier.
+
+4
+00:00:25,350 --> 00:00:30,264
+The agent knows the tomato's ideal range. Cross that line, and an order goes out.
+
+5
+00:00:32,350 --> 00:00:40,474
+Substrate at 28%. The letter P appears on the display: pump on. The rotor lifts the water, and the board confirms the order.
+
+6
+00:00:43,350 --> 00:00:47,135
+Then it waits ten minutes before watering again. Roots need air too.
+
+7
+00:00:49,350 --> 00:00:53,806
+Standard parts, MIT license. Build yours at smartpot.app.

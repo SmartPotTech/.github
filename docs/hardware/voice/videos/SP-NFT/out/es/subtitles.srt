@@ -1,0 +1,27 @@
+1
+00:00:00,350 --> 00:00:04,682
+Treinta y seis lechugas en tres niveles, alimentadas desde un solo depósito.
+
+2
+00:00:07,350 --> 00:00:15,424
+Dos sondas leen la solución que beben las raíces. Fuera del agua, luz, temperatura y humedad. Todo cada 30 segundos.
+
+3
+00:00:16,350 --> 00:00:24,675
+Nada raro: placa, relés y pantalla estándar. Si pierde la conexión, a los cinco minutos apaga bomba y humidificador.
+
+4
+00:00:25,350 --> 00:00:30,451
+Hace calor. Se pasa del rango ideal de la lechuga, y el agente devuelve una orden.
+
+5
+00:00:32,350 --> 00:00:40,095
+29,6 °C. En pantalla aparece la F, de ventilador. El aire se mueve y la bomba mantiene el agua corriendo.
+
+6
+00:00:43,350 --> 00:00:48,054
+El pH y los nutrientes, sin prisa: máximo tres dosis al día.
+
+7
+00:00:49,350 --> 00:00:53,804
+Piezas estándar, licencia MIT. Hazlo tú: smartpot.app.

@@ -32,6 +32,7 @@ Every system carries the same sensors and actuators as the firmware and the API:
 | [`web/`](web) | Assets for the web app and the admin panel (see below) |
 | [`models/`](models) | Blender scenes (`.blend`) of every system, with one collection per layer |
 | [`blender/`](blender) | The generator: every part, dimension and material comes from [`smartpot_hw/spec.py`](blender/smartpot_hw/spec.py) |
+| [`voice/`](voice) | Narration of the commercials: brand voices, scripts, subtitles and the tool that adds the audio to the videos |
 
 ## Drawings
 
@@ -87,7 +88,7 @@ blender -b --factory-startup -P blender/build.py -- --system nft --save --stills
 blender -b --factory-startup -P blender/build.py -- --system nft --ad --video-res 1920x1080
 # Sheets (after --plan, --stills and --assembly)
 python blender/make_plans.py
-# Re-encode a commercial (captions and preview) from its frames, without Blender
+# Re-encode a commercial (captions and preview) from its frames, without Blender. It drops the narration: restore it with voice/
 python blender/reencode_ad.py nft
 # Only the assembly key frames for the sheets (when the video is rendered on another machine)
 blender -b --factory-startup -P blender/build.py -- --system raft --assembly --format desktop --steps-only
@@ -130,6 +131,7 @@ Todos los sistemas llevan los mismos sensores y actuadores que el firmware y la 
 | [`web/`](web) | Recursos para la aplicación web y el panel de administración (ver abajo) |
 | [`models/`](models) | Escenas de Blender (`.blend`) de cada sistema, con una colección por capa |
 | [`blender/`](blender) | El generador: cada pieza, medida y material sale de [`smartpot_hw/spec.py`](blender/smartpot_hw/spec.py) |
+| [`voice/`](voice) | Narración de los comerciales: voces de marca, guiones, subtítulos y la herramienta que pone el audio en los videos |
 
 ## Planos
 
@@ -185,7 +187,7 @@ blender -b --factory-startup -P blender/build.py -- --system nft --save --stills
 blender -b --factory-startup -P blender/build.py -- --system nft --ad --video-res 1920x1080
 # Láminas (después de --plan, --stills y --assembly)
 python blender/make_plans.py
-# Volver a codificar un comercial (rótulos y vista previa) desde sus cuadros, sin Blender
+# Volver a codificar un comercial (rótulos y vista previa) desde sus cuadros, sin Blender. Quita la narración: se repone con voice/
 python blender/reencode_ad.py nft
 # Solo los cuadros clave del montaje para las láminas (cuando el video se hace en otro equipo)
 blender -b --factory-startup -P blender/build.py -- --system raft --assembly --format desktop --steps-only
