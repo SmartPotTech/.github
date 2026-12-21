@@ -94,6 +94,8 @@ blender -b --factory-startup -P blender/build.py -- --system raft --assembly --f
 # Scroll sequences from the commercial frames, then the catalog for the web
 python blender/make_scroll.py --all
 python blender/make_catalog.py
+# Publish what changed to media.smartpot.app (token with R2 Storage Edit and Cache Purge; never committed)
+CLOUDFLARE_API_TOKEN=<token> python blender/publish_media.py --dry-run
 ```
 
 `build/` holds the intermediate files (frames, orthographic views, sheet sources) and is not versioned. `--quick` renders a small, fast version to check a scene, and `--frames 30,120` renders only those frames of an animated mode.
@@ -190,6 +192,8 @@ blender -b --factory-startup -P blender/build.py -- --system raft --assembly --f
 # Secuencias de scroll desde los cuadros del comercial y luego el catálogo para la web
 python blender/make_scroll.py --all
 python blender/make_catalog.py
+# Publicar lo que cambió en media.smartpot.app (token con R2 Storage Edit y Cache Purge; nunca se versiona)
+CLOUDFLARE_API_TOKEN=<token> python blender/publish_media.py --dry-run
 ```
 
 `build/` guarda los intermedios (cuadros, vistas ortogonales, fuentes de las láminas) y no se versiona. `--quick` hace una versión pequeña y rápida para revisar una escena, y `--frames 30,120` renderiza solo esos cuadros de un modo animado.
