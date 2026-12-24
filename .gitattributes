@@ -15,3 +15,10 @@ docs/hardware/videos/*.webp filter=lfs diff=lfs merge=lfs -text
 # Secuencias de cuadros de la web (historia por scroll y visor por modos) también en Git LFS
 docs/hardware/web/*/scroll/**/*.webp filter=lfs diff=lfs merge=lfs -text
 docs/hardware/web/*/modes/**/*.webp filter=lfs diff=lfs merge=lfs -text
+# Tomas de Bob: clips en videos/*.mp4 (regla de arriba), fotos y pósters de las macros y del comercial extendido en Git LFS
+docs/hardware/renders/SmartPot_macro_*.jpg filter=lfs diff=lfs merge=lfs -text
+docs/hardware/web/posters/SmartPot_macro_*.webp filter=lfs diff=lfs merge=lfs -text
+docs/hardware/web/posters/SmartPot_*_film_*.webp filter=lfs diff=lfs merge=lfs -text
+docs/hardware/web/stills/SmartPot_macro_*.webp filter=lfs diff=lfs merge=lfs -text
+# Subtítulos WebVTT del comercial extendido: texto normal, fuera de LFS
+docs/hardware/videos/*.vtt text eol=lf
