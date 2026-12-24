@@ -33,6 +33,7 @@ sys.path.insert(0, HERE)
 
 from bobkit import BUILD, ROOT, duration, encode_video, frame_path, frames_dir, good_png  # noqa: E402
 from shots import CLOSING, FADE, FPS, GROW, SHOTS, SIZES, film_seconds, sequence, timeline  # noqa: E402
+from shots import narration as spoken  # noqa: E402
 
 sys.path.insert(0, os.path.join(ROOT, "blender"))
 
@@ -343,7 +344,7 @@ def cues(key, lang):
     for shot, start, end in timeline(key):
         a, b = caption_window(shot, end - start)
         lines = list(caption_text(shot, lang))
-        narration = (SHOTS.get(shot, {}).get("narration") or {}).get(lang)
+        narration = spoken(shot, lang)
         if narration:
             lines.append(narration)
         out.append((shot, start + a, total if b is None else start + b, lines))

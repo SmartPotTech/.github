@@ -36,6 +36,10 @@ SHOTS = {
         ("Sensor de pH", "pH sensor"),
         ("El vidrio del bulbo capta los iones de hidrógeno", "The glass bulb picks up hydrogen ions"),
         channel="ph",
+        narration={
+            "es": "El bulbo de vidrio intercambia iones de hidrógeno con la solución: así se mide la acidez.",
+            "en": "The glass bulb trades hydrogen ions with the solution: that is how acidity is measured.",
+        },
     ),
     "tds": _shot(
         "sensor",
@@ -43,6 +47,10 @@ SHOTS = {
         ("Sensor TDS", "TDS sensor"),
         ("Dos electrodos miden los nutrientes disueltos", "Two electrodes measure dissolved nutrients"),
         channel="tds",
+        narration={
+            "es": "Entre dos electrodos, los iones disueltos conducen la corriente: más nutrientes, más conductividad.",
+            "en": "Between two electrodes, dissolved ions carry the current: more nutrients, more conductivity.",
+        },
     ),
     "soil": _shot(
         "sensor",
@@ -51,6 +59,10 @@ SHOTS = {
         ("Un campo eléctrico siente el agua entre las raíces", "An electric field senses water among the roots"),
         systems=SOIL,
         channel="soilMoisture",
+        narration={
+            "es": "Sin tocar el agua, un campo eléctrico nota cuánta humedad queda entre las raíces.",
+            "en": "Without touching the water, an electric field senses how much moisture is left among the roots.",
+        },
     ),
     "light": _shot(
         "sensor",
@@ -58,6 +70,10 @@ SHOTS = {
         ("Sensor de luz", "Light sensor"),
         ("Un fotodiodo mide la luz que recibe la planta", "A photodiode measures the light the plant gets"),
         channel="brightness",
+        narration={
+            "es": "Un fotodiodo cuenta la luz que llega a las hojas, en lux.",
+            "en": "A photodiode counts the light reaching the leaves, in lux.",
+        },
     ),
     "climate": _shot(
         "sensor",
@@ -65,6 +81,10 @@ SHOTS = {
         ("Temperatura, humedad y presión", "Temperature, humidity, pressure"),
         ("Un chip bajo el abrigo ventilado", "One chip inside the ventilated shield"),
         channel="temperature",
+        narration={
+            "es": "Dentro del abrigo ventilado, un solo chip lee temperatura, humedad y presión.",
+            "en": "Inside the vented shield, a single chip reads temperature, humidity and pressure.",
+        },
     ),
     # --- Unidad de control
     "board": _shot(
@@ -72,18 +92,30 @@ SHOTS = {
         9,
         ("Dentro de la unidad", "Inside the control unit"),
         ("El ESP32 reúne y envía lecturas cada 30 s", "The ESP32 gathers and sends readings every 30 s"),
+        narration={
+            "es": "El ESP32 reúne las lecturas cada 30 segundos y las envía cifradas con TLS 1.3.",
+            "en": "The ESP32 gathers the readings every 30 seconds and sends them encrypted over TLS 1.3.",
+        },
     ),
     "lcd": _shot(
         "controller",
         6,
         ("Todo a la vista", "Everything in view"),
         ("P, L, F y H: los actuadores encendidos", "P, L, F and H: the actuators that are on"),
+        narration={
+            "es": "En la pantalla, la P avisa que la bomba está encendida.",
+            "en": "On the display, the P shows that the pump is on.",
+        },
     ),
     "relay": _shot(
         "controller",
         7,
         ("El relé cierra", "The relay closes"),
-        ("Las órdenes con tiempo duran de 1 a 3600 s", "Timed commands run from 1 to 3600 s"),
+        ("Órdenes de 1 a 3600 s, cada una confirmada", "Commands of 1 to 3600 s, each one confirmed"),
+        narration={
+            "es": "Llega una orden: el relé cierra y el equipo confirma que la ejecutó.",
+            "en": "A command arrives: the relay closes and the device confirms it ran.",
+        },
     ),
     # --- Actuadores
     "pump": _shot(
@@ -93,6 +125,10 @@ SHOTS = {
         ("El rodete empuja la solución nutritiva", "The impeller drives the nutrient solution"),
         systems=("pot", "nft", "tower"),
         channel="WATER_PUMP",
+        narration={
+            "es": "El rodete arranca y empuja la solución. Sin conexión, se apaga sola a los 300 segundos.",
+            "en": "The impeller spins up and drives the solution. Offline, it stops by itself after 300 seconds.",
+        },
     ),
     "valve": _shot(
         "actuator",
@@ -101,6 +137,10 @@ SHOTS = {
         ("El agua entra a presión por el conducto", "Water rushes in through the conduit"),
         systems=("pot", "nft", "tower"),
         channel="WATER_PUMP",
+        narration={
+            "es": "La válvula se abre y el agua corre a presión hacia el cultivo.",
+            "en": "The valve opens and the water rushes on toward the crop.",
+        },
     ),
     "drip": _shot(
         "actuator",
@@ -109,6 +149,10 @@ SHOTS = {
         ("Cuatro goteros de 2 L/h sobre las raíces", "Four 2 L/h drippers over the roots"),
         systems=("pot",),
         channel="WATER_PUMP",
+        narration={
+            "es": "Cuatro goteros de dos litros por hora entregan el agua junto al tallo, gota a gota.",
+            "en": "Four drippers of two litres an hour deliver the water by the stem, drop by drop.",
+        },
     ),
     "film": _shot(
         "actuator",
@@ -117,6 +161,10 @@ SHOTS = {
         ("De 3 a 5 mm de solución bajo las raíces", "3 to 5 mm of solution under the roots"),
         systems=("nft",),
         channel="WATER_PUMP",
+        narration={
+            "es": "Una lámina de tres a cinco milímetros corre bajo las raíces: beben abajo y respiran arriba.",
+            "en": "A three-to-five-millimetre film runs under the roots: they drink below, breathe above.",
+        },
     ),
     "cascade": _shot(
         "actuator",
@@ -125,6 +173,10 @@ SHOTS = {
         ("El agua cae por la torre y riega 24 plantas", "Water falls down the tower to 24 plants"),
         systems=("tower",),
         channel="WATER_PUMP",
+        narration={
+            "es": "El agua sube por el centro y baja en cascada por las veinticuatro plantas.",
+            "en": "Water climbs the core of the tower and cascades down through its twenty-four plants.",
+        },
     ),
     "bubbles": _shot(
         "actuator",
@@ -133,6 +185,10 @@ SHOTS = {
         ("El difusor libera columnas de burbujas", "The air stone releases columns of bubbles"),
         systems=("raft",),
         channel="WATER_PUMP",
+        narration={
+            "es": "En la balsa, el difusor llena el agua de oxígeno para las raíces.",
+            "en": "On the raft, the air stone fills the water with oxygen for the roots.",
+        },
     ),
     "growlight": _shot(
         "actuator",
@@ -140,6 +196,10 @@ SHOTS = {
         ("Luz de cultivo", "Grow light"),
         ("Diodos y lentes que iluminan cada hoja", "Diodes and lenses that light every leaf"),
         channel="UV_LIGHT",
+        narration={
+            "es": "La luz de cultivo enciende sus diodos y las lentes reparten la luz sobre cada hoja.",
+            "en": "The grow light switches on its diodes and the lenses spread the light over every leaf.",
+        },
     ),
     "fan": _shot(
         "actuator",
@@ -148,6 +208,10 @@ SHOTS = {
         ("El aire renueva el follaje y disipa el calor", "Moving air refreshes the canopy and sheds heat"),
         channel="FAN",
         spp=24,
+        narration={
+            "es": "El ventilador renueva el aire; el asistente deja diez minutos entre acciones automáticas.",
+            "en": "The fan refreshes the air; the assistant leaves ten minutes between automatic actions.",
+        },
     ),
     "humidifier": _shot(
         "actuator",
@@ -155,20 +219,32 @@ SHOTS = {
         ("Humidificador", "Humidifier"),
         ("Un disco ultrasónico convierte agua en niebla", "An ultrasonic disc turns water into mist"),
         channel="HUMIDIFIER",
+        narration={
+            "es": "En el prototipo físico, un disco ultrasónico convierte el agua en niebla, con apagado de seguridad.",
+            "en": "On the physical prototype, an ultrasonic disc turns water into mist, with a safety cut-off.",
+        },
     ),
     "phdoser": _shot(
         "actuator",
         9,
         ("Dosificador de pH", "pH doser"),
-        ("Opcional: los rodillos empujan cada dosis", "Optional: the rollers push each dose"),
+        ("Diseño previsto: los rodillos empujan cada dosis", "Planned design: the rollers push each dose"),
         channel="PH_DOSER",
+        narration={
+            "es": "Diseño previsto: unos rodillos empujan una dosis medida para corregir el pH.",
+            "en": "Planned design: rollers push a measured dose to correct the pH.",
+        },
     ),
     "nutrient": _shot(
         "actuator",
         9,
         ("Dosificador de nutrientes", "Nutrient doser"),
-        ("Opcional: máximo 3 dosis automáticas al día", "Optional: at most 3 automatic doses a day"),
+        ("Diseño previsto: máximo 3 dosis automáticas al día", "Planned design: at most 3 automatic doses a day"),
         channel="NUTRIENT_DOSER",
+        narration={
+            "es": "También previsto: nutrientes en dosis, como máximo tres automáticas al día.",
+            "en": "Also planned: nutrient doses, at most three automatic ones a day.",
+        },
     ),
 }
 
@@ -185,6 +261,21 @@ GROW = {
 CLOSING = {
     "es": ("Tu cultivo, a la vista", "smartpot.app"),
     "en": ("Your crop, in view", "smartpot.app"),
+}
+# Locución de las tomas de sistema completo (las macro la llevan en SHOTS).
+HERO_NARRATION = {
+    "open": {
+        "es": "Esto es SmartPot: un cultivo conectado que mide, decide y actúa. Entremos.",
+        "en": "This is SmartPot: a connected crop that measures, decides and acts. Let's go inside.",
+    },
+    "grow": {
+        "es": "Agua, nutrientes y luz, justo cuando hacen falta.",
+        "en": "Water, nutrients and light, right when they are needed.",
+    },
+    "close": {
+        "es": "SmartPot. Tu cultivo, a la vista en smartpot.app.",
+        "en": "SmartPot. Your crop, in view at smartpot.app.",
+    },
 }
 
 
@@ -241,3 +332,9 @@ def timeline(key):
 def film_seconds(key):
     """Duración exacta del comercial extendido de un sistema."""
     return timeline(key)[-1][2]
+
+
+def narration(shot, lang):
+    """Locución de una toma en un idioma, o None si no tiene."""
+    data = SHOTS[shot]["narration"] if shot in SHOTS else HERO_NARRATION.get(shot.split("_")[0])
+    return (data or {}).get(lang)
