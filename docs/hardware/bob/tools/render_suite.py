@@ -24,8 +24,10 @@ faster at 480x270 and 4 spp, but only 1.17x at 960x540 and 8 spp, because each f
 5 %, so 2 lanes would save 1-3 % for twice the RAM. Keep 1 lane for the final renders. Before each block a lane waits
 while free RAM is below --min-free-gb (one Bob process needs about 0.2-0.5 GB).
 
-Backends (--backend): bob (default, CPU path tracer) or blender-optix, which imports optix_bridge.py from this folder
-and calls, for every block of frames and for every still:
+Backends (--backend): bob (default and the only supported one) or blender-optix. The Blender + OptiX bridge was
+measured against Bob and rejected (bob/GPU_EVALUATION.md): it changes glass and water, and saves at most about 15 %
+on the tower because most of each frame is CPU work. The hook stays for a future bridge: it imports optix_bridge.py
+from this folder and calls, for every block of frames and for every still:
 
     optix_bridge.render_chunk(shot, fmt, first_frame, count, out_dir, spp, size) -> list of written PNG paths
 
@@ -205,7 +207,8 @@ def optix():
         import optix_bridge
     except ImportError as exc:
         raise SystemExit(
-            "--backend blender-optix needs bob/tools/optix_bridge.py with "
+            "--backend blender-optix is not supported: the bridge was measured and rejected (bob/GPU_EVALUATION.md); "
+            "use --backend bob. A future bridge must provide bob/tools/optix_bridge.py with "
             "render_chunk(shot, fmt, first_frame, count, out_dir, spp, size) ({})".format(exc)
         ) from None
     if not callable(getattr(optix_bridge, "render_chunk", None)):
