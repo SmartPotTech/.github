@@ -1,10 +1,15 @@
 """Publish the hardware media to the R2 bucket behind media.smartpot.app through the Cloudflare API.
 
-Usage (from docs/hardware):  python blender/publish_media.py [--dry-run] [--only videos/]
+Usage (from docs/hardware):  python blender/publish_media.py [--dry-run] [--only videos/] [--verbose]
 Needs CLOUDFLARE_API_TOKEN with Account · Workers R2 Storage: Edit and Zone · Cache Purge: Purge. Without
 CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_ZONE_ID the token also needs Zone · Zone: Read to look them up.
 Uploads only new or changed files (size and MD5 against the R2 ETag), paced under the API rate limit, and purges the
 changed URLs from the CDN cache. The token is read from the environment and never printed.
+
+It publishes web/, plans/, renders/ and the videos whose name carries the screen format, which includes the Bob
+media: videos/SmartPot_macro_<id>_<format>.mp4, the films with their WebVTT subtitles (videos/*.vtt, served as
+text/vtt), renders/SmartPot_macro_* and their posters in web/posters. Files still being written (.partial, .tmp)
+are skipped. --dry-run without a token lists what would be published by folder, without comparing with R2.
 """
 
 import argparse
@@ -27,9 +32,16 @@ BUCKET = "smartpot-cdn"
 ZONE = "smartpot.app"
 PUBLIC = "https://media.smartpot.app/"
 FOLDERS = ("web", "videos", "plans", "renders")
-# Solo videos con el formato de pantalla en el nombre; los de nombre viejo no se publican.
-VIDEO_OK = re.compile(r"_(desktop|mobile)(_(es|en))?\.(mp4|webp)$")
-TYPES = {".webp": "image/webp", ".glb": "model/gltf-binary", ".json": "application/json", ".mp4": "video/mp4"}
+# Solo videos con el formato de pantalla en el nombre (y sus subtítulos); los de nombre viejo no se publican.
+VIDEO_OK = re.compile(r"_(desktop|mobile)(_(es|en))?\.(mp4|webp|vtt)$")
+TYPES = {
+    ".webp": "image/webp",
+    ".glb": "model/gltf-binary",
+    ".json": "application/json",
+    ".mp4": "video/mp4",
+    ".vtt": "text/vtt",
+    ".jpg": "image/jpeg",
+}
 # Peticiones por segundo: la API admite 1200 cada 5 minutos por usuario.
 RATE = 3.0
 
@@ -92,7 +104,7 @@ def local_files():
     for folder in FOLDERS:
         for dirpath, _, names in os.walk(os.path.join(ROOT, folder)):
             for name in names:
-                if name.startswith(".") or name.endswith((".tmp", ".partial")):
+                if name.startswith(".") or name.endswith((".tmp", ".partial")) or ".partial." in name:
                     continue
                 if folder == "videos" and not VIDEO_OK.search(name):
                     continue
@@ -128,8 +140,8 @@ def md5(path):
 def upload(headers, account, key, path):
     ext = os.path.splitext(path)[1].lower()
     ctype = TYPES.get(ext) or mimetypes.guess_type(path)[0] or "application/octet-stream"
-    # El catálogo y los JSON cambian con cada render: caché corta; el resto, un día en el navegador.
-    cache = "public, max-age=60" if ext == ".json" else "public, max-age=86400"
+    # El catálogo, los JSON y los subtítulos cambian con cada render: caché corta; el resto, un día en el navegador.
+    cache = "public, max-age=60" if ext in (".json", ".vtt") else "public, max-age=86400"
     with open(path, "rb") as fh:
         body = fh.read()
     url = "{}/accounts/{}/r2/buckets/{}/objects/{}".format(API, account, BUCKET, urllib.parse.quote(key, safe="/"))
@@ -149,11 +161,36 @@ def purge(headers, zone, keys):
     return len(urls)
 
 
+def offline(args):
+    """Simulacro sin token: qué se publicaría por carpeta, sin comparar con lo que ya está en R2."""
+    files = {k: v for k, v in local_files().items() if k.startswith(args.only)}
+    groups = {}
+    for key, path in files.items():
+        group = "videos/SmartPot_macro_*" if key.startswith("videos/SmartPot_macro_") else key.rsplit("/", 1)[0] + "/"
+        if key.startswith("renders/SmartPot_macro_"):
+            group = "renders/SmartPot_macro_*"
+        if key.endswith(".vtt"):
+            group = "videos/*.vtt"
+        count, size = groups.get(group, (0, 0))
+        groups[group] = (count + 1, size + os.path.getsize(path))
+    print("dry run without CLOUDFLARE_API_TOKEN: local files only, not compared with R2", flush=True)
+    for group, (count, size) in sorted(groups.items()):
+        print("  {:48} {:5} files {:9.1f} MB".format(group, count, size / 1e6))
+    if args.verbose:
+        for key in sorted(files):
+            ext = os.path.splitext(key)[1].lower()
+            print("  {} [{}]".format(key, TYPES.get(ext) or mimetypes.guess_type(key)[0] or "application/octet-stream"))
+    print("local {} files, {:.1f} MB".format(len(files), sum(s for _, s in groups.values()) / 1e6))
+
+
 def main():
     ap = argparse.ArgumentParser(description="Publish docs/hardware media to the R2 bucket of media.smartpot.app")
     ap.add_argument("--dry-run", action="store_true", help="Only report what would be uploaded")
     ap.add_argument("--only", default="", help="Key prefix, for example videos/ or web/SP-POT/")
+    ap.add_argument("--verbose", action="store_true", help="With --dry-run, print every key")
     args = ap.parse_args()
+    if args.dry_run and not os.environ.get("CLOUDFLARE_API_TOKEN", "").strip():
+        return offline(args)
     headers = auth()
     account, zone = account_zone(headers)
     files = {k: v for k, v in local_files().items() if k.startswith(args.only)}
@@ -172,6 +209,9 @@ def main():
         ),
         flush=True,
     )
+    if args.verbose:
+        for key, _, size, existed in pending:
+            print("  {} {} ({:.1f} MB)".format("changed" if existed else "new    ", key, size / 1e6))
     if args.dry_run or not pending:
         return
     done, failed = [], []

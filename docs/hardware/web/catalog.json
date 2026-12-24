@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated": "2026-12-20",
+ "generated": "2026-12-24",
  "systems": [
   {
    "code": "SP-POT",
@@ -1356,5 +1356,6 @@
    2400,
    1100
   ]
- }
+ },
+ "macros": []
 }
