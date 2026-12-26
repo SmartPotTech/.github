@@ -293,8 +293,10 @@ jobs:
           docker compose -p smartpot pull --quiet
 
           # Si el perfil db está activo, actualiza db-smartpot y aplica el esquema idempotente
-          # antes de recrear api-smartpot (migración zero-downtime).
-          if docker compose -p smartpot config --services | grep -qx 'db-smartpot'; then
+          # antes de recrear api-smartpot (migración zero-downtime). Se captura la lista completa
+          # para evitar SIGPIPE bajo pipefail al filtrar con grep.
+          services="$(docker compose -p smartpot config --services)"
+          if printf '%s\n' "$services" | grep -Fx 'db-smartpot' >/dev/null; then
             echo "Aplicando migración idempotente de base de datos..."
             docker compose -p smartpot up -d --wait --wait-timeout 180 db-smartpot
             docker compose -p smartpot exec -T db-smartpot /opt/smartpot/migrate.sh
