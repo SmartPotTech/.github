@@ -21,11 +21,19 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_MANIFEST = SCRIPT_DIR / "manifest.json"
 DEFAULT_SUITE = SCRIPT_DIR / "suite.json"
 
-# Rutas conocidas de JDK en Windows cuando JAVA_HOME no apunta a JDK 17+.
-KNOWN_WINDOWS_JAVAS = (
-    Path(r"C:\Users\Sebastian\Tools\jdk-21.0.13.1+2-jre\bin\java.exe"),
-    Path(r"C:\Program Files\Eclipse Adoptium\jre-17.0.21.10002-hotspot\bin\java.exe"),
-)
+def _windows_java_candidates() -> list[str]:
+    if os.name != "nt":
+        return []
+    found: list[str] = []
+    search_roots = [Path.home() / "Tools"]
+    if program_files := os.environ.get("ProgramFiles"):
+        search_roots.append(Path(program_files) / "Eclipse Adoptium")
+    for root in search_roots:
+        if root.is_dir():
+            for java_exe in sorted(root.glob("*/bin/java.exe"), reverse=True):
+                if java_exe.is_file():
+                    found.append(str(java_exe))
+    return found
 
 # Patrones de salida de TLC para extraer métricas y acciones sin cobertura.
 RE_STATES = re.compile(
@@ -78,9 +86,7 @@ def find_java(min_version: int) -> tuple[str, int]:
     if java_home := os.environ.get("JAVA_HOME"):
         suffix = "java.exe" if os.name == "nt" else "java"
         candidates.append(str(Path(java_home) / "bin" / suffix))
-    for path in KNOWN_WINDOWS_JAVAS:
-        if path.is_file():
-            candidates.append(str(path))
+    candidates.extend(_windows_java_candidates())
     if path_java := shutil.which("java"):
         candidates.append(path_java)
 
