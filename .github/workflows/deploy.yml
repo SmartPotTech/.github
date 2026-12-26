@@ -292,6 +292,14 @@ jobs:
           echo "Descargando imágenes publicadas..."
           docker compose -p smartpot pull --quiet
 
+          # Si el perfil db está activo, actualiza db-smartpot y aplica el esquema idempotente
+          # antes de recrear api-smartpot (migración zero-downtime).
+          if docker compose -p smartpot config --services | grep -qx 'db-smartpot'; then
+            echo "Aplicando migración idempotente de base de datos..."
+            docker compose -p smartpot up -d --wait --wait-timeout 180 db-smartpot
+            docker compose -p smartpot exec -T db-smartpot /opt/smartpot/migrate.sh
+          fi
+
           echo "Aplicando cambios..."
           docker compose -p smartpot up -d --remove-orphans --wait --wait-timeout 300
           if [ -d "$stage/certs" ]; then
