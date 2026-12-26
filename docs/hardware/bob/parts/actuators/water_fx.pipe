@@ -1,0 +1,75 @@
+# Efectos de agua compartidos por las tomas del acto del agua: red de cáusticas, burbuja hueca y haz de luz.
+# Escala: libre; cada escena pasa las medidas en sus propias unidades.
+# Bob no traza cáusticas a través de superficies transmisivas, así que la red se dibuja como filamentos emisivos
+# finos que ondulan y se mueven con la corriente: tres familias de líneas a 60° que se cruzan como en el fondo
+# de una piscina. El grosor cambia a lo largo de cada filamento para que se lea como luz enfocada y no como malla.
+def _wfx_th(f) = radians(60*f+7)
+def _wfx_off(f, k, s, sp, ph) = k*sp + 0.34*sp*sin(0.83*s/sp + 2.1*k + 1.7*f + 0.6*ph) + 0.17*sp*sin(1.9*s/sp - 1.3*k + 0.9*f - ph) + 0.08*sp*sin(4.1*s/sp + 0.7*k + 1.3*ph)
+def _wfx_rw(f, k, s, sp, ph, w) = w*(0.06 + 0.94*(0.5+0.5*sin(1.3*s/sp + k*1.7 + f*2.2 + 0.8*ph))**2.5*(0.6+0.4*sin(3.1*s/sp - k + ph)))
+def _wfx_q(th, s, o, ca, cb) = (ca + s*cos(th) - o*sin(th), cb + s*sin(th) + o*cos(th))
+def _wfx_Q(f, k, s, sp, ph, ca, cb) = _wfx_q(_wfx_th(f), s, _wfx_off(f,k,s,sp,ph), ca, cb)
+# Superficie de apoyo: modo 0 plano z = 0; modo 1 fondo de un tubo de radio R a lo largo de Y (a es x);
+# modo 2 pared interior de una columna de radio R a lo largo de Z (a es el arco, b la altura).
+def _wfx_p(m, R, a, b, lift) = (a, b, lift) if (m == 0 or m == 3) else ((a, b, lift - sqrt(max(0.0, R*R - a*a))) if m == 1 else ((R-lift)*cos(a/R), (R-lift)*sin(a/R), b))
+def _wfx_in(a, b, a0, a1, b0, b1) = a > a0 and a < a1 and b > b0 and b < b1
+# Los filamentos se afinan al llegar al borde del recorte: así la red se desvanece donde termina el agua.
+def _wfx_fd(a, b, a0, a1, b0, b1, e) = clamp(min(min(a-a0, a1-a), min(b-b0, b1-b))/e, 0, 1)
+# modo 3: plano z=0 como el modo 0, recortado a un disco de radio R centrado en el origen.
+def _wfx_in3(m, R, a, b, a0, a1, b0, b1) = _wfx_in(a, b, a0, a1, b0, b1) and (m != 3 or a*a + b*b < R*R)
+def _wfx_fd3(m, R, a, b, a0, a1, b0, b1, e) = min(_wfx_fd(a, b, a0, a1, b0, b1, e), clamp((R - sqrt(a*a + b*b))/e, 0, 1) if m == 3 else 1.0)
+def _wfx_mk(Q, W, m, R, a0, a1, b0, b1, lift, e) = tube([_wfx_p(m, R, Q[i][0], Q[i][1], lift) for i in range(len(Q)) if _wfx_in3(m, R, Q[i][0], Q[i][1], a0, a1, b0, b1)], r=[W[i]*(0.15+0.85*_wfx_fd3(m, R, Q[i][0], Q[i][1], a0, a1, b0, b1, e)) for i in range(len(Q)) if _wfx_in3(m, R, Q[i][0], Q[i][1], a0, a1, b0, b1)], segs=3)
+# Tramo de la recta sin ondular que cae dentro del rectángulo (intersección de franjas).
+def _wfx_sa(f, o, v, ca) = (v - ca + o*sin(_wfx_th(f)))/cos(_wfx_th(f))
+def _wfx_sb(f, o, v, cb) = (v - cb - o*cos(_wfx_th(f)))/sin(_wfx_th(f))
+def _wfx_s0(f, o, a0, a1, b0, b1, ca, cb) = max(min(_wfx_sa(f,o,a0,ca), _wfx_sa(f,o,a1,ca)), min(_wfx_sb(f,o,b0,cb), _wfx_sb(f,o,b1,cb)))
+def _wfx_s1(f, o, a0, a1, b0, b1, ca, cb) = min(max(_wfx_sa(f,o,a0,ca), _wfx_sa(f,o,a1,ca)), max(_wfx_sb(f,o,b0,cb), _wfx_sb(f,o,b1,cb)))
+def _wfx_line(f, k, sp, ph, w, m, R, a0, a1, b0, b1, ca, cb, lift, s0, s1) = _wfx_mk([_wfx_Q(f,k,s,sp,ph,ca,cb) for s in linspace(s0-0.6*sp, s1+0.6*sp, int((s1-s0)/(0.3*sp))+7)], [_wfx_rw(f,k,s,sp,ph,w) for s in linspace(s0-0.6*sp, s1+0.6*sp, int((s1-s0)/(0.3*sp))+7)], m, R, a0, a1, b0, b1, lift, 1.4*sp)
+# Desplazamiento de cada esquina respecto del centro, medido a lo largo de la normal de la familia.
+def _wfx_o(f, a, b, ca, cb) = (b-cb)*cos(_wfx_th(f)) - (a-ca)*sin(_wfx_th(f))
+def _wfx_k0(f, sp, a0, a1, b0, b1, ca, cb) = floor(min(min(_wfx_o(f,a0,b0,ca,cb), _wfx_o(f,a1,b0,ca,cb)), min(_wfx_o(f,a0,b1,ca,cb), _wfx_o(f,a1,b1,ca,cb)))/sp)
+def _wfx_k1(f, sp, a0, a1, b0, b1, ca, cb) = ceil(max(max(_wfx_o(f,a0,b0,ca,cb), _wfx_o(f,a1,b0,ca,cb)), max(_wfx_o(f,a0,b1,ca,cb), _wfx_o(f,a1,b1,ca,cb)))/sp)
+# Red recortada al rectángulo [a0, a1] × [b0, b1] del modo elegido; sp es el paso entre filamentos, ph la fase
+# (avanza con el tiempo), w el radio máximo de un filamento y (ca, cb) el centro de la red, que se desplaza con el agua.
+def caustic_net(sp, ph, w, m, R, a0, a1, b0, b1, ca, cb, lift) = join([_wfx_line(f, k, sp, ph, w, m, R, a0, a1, b0, b1, ca, cb, lift, _wfx_s0(f,k*sp,a0,a1,b0,b1,ca,cb), _wfx_s1(f,k*sp,a0,a1,b0,b1,ca,cb)) for f in range(3) for k in range(int(_wfx_k0(f,sp,a0,a1,b0,b1,ca,cb)), int(_wfx_k1(f,sp,a0,a1,b0,b1,ca,cb))+1) if _wfx_s1(f,k*sp,a0,a1,b0,b1,ca,cb) - _wfx_s0(f,k*sp,a0,a1,b0,b1,ca,cb) > 2.5*sp and (m != 3 or abs(k*sp - sin(_wfx_th(f))*ca + cos(_wfx_th(f))*cb) < R - sp)])
+def caustic_glow(p) = p | mat("caustic_light", color="#e8ffff", emissive="#bff4ff", emission=1.5, alpha=0.55)
+
+# Burbuja de aire: casco fino de agua (índice 1,33). Deja ver el fondo por el centro y enciende un borde nítido,
+# como una burbuja real; una esfera maciza se leería como gota o canica.
+_wfx_bub = icosphere(1, 3) | cut(icosphere(0.93, 3))
+def bubble_skin(p) = p | smooth() | mat("air_bubble", color="#f4fffd", transmission=1, ior=1.33, roughness=0.0)
+# Gota de agua en el aire: esfera maciza que refracta e invierte el fondo.
+# Burbuja dentro del agua: vista desde el agua, el aire refleja casi todo por reflexión interna total y se ve
+# como una esfera plateada y clara; un espejo a medias con capa lisa lo imita sin el coste de la transmisión.
+def bubble_sub(p) = p | smooth() | mat("air_bubble_sub", color="#f4fffd", metallic=0.35, roughness=0.06, clearcoat=1)
+# La misma burbuja para miles de copias: se suaviza la esfera base una vez y no la nube entera (mucho más rápido).
+def bubble_sub_many(p) = p | mat("air_bubble_sub", color="#f4fffd", metallic=0.35, roughness=0.06, clearcoat=1)
+def drop_skin(p) = p | smooth() | mat("water_drop", color="#ffffff", transmission=1, ior=1.33, roughness=0.0)
+# Burbuja a contraluz dentro de un caudal: Bob no deja pasar la luz directa a través del agua, así que una burbuja
+# espejo se tiñe del fondo (en la bomba, del cobre del imán). Esta brilla apenas por sí misma y se lee blanca y limpia.
+def bubble_lit(p) = p | smooth() | mat("air_bubble_lit", color="#ffffff", metallic=0.15, roughness=0.05, clearcoat=1, emissive="#e6fbff", emission=0.45)
+def bubble_lit_many(p) = p | mat("air_bubble_lit", color="#ffffff", metallic=0.15, roughness=0.05, clearcoat=1, emissive="#e6fbff", emission=0.45)
+# Burbuja en agua quieta y profunda, para nubes de miles: espejo fuerte que recoge las tiras de luz en un borde
+# blanco y nítido, con un brillo propio mínimo para que el centro no se apague en gris.
+def bubble_rim_many(p) = p | mat("air_bubble_rim", color="#ffffff", metallic=0.65, roughness=0.03, clearcoat=1, emissive="#d6f4ff", emission=0.16)
+# Estrías de flujo: hebras finas, emisivas y casi transparentes que corren con el agua; son los brillos alargados
+# que deja la corriente turbulenta y dicen hacia dónde y qué tan rápido va el caudal.
+def flow_glow(p, a) = p | mat("flow_streak", color="#ffffff", emissive="#dff8ff", emission=1.2, alpha=a)
+
+# Fondo de estudio del acto del agua: un panel grande con el degradado de marca (de leaf-950 a leaf-900) que brilla
+# apenas por sí mismo. Ninguna toma queda sobre negro y el panel no hace de lámpara (s es su ancho, e su brillo).
+def water_backdrop(p, s, e) = p | mat("water_backdrop", color="#ffffff", texture="@tex/studio.png", tscale=s, emissive="#ffffff", emission=e)
+
+# Haz de luz en el agua: tres conos coaxiales, emisivos y casi transparentes; el centro queda más denso.
+def light_shaft(x, y, z0, z1, r0, r1, a) = join(cone(r1, r0, z0-z1, segs=40) | move(x, y, (z0+z1)/2), [cone(0.62*r1, 0.62*r0, z0-z1, segs=40) | move(x, y, (z0+z1)/2), cone(0.3*r1, 0.3*r0, z0-z1, segs=40) | move(x, y, (z0+z1)/2)])
+def shaft_glow(p, a) = p | mat("light_shaft", color="#dff8ff", emissive="#bfefff", emission=0.6, alpha=a)
+# @preview
+_ph = 0.0
+floor = box(9, 9, 0.2, z0=-0.2) | mat("floor", color="#1b2a26", roughness=0.7)
+caustics = caustic_glow(caustic_net(0.42, _ph, 0.016, 0, 0, -4, 4, -4, 4, 0, 0, 0.004) | scale(1, 1, 0.15))
+bubble = bubble_skin(_wfx_bub | scale(0.4) | move(0, 0, 1.2))
+drop = drop_skin(icosphere(0.3, 3) | move(1.2, 0, 1.2))
+shaft = shaft_glow(light_shaft(-1.5, 1.5, 4, 0, 0.3, 0.8, 0.05), 0.05)
+light("area", at=(-2, -3, 5), look=(0, 0, 0), power=120, size=2, color="#d8f3ff")
+world(top="#0B3D2B", horizon="#06281C", bottom="#020c08", strength=0.5, fog=0.06, fog_color="#0d4a48")
+camera((0, -6.5, 3.6), (0, 0, 0.5), fov=45)
+render(size=(800, 450), spp=12, ground=false, tonemap="aces", exposure=0, bloom=0.3)

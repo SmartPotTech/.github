@@ -1,0 +1,107 @@
+# Riego por goteo en la maceta: el agua llega por el microtubo, una gota crece en la boquilla, se suelta, cae sobre
+# la fibra de coco y la perlita, y la mancha húmeda se abre hacia la zona de raíces del tomate.
+# @hero drop_water dripper_cap
+# Escala: 1 unidad = 1 mm. Boquilla a 24 mm del sustrato; gota de unos 4,6 mm; tallo de 11 mm a 45 mm del gotero.
+# Cámara lenta: la gota tarda unos 2,5 s en formarse y cerca de 1 s en caer.
+T0 = 0.0
+MOBILE = 0
+DUR = 8.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _ss(a, b, x) = clamp((x-a)/(b-a), 0, 1)**2*(3-2*clamp((x-a)/(b-a), 0, 1))
+DZ = 24.0
+# El agua avanza por el microtubo y llega al gotero a 1,5 s.
+FILL = 0.15 + 0.85*_ss(0.0, 1.5, clk)
+# @use parts/actuators/water_fx.pipe
+# @use parts/actuators/dripper.pipe
+
+# --- Tiempos de la gota: crece, se estrangula, cae y golpea el sustrato.
+TG = 1.8
+TD = 4.35
+TI = 5.25
+# Gota colgante: perfil de revolución con cuello y bulbo que se alarga al crecer.
+def _gr(g) = 0.45 + 1.9*g**0.4
+def _pend(g, neck) = revolve(spline([(0.0, DZ + 0.02), (1.08, DZ + 0.02), (lerp(1.0, neck, 0.6), DZ - 0.25 - 0.5*g), (lerp(0.95, neck, 1.0), DZ - 0.55 - 1.1*g), (_gr(g)*0.86, DZ - 0.75 - 1.15*g - 0.55*_gr(g)), (_gr(g), DZ - 0.75 - 1.15*g - _gr(g)), (_gr(g)*0.74, DZ - 0.75 - 1.15*g - 1.68*_gr(g)), (0.0, DZ - 0.75 - 1.15*g - 1.98*_gr(g))], 8), segs=48)
+_g1 = _ss(TG, TD - 0.1, clk)**0.8
+_neck = lerp(0.82, 0.08, _ss(TD - 0.3, TD, clk))
+# Tras soltarse queda un resto en la boquilla que vuelve a crecer despacio.
+_g2 = 0.08 + 0.45*_ss(TD + 0.4, DUR + 0.6, clk)
+# Gota en caída: esfera del mismo volumen que el bulbo que oscila al soltarse.
+RF = _gr(1.0)*0.92
+_zc0 = DZ - 0.75 - 1.15 - _gr(1.0)
+_tf = clamp((clk - TD)/(TI - TD), 0, 1)
+_zf = _zc0 - (_zc0 - RF + 0.15)*_tf**2
+_osc = 0.13*sin(2*pi*3.4*(clk - TD))*exp(-2.4*max(0.0, clk - TD))
+_fall = sphere(RF, segs=40) | scale(1 + _osc, 1 + _osc, 1/(1 + _osc)**2) | move(0, 0, _zf)
+# Gotita satélite que nace del hilo del cuello y cae un poco por detrás.
+_sat = sphere(0.34, segs=20) | move(0, 0, _zc0 + RF + 0.9 - (_zc0 - 0.2)*clamp((clk - TD - 0.06)/(TI - TD + 0.12), 0, 1)**2)
+# Al llegar al suelo la gota se aplasta en una lente que se abre y se hunde en el sustrato.
+_ti = max(0.0, clk - TI)
+_lr = RF*(1 + 1.9*(1 - exp(-_ti/0.11)))*(1 + 0.15*_ss(0.6, 2.4, _ti))
+_lh = max(0.05, RF*0.55*exp(-_ti/0.18)*(1 + 0.25*sin(2*pi*4*_ti)*exp(-3*_ti)) + 0.32*(1 - _ss(0.5, 2.2, _ti)))
+_lens = sphere(1, segs=40) | scale(_lr, _lr*0.94, _lh) | move(0, 0, 0.05)
+drop_water = drop_skin(_pend(_g1, _neck) if clk < TD else (join(_pend(_g2, 0.85), [_fall, _sat] if clk < TI else [_lens]) if clk < TI + 2.6 else _pend(_g2, 0.85)))
+# Salpicadura: gotitas que salen en arco al impacto, se posan y se van absorbiendo.
+def _sa(i) = 2*pi*(i + 0.3*rand(i, 61))/7
+def _sd(i) = (4.2 + 3.5*rand(i, 62))*_ss(0, 0.42, _ti)
+def _sz(i) = 0.3 + (2.2 + 1.6*rand(i, 63))*sin(pi*clamp(_ti/0.42, 0, 1))
+def _sr(i) = (0.22 + 0.22*rand(i, 64))*(1 - _ss(1.2, 2.6, _ti))
+splash = drop_skin(join(sphere(0.01) | move(0, 0, -5), [sphere(_sr(i), segs=16) | scale(1, 1, 0.8 if _ti > 0.42 else 1.0) | move(_sd(i)*cos(_sa(i)), _sd(i)*sin(_sa(i)), _sz(i)*(1 if _ti < 0.42 else 0) + 0.12) for i in range(7) if clk > TI and _sr(i) > 0.02]))
+
+# --- Sustrato: 70 % fibra de coco y 30 % perlita. La mancha húmeda crece desde el impacto con borde irregular.
+RW = (1.5 + 21.0*(1 - exp(-max(0.0, clk - TI - 0.05)/1.4))) if clk > TI + 0.05 else 0.0
+def _wet(x, y, i) = sqrt(x*x + y*y)*(1 + 0.28*(rand(i, 71) - 0.5)) < RW
+def _cp(i) = (-62 + 112*rand(i, 1), -46 + 104*rand(i, 2))
+_cr = [i for i in range(900) if (_cp(i)[0] - 45)**2 + (_cp(i)[1] - 32)**2 > 64]
+def _lobe(i, k) = icosphere(1, 1) | scale(0.6 + 1.1*rand(i, 4 + k), 0.5 + 0.9*rand(i, 5 + k), 0.35 + 0.5*rand(i, 6 + k)) | rot(360*rand(i, 7 + k), 30*rand(i, 8 + k), 360*rand(i, 9 + k)) | move(_cp(i)[0] + 0.9*k*(rand(i, 10) - 0.5), _cp(i)[1] + 0.9*k*(rand(i, 11) - 0.5), -0.2 + 0.3*rand(i, 12))
+def _pith(p, m, c, c2, r, cc) = mat(p, m, color=c, roughness=r, clearcoat=cc, shader="noise", color2=c2, scale=2.2, bump=10, vary=0.7)
+pith_dry = _pith(join(sphere(0.01) | move(0, 0, -9), [_lobe(i, k) for i in _cr if not _wet(_cp(i)[0], _cp(i)[1], i) for k in range(2)]), "pith_dry", "#8a5e3b", "#4a2f1a", 0.95, 0)
+pith_wet = _pith(join(sphere(0.01) | move(0, 0, -9), [_lobe(i, k) for i in _cr if _wet(_cp(i)[0], _cp(i)[1], i) for k in range(2)]), "pith_wet", "#3a2010", "#1a0e06", 0.25, 0.7)
+# Fibras de la cáscara: hebras de 0,2 a 0,35 mm, largas y onduladas, apoyadas sobre la superficie.
+def _fp(i) = (-62 + 112*rand(i, 21), -46 + 104*rand(i, 22))
+def _fa(i) = 2*pi*rand(i, 23)
+def _fl(i) = 4 + 10*rand(i, 24)
+def _fiber(i) = tube(spline([(_fp(i)[0] + _fl(i)*s*cos(_fa(i)) + 0.9*sin(7*s + 3*i)*(-sin(_fa(i))), _fp(i)[1] + _fl(i)*s*sin(_fa(i)) + 0.9*sin(7*s + 3*i)*cos(_fa(i)), 0.25 + 0.8*sin(pi*s)*rand(i, 25) + 0.4*s*rand(i, 27)) for s in (0, 0.2, 0.4, 0.6, 0.8, 1.0)], 4), r=0.09 + 0.07*rand(i, 26), segs=4)
+_fb = [i for i in range(950) if (_fp(i)[0] - 45)**2 + (_fp(i)[1] - 32)**2 > 81]
+fiber_dry = join(sphere(0.01) | move(0, 0, -9), [_fiber(i) for i in _fb if not _wet(_fp(i)[0], _fp(i)[1], i + 300)]) | mat("fiber_dry", color="#a77a4c", roughness=0.7, vary=0.7)
+fiber_wet = join(sphere(0.01) | move(0, 0, -9), [_fiber(i) for i in _fb if _wet(_fp(i)[0], _fp(i)[1], i + 300)]) | mat("fiber_wet", color="#4e2e17", roughness=0.25, clearcoat=0.6, vary=0.7)
+# Perlita: gránulos blancos de 2 a 5 mm, redondeados y porosos.
+def _pp(i) = (-62 + 112*rand(i, 41), -46 + 104*rand(i, 42))
+_pr = [i for i in range(95) if (_pp(i)[0] - 45)**2 + (_pp(i)[1] - 32)**2 > 100 and (_pp(i)[0]**2 + _pp(i)[1]**2 > 9)]
+def _gran(i, k) = icosphere(1, 2) | scale(0.8 + 1.6*rand(i, 44 + k)**2, 0.7 + 1.4*rand(i, 45 + k)**2, 0.6 + 1.1*rand(i, 46 + k)**2) | rot(360*rand(i, 47 + k), 180*rand(i, 48 + k), 360*rand(i, 49 + k)) | move(_pp(i)[0] + 0.8*k*(rand(i, 50) - 0.5), _pp(i)[1] + 0.8*k*(rand(i, 51) - 0.5), 0.2 + 0.4*rand(i, 52))
+perlite_dry = join(sphere(0.01) | move(0, 0, -9), [_gran(i, k) for i in _pr if not _wet(_pp(i)[0], _pp(i)[1], i + 600) for k in range(2)]) | mat("perlite", color="#f4f5ef", roughness=0.95, shader="voronoi", color2="#b9c1b4", scale=9, bump=14, vary=0.3)
+perlite_wet = join(sphere(0.01) | move(0, 0, -9), [_gran(i, k) for i in _pr if _wet(_pp(i)[0], _pp(i)[1], i + 600) for k in range(2)]) | mat("perlite_wet", color="#d6ddd3", roughness=0.28, clearcoat=0.8, shader="voronoi", color2="#97a294", scale=9, bump=10, vary=0.3)
+# Capa lejana hasta la pared de la maceta: menos piezas y más gruesas, que el desenfoque funde con el lecho.
+def _qp(i) = (-130 + 250*rand(i, 91), 56 + 120*rand(i, 92))
+_qr = [i for i in range(700) if (_qp(i)[0] - 45)**2 + (_qp(i)[1] - 32)**2 < 150*150]
+far_pith = _pith(join(sphere(0.01) | move(0, 0, -9), [icosphere(1, 1) | scale(1.4 + 2.2*rand(i, 93), 1.2 + 1.8*rand(i, 94), 0.6 + 0.8*rand(i, 95)) | rot(0, 0, 360*rand(i, 96)) | move(_qp(i)[0], _qp(i)[1], -0.3) for i in _qr]), "pith_far", "#7e5434", "#3e2614", 0.95, 0)
+far_perlite = join(sphere(0.01) | move(0, 0, -9), [icosphere(1, 2) | scale(1.0 + 1.3*rand(i, 97), 0.9 + 1.1*rand(i, 98), 0.8 + 0.9*rand(i, 99)) | move(_qp(i + 900)[0], _qp(i + 900)[1], 0.3) for i in range(160) if (_qp(i + 900)[0] - 45)**2 + (_qp(i + 900)[1] - 32)**2 < 150*150]) | mat("perlite_far", color="#d9ddd5", roughness=0.95, shader="voronoi", color2="#b9c1b4", scale=6, bump=12, vary=0.3)
+# Lecho continuo de sustrato hasta la pared de la maceta, y la mancha húmeda que oscurece su superficie.
+bed = cyl(156, 6, z0=-6.2, segs=160) | move(45, 32, 0) | mat("coir_bed", color="#6a4529", roughness=0.95, shader="noise", color2="#2a170b", scale=0.35, bump=18)
+_wpoly = [((RW + 0.01)*(1 + 0.2*sin(5*a + 1.3) + 0.1*sin(11*a + 0.4))*cos(a), (RW + 0.01)*(1 + 0.2*sin(5*a + 1.3) + 0.1*sin(11*a + 0.4))*sin(a)) for a in [2*pi*k/72 for k in range(72)]] if RW > 0.5 else [(0, 0), (0.1, 0), (0, 0.1)]
+wet_bed = extrude2d(_wpoly, z0=-0.25, z1=-0.15) | move(0, 0, 0 if RW > 0.5 else -20) | mat("coir_bed_wet", color="#2e1a0d", roughness=0.25, clearcoat=0.7, shader="noise", color2="#120903", scale=0.35, bump=12)
+
+# --- Contexto: tallo del tomate (el brillo aterciopelado imita los tricomas), y la maceta de terracota (Ø320 mm) con su borde 30 mm por encima.
+stem = tube(spline([(45, 32, -4), (45.4, 32.4, 30), (44.6, 33, 70), (42.5, 34.5, 120), (39, 36, 170)], 8), r=[6.2, 5.8, 5.5, 5.2, 5.0], segs=48) | smooth(50) | mat("tomato_stem", color="#2c5221", roughness=0.55, sheen=0.4, shader="noise", color2="#1f3d17", scale=0.25, bump=6)
+pot = revolve([(156, -8), (166, -8), (172, 28), (174, 31), (171, 33), (164, 33), (160, 30), (156, -8)], segs=220) | move(45, 32, 0) | mat("terracotta", color="#D9734E", roughness=0.85, shader="noise", color2="#a9502f", scale=0.25, bump=8, wear=0.3)
+backdrop = box(900, 4, 420) | move(45, 520, 120) | mat("leaves_far", color="#ffffff", texture="@tex/foliage.png", tscale=420, emissive="#ffffff", emission=0.08)
+
+# --- Luz: sol cálido de invernadero desde arriba y atrás (brillo en la gota), relleno frío frontal y recorte bajo.
+light("area", at=(-70, 140, 170), look=(0, 0, 10), power=900000, size=(80, 80), color="#fff0d6")
+light("area", at=(-90, -110, 70), look=(0, 0, 12), power=160000, size=(70, 50), color="#dff3ff")
+light("area", at=(80, -40, 25), look=(0, 0, 14), power=50000, size=(10, 40), color="#bfefff")
+world(top="#173d2a", horizon="#0b2418", bottom="#050d08", strength=0.5)
+
+# --- Cámara: llega con el agua por el microtubo, se cierra sobre la gota que crece y baja con ella hasta la mancha.
+_k = _ss(0, 1, u)
+_camD = [(-70, -118, 60), (-46, -104, 44), (-36, -98, 32), (-34, -100, 26), (-34, -100, 26)]
+_lookD = [(-24, 6, 40), (-12, 0, 26), (-12, 0, 18), (-14, 2, 12), (-14, 4, 11)]
+_camM = [(-44, -104, 62), (-30, -92, 46), (-22, -84, 32), (-20, -80, 26), (-20, -80, 26)]
+_lookM = [(-14, 6, 34), (-4, 0, 22), (-1, 0, 15), (-1, 2, 9), (-1, 3, 7.5)]
+_cam = follow(_camM if MOBILE else _camD, _k)[0]
+_look = follow(_lookM if MOBILE else _lookD, _k)[0]
+# El foco sigue a la gota: de la boquilla al punto de impacto.
+_sub = (0, 0, lerp(DZ - 3, 1, _ss(TD, TI, clk)))
+_fd = sqrt((_cam[0] - _sub[0])**2 + (_cam[1] - _sub[1])**2 + (_cam[2] - _sub[2])**2)
+camera(_cam, _look, fov=40 if MOBILE else 30, aperture=0.011*_fd, focus=_fd)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=192, fps=24, tonemap="aces", bloom=0.3, bounces=7, exposure=0)

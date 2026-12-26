@@ -1,0 +1,11 @@
+# Difusor de barra Ø25 × 300 mm: piedra porosa sinterizada, tapones, racor y manguera de aire.
+# Escala: 1 unidad = 10 mm. La barra va a lo largo de X y su eje queda en z = 0.
+_pit = icosphere(0.09,1)
+stone_bar = cyl(1.25,28,axis="x",segs=96) | bevel(all,0.12,segs=3) | mat("sintered_stone", color="#6f8f9e", roughness=0.95, shader="noise", color2="#3f5a68", scale=9, bump=9)
+stone_caps = join(cyl(1.42,1.6,axis="x",segs=64) | bevel(all,0.16,segs=4) | move(-14.5,0,0), [cyl(1.42,1.6,axis="x",segs=64) | bevel(all,0.16,segs=4) | move(14.5,0,0)]) | mat("cap_plastic", color="#101a16", roughness=0.4, clearcoat=0.4)
+air_barb = revolve([(0.18,0),(0.42,0),(0.42,0.5),(0.34,0.55),(0.42,0.95),(0.34,1.0),(0.42,1.4),(0.32,1.8),(0.18,1.8),(0.18,0)], segs=48) | smooth(40) | rot(0,-90,0) | move(-15.2,0,0) | mat("barb_plastic", color="#24382f", roughness=0.35)
+air_hose = tube(spline([(-15.7,0,0),(-18,0,0.1),(-20,1.5,1.4),(-20.6,3,5),(-20.6,4.5,14),(-20.8,5,26)],8), r=0.40, segs=32) | smooth() | mat("hose_silicone", color="#a9d8cf", roughness=0.3, subsurface=0.4, sss_radius=0.1)
+# @preview
+light("area", at=(-7,-12,10), look=(0,0,0), power=1700, size=5)
+camera((-16,-26,12), (0,0,0), fov=40)
+render(size=(900,600), spp=24, ground=false)

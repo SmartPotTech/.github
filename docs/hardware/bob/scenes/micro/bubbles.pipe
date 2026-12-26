@@ -1,0 +1,83 @@
+# Balsa flotante: el difusor despierta, suelta columnas densas de burbujas finas que suben por el agua profunda entre
+# las raíces colgantes y se juntan bajo la plancha, mientras la luz baja por los huecos de las canastillas.
+# @hero air_bubbles
+# Escala: 1 unidad = 10 mm. Agua de 200 mm; difusor de barra Ø25 × 300 mm; burbujas de 1 a 4 mm; plancha de 30 mm.
+# Cámara lenta: las burbujas suben unas 3 veces más despacio que en la realidad.
+T0 = 0.0
+MOBILE = 0
+DUR = 8.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _ss(a, b, x) = clamp((x-a)/(b-a), 0, 1)**2*(3-2*clamp((x-a)/(b-a), 0, 1))
+# @use common/roots.pipe
+# @use parts/actuators/water_fx.pipe
+# @use parts/actuators/air_stone_bubbles.pipe
+
+# --- Tanque: fondo oscuro con sedimento fino, plancha de poliestireno flotando y canastillas en sus huecos.
+ZS = 20.0
+tank_floor = box(140, 90, 1, z0=-2.25) | mat("tank_floor", color="#14201b", roughness=0.8, shader="noise", color2="#0a120e", scale=0.8, bump=6)
+_holes = [(x, y) for x in (-18.0, 0.0, 18.0) for y in (-17.0, 0.0, 17.0)]
+raft = box(96, 56, 3, z0=ZS - 0.6) | bevel(vertical, 0.6) | move(0, 8, 0) | cut(cyl(2.7, 8, segs=72), at=[(x, y, ZS + 1) for (x, y) in _holes]) | mat("raft_eps", color="#e7ece6", roughness=0.9, shader="noise", color2="#c9d1c8", scale=1.6, bump=10)
+_cupr = tube([(2.5, 0, 2.6), (2.3, 0, 0.6), (1.85, 0, -1.9), (1.2, 0, -2.0)], r=0.10, segs=8)
+_cup = join(torus(2.55, 0.16, segs=64, rings=10) | move(0, 0, 2.6), [_cupr | rot(0, 0, 30*k) for k in range(12)] + [torus(r, 0.10, segs=64, rings=10) | move(0, 0, z) for r, z in ((2.32, 0.9), (2.1, -0.7), (1.6, -1.95))])
+net_cups = join(_cup | move(_holes[0][0], _holes[0][1], ZS + 0.2), [_cup | move(_holes[k][0], _holes[k][1], ZS + 0.2) for k in range(1, 9)]) | smooth() | mat("cup_plastic", color="#17261F", roughness=0.4)
+# Superficie del agua entre la plancha y la pared: solo se ve desde abajo como un espejo que ondula.
+water_top = sheet(rows=[[(x, y, ZS + 0.05*sin(0.4*x + 1.3*clk) + 0.04*sin(0.5*y - 1.1*clk)) for x in linspace(-70, 70, 29)] for y in linspace(-45, 45, 19)], t=0.02) | mat("water_surface", color="#cfeee8", transmission=1, ior=1.33, roughness=0.02, depth=30)
+
+# --- Raíces: haces largos y blancos que cuelgan de cada canastilla y se mecen con la corriente de las burbujas.
+roots = join(root_bundle(0, 26, 2.6, 13.5, 0.07, 0.5) | move(-18, 0, ZS - 1.6), [root_bundle(40, 26, 2.4, 14.5, 0.07, 0.5) | move(0, 0, ZS - 1.6), root_bundle(80, 26, 2.7, 13.0, 0.07, 0.5) | move(18, 0, ZS - 1.6), root_bundle(120, 20, 2.4, 12.5, 0.065, 0.4) | move(-18, 17, ZS - 1.6), root_bundle(160, 20, 2.5, 13.0, 0.065, 0.4) | move(0, 17, ZS - 1.6), root_bundle(200, 20, 2.4, 12.0, 0.065, 0.4) | move(18, 17, ZS - 1.6)]) | root_skin("root")
+
+# --- Burbujas: un hilo de burbujas ya sube de unos pocos poros al empezar; cuando la bomba de aire sube su caudal
+# (0,7 s) todos los poros sueltan burbujas; al cuadro de entrada la barra ya chispea. Cada burbuja nace en uno de NP poros repartidos por la barra (más hacia la
+# derecha, donde la barra está más limpia), así que suben en columnas que serpentean; las más grandes suben más
+# rápido, zigzaguean y se juntan bajo la plancha.
+TON = 0.7
+NP = 24
+NB = 1500
+def _px(p) = -13.4 + 26.8*rand(p, 61)**0.7
+def _bx0(i) = _px(i % NP) + 0.08*(rand(i, 1) - 0.5)
+def _by0(i) = 0.5*(rand(i % NP, 62) - 0.5) + 0.08*(rand(i, 2) - 0.5)
+def _br0(i) = 0.05 + 0.17*rand(i, 3)**3
+def _bv(i) = 4.2 + 8.5*min(1.0, _br0(i)/0.16)
+def _ton(i) = -3.0 if (i % NP) < 8 and rand(i, 9) < 0.5 else TON
+# Cada burbuja se calcula paso a paso una sola vez: periodo, edad, altura con su arranque suave, vaivén y posición
+# final. Sin desenfoque de movimiento, para que los bordes de las burbujas queden nítidos.
+_b1 = [(i, _br0(i), _bv(i), (ZS - 1.6)/_bv(i) + 0.35) for i in range(NB)]
+_b2 = [(i, r0, v, per, _ton(i) + rand(i, 4)*per) for (i, r0, v, per) in _b1]
+_b3 = [(i, r0, v, (clk - s0) % per) for (i, r0, v, per, s0) in _b2 if clk > s0]
+_b4 = [(i, r0, a, 1.35 + v*(a - 0.12*(1 - exp(-a/0.12)))) for (i, r0, v, a) in _b3]
+_b5 = [(i, r0, a, z, (0.04 + 1.6*r0)*_ss(0, 0.5, a), 2*pi*(1.6 + 1.4*rand(i, 6))*a + 2*pi*rand(i, 5)) for (i, r0, a, z) in _b4]
+_bd = [((_bx0(i) + (z - 1.35)*(0.12*(rand(i % NP, 7) - 0.5) + 0.02*(rand(i, 7) - 0.5)) + w*sin(ph), _by0(i) + (z - 1.35)*0.24*(rand(i, 8) - 0.5) + 0.6*w*cos(ph), z), r0*(1 + 0.15*(z - 1.35)/ZS)*_ss(0, 0.08, a)*(1 - _ss(ZS - 2.2, ZS - 1.0, z)), 0.82 if r0 > 0.14 else 1.0) for (i, r0, a, z, w, ph) in _b5]
+_bv2 = [(q, r, f) for (q, r, f) in _bd if r > 0.008]
+_ico = icosphere(1, 2) | smooth()
+air_bubbles = bubble_rim_many(join(icosphere(0.01, 1) | smooth() | move(0, 30, -5), [_ico | scale(r, r, r*f) | move(q[0], q[1], q[2]) for (q, r, f) in _bv2]))
+# Aire que se junta bajo la plancha: bolsas planas que crecen con el tiempo.
+_pk = _ss(3.0, 6.5, clk)
+air_pockets = bubble_sub(join(icosphere(0.01, 1) | move(0, 30, -5), [sphere(1.0, segs=32) | scale((0.6 + 1.4*rand(k, 81))*_pk, (0.5 + 1.0*rand(k, 82))*_pk, 0.22*_pk) | move(-12 + 24*rand(k, 83), -2.5 + 5*rand(k, 84), ZS - 0.62) for k in range(9) if _pk > 0.05]))
+
+# --- Luz: la que pasa por los huecos baja en haces fríos; contraluz turquesa desde atrás y relleno verde muy bajo.
+# Haces: la luz de las canastillas del fondo baja en conos emisivos casi transparentes, seis capas anidadas (las dos
+# de fuera más tenues) para que el borde se desvanezca; quedan detrás de las columnas de burbujas y respiran apenas con las ondas de la superficie.
+def _cn(x, y, k, f) = cone(5.2*f + 0.2*sin(1.3*clk + k), 1.9*f, ZS - 2.4, segs=48) | move(x, y, ZS/2 - 1.2)
+_bk = [(_holes[k][0], _holes[k][1], k) for k in (2, 5, 8)]
+shafts = shaft_glow(join(_cn(-18.0, 17.0, 2, 0.62), [_cn(x, y, k, f) for (x, y, k) in _bk for f in (0.62, 0.46, 0.32, 0.2) if k > 2 or f < 0.6]), 0.06)
+shaft_edges = join(_cn(-18.0, 17.0, 2, 1.0), [_cn(x, y, k, f) for (x, y, k) in _bk for f in (1.0, 0.8) if k > 2 or f < 0.9]) | mat("light_shaft_edge", color="#dff8ff", emissive="#bfefff", emission=0.6, alpha=0.022)
+backdrop = box(220, 0.1, 80) | move(0, 60, 10) | mat("backdrop", color="#ffffff", texture="@tex/water.png", tscale=120, emissive="#ffffff", emission=0.45)
+# La luz directa no cruza la superficie del agua: tres tiras de luz justo bajo cada fila de canastillas (tres y no
+# nueve lámparas, para que cada muestra cueste menos).
+light("area", at=[(0, y, ZS - 1.0) for y in (-17.0, 0.0, 17.0)], dir=(0, 0, -1), power=2100, size=(42, 4), color="#e8fbff")
+light("area", at=(4, 40, 14), look=(0, 0, 8), power=9000, size=(30, 8), color="#7fe0ff")
+light("area", at=(-16, -26, 4), look=(0, 0, 6), power=2200, size=(8, 8), color="#bfffe8")
+world(top="#0f4a43", horizon="#0a3330", bottom="#03100d", strength=0.5, fog=0.045, fog_color="#0b3a36")
+
+# --- Cámara: arranca junto al difusor quieto, sube con las columnas de burbujas y termina entre las raíces.
+_k = _ss(0, 1, u)
+_camD = [(-7.5, -13.5, 1.6), (-5.8, -13.8, 2.8), (-3.0, -14.0, 8.0), (-0.5, -15.0, 12.6), (1.0, -15.5, 15.0)]
+_lookD = [(-1.5, 0, 4.2), (-1.0, 0, 5.0), (-0.5, 0, 8.6), (0.0, 1.0, 13.6), (0.3, 1.5, 16.4)]
+_camM = [(-5.0, -17.0, 4.6), (-4.0, -17.5, 5.4), (-2.0, -18.5, 8.6), (0.0, -19.0, 11.8), (1.0, -19.5, 13.4)]
+_lookM = [(-1.0, 0, 5.4), (-0.8, 0, 6.2), (-0.4, 0, 9.4), (0.0, 1.0, 12.6), (0.2, 1.5, 14.2)]
+_cam = follow(_camM if MOBILE else _camD, _k)[0]
+_look = follow(_lookM if MOBILE else _lookD, _k)[0]
+_fd = sqrt((_cam[0] - _look[0])**2 + (_cam[1] - _look[1])**2 + (_cam[2] - _look[2])**2)
+camera(_cam, _look, fov=44 if MOBILE else 34, aperture=0.08, focus=_fd)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=192, fps=24, tonemap="aces", bloom=0.3, bounces=7, exposure=0)

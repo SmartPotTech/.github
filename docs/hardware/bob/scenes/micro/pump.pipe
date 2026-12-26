@@ -1,0 +1,153 @@
+# La bomba arranca: el relé cierra, el rodete pasa de quieto a girar, la solución sube por la boquilla, llena la
+# manguera y entra con fuerza en el empalme que la lleva a la válvula.
+# @hero water_body
+# Escala: 1 unidad = 10 mm. Voluta de unos 65 mm; rodete de Ø40 mm; bomba sumergible de 12 V y 240 L/h.
+# Cámara lenta: el rodete y el agua van unas 25 veces más despacio que en la realidad (a 240 L/h el agua corre a
+# unos 0,8 m/s por la manguera de 10 mm de paso).
+T0 = 0.0
+MOBILE = 0
+DUR = 8.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _ss(a, b, x) = clamp((x-a)/(b-a), 0, 1)**2*(3-2*clamp((x-a)/(b-a), 0, 1))
+# Arranque: quieto hasta 1,4 s, acelera con una rampa suave hasta 3,6 s y sigue a velocidad constante.
+# El ángulo es la integral exacta de la rampa, así que el giro nunca salta.
+TA = 1.4
+TB = 3.6
+WMAX = 620.0
+_sa = clamp((clk-TA)/(TB-TA), 0, 1)
+SPIN = WMAX*(TB-TA)*(_sa**3 - 0.5*_sa**4) + WMAX*max(0.0, clk-TB)
+OMEGA = WMAX*_sa**2*(3-2*_sa)
+# @use parts/actuators/water_fx.pipe
+# @use parts/actuators/water_pump_impeller.pipe
+
+# --- Recorrido del agua: sube por la boquilla, recorre la manguera de PE y entra en el empalme hacia la válvula.
+_hp = [(2.77, -0.3, 5.0), (2.77, -0.3, 6.6), (2.70, -0.3, 7.6), (2.35, -0.3, 8.5), (1.7, -0.3, 9.2), (0.8, -0.3, 9.6), (-0.6, -0.3, 9.85), (-3.0, -0.3, 9.95), (-7.0, -0.3, 10.0)]
+_hpath = spline(_hp, 10)
+_wpath = spline(_hp + [(-11.0, -0.3, 10.0), (-18.0, -0.3, 10.0)], 10)
+# Largo del recorrido completo y de la manguera (medidos sobre la curva).
+LW = 24.35
+LH = 13.35
+def _wp(s) = follow(_wpath, clamp(s/LW, 0, 1))[0]
+# Frente del agua: avanza con las vueltas del rodete, así que arranca despacio con la rampa y luego corre parejo;
+# llega al empalme a los 5,9 s y sale de cuadro hacia la válvula a los 6,7 s.
+ARC = 0.00636*SPIN
+_hcut = box(16, 3, 16) | move(0, -1.8, 6.0)
+_wcut = box(44, 3, 16) | move(-8, -1.8, 6.0)
+# Nariz del frente: medio casquete de 4,5 mm que cierra el chorro.
+NL = 0.45
+# Antes de que el agua asome (ARC pequeño) el chorro no se dibuja; _AF solo evita un tubo vacío.
+_AF = max(ARC, NL + 0.4)
+_nb = int(clamp((_AF - NL)/0.15, 3, 160))
+_ws = [(_AF - NL)*j/_nb for j in range(_nb + 1)] + [_AF - NL + NL*k/7 for k in range(1, 8)]
+_wr = [0.515 for j in range(_nb + 1)] + [0.515*sqrt(max(0.03, 1 - (k/7.0)**2)) for k in range(1, 8)]
+
+# --- Agua que llena la voluta y el canal de salida, cortada en el mismo plano que la carcasa, más el chorro que
+# avanza por la manguera (cortado por el plano de la manguera). Agua limpia, lisa y apenas celeste: se distingue
+# del tramo de manguera todavía vacío sin verse lechosa.
+_wv = [_pz(_rv(a) - 0.01, a) for a in _as]
+_vol = extrude2d(_wv, z0=-0.37, z1=1.0) | rot(90,0,0) | add(box(1.02, 1.38, 4.75, z0=0.2) | move(2.77, -0.31, 0)) | add(cyl(0.5, 0.45, z0=4.9, segs=64) | move(2.77, -0.3, 0) | cut(box(2, 2, 2, z0=4.5) | move(2.77, -1.8, 0)))
+_front = tube([_wp(s) for s in _ws], r=_wr, segs=48) | cut(_wcut)
+def _wm(p) = p | smooth(40) | mat("pump_water", color="#d4f3ff", depth=4.0, transmission=1, ior=1.33, roughness=0.0)
+water_body = _wm(_vol | add(_front)) if ARC > NL + 0.3 else _wm(_vol)
+
+# --- Manguera de PE de 13 mm que sale de la brida, en corte por el mismo plano que la boquilla; por dentro se ve
+# su pared oscura con textura, para que el agua se lea clara y profunda contra ella.
+hose = tube(_hpath, r=0.66, segs=48) | cut(tube(_hpath, r=0.52, segs=48)) | cut(_hcut) | smooth(40) | mat("hose_pe", color="#5b7168", roughness=0.4, clearcoat=0.35, rough_var=0.3, wear=0.25, shader="noise", color2="#3f554c", scale=0.5, bump=1)
+hose_cut = tube(_hpath, r=0.66, segs=48) | cut(tube(_hpath, r=0.52, segs=48)) | intersect(box(16, 0.03, 16) | move(0, -0.3, 6.0)) | move(0, -0.012, 0) | mat("cut_leaf3", color="#067A52", roughness=0.5)
+
+# --- Empalme al final de la manguera: abrazadera de acero, cuerpo con tuerca y el tubo que sigue hacia la válvula.
+_fcut = box(30, 3, 6) | move(-10, -1.8, 10.0)
+_fit = cyl(0.80, 1.3, axis="x", segs=64) | move(-7.55, -0.3, 10.0) | add(polygon(6, 1.02, 0.7) | rot(0, 90, 0) | move(-8.55, -0.3, 10.0)) | add(cyl(0.80, 0.8, axis="x", segs=64) | move(-9.3, -0.3, 10.0)) | cut(cyl(0.52, 4.0, axis="x", segs=64) | move(-8.4, -0.3, 10.0))
+fitting = _fit | cut(_fcut) | smooth(35) | mat("fitting_pvc", color="#24493c", roughness=0.32, clearcoat=0.6, rough_var=0.2)
+_line = cyl(0.70, 9.0, axis="x", segs=64) | move(-14.2, -0.3, 10.0) | cut(cyl(0.52, 10.0, axis="x", segs=64) | move(-14.2, -0.3, 10.0))
+valve_line = _line | cut(_fcut) | smooth(35) | mat("pvc_line", color="#56695f", roughness=0.45, rough_var=0.3, wear=0.3, shader="noise", color2="#3d5048", scale=0.5, bump=1)
+fitting_cut = join(_fit | intersect(box(30, 0.03, 6) | move(-10, -0.3, 10.0)), [_line | intersect(box(30, 0.03, 6) | move(-10, -0.3, 10.0))]) | move(0, -0.012, 0) | mat("cut_leaf4", color="#067A52", roughness=0.5)
+clamp_band = cyl(0.71, 0.28, axis="x", segs=64) | move(-6.4, -0.3, 10.0) | cut(cyl(0.655, 0.4, axis="x", segs=64) | move(-6.4, -0.3, 10.0)) | cut(_fcut) | mat("clamp_steel", color="#a3aeaa", metallic=1, roughness=0.32)
+
+# --- Luz sobre el plato del rodete: la luz que atraviesa el agua agitada deja manchas suaves que giran despacio.
+caustics = cyl(1.93, 0.01, axis="y", segs=96) | move(0, 0.112, 0) | rot(0, -0.25*SPIN - 20*clk, 0) | mat("caustic_soft", color="#2f7d66", color2="#6cc9b0", shader="voronoi", scale=2.6, lit=1, roughness=0.3, alpha=0.6)
+
+# --- Burbujas finas arrastradas: entran por el ojo, corren entre los álabes, rodean la voluta y suben por la boquilla.
+# El avance se mide en vueltas del rodete, así que todo se detiene cuando el rodete está quieto.
+REV = SPIN/360
+G1 = 0.8
+G2 = 1.3
+G3 = 1.6
+GL = G1 + G2 + G3
+def _g(i) = (REV + rand(i, 1)*GL) % GL
+def _a0(i) = 2*pi*int(6*rand(i, 2))/6 + pi/6
+def _ae(i) = _a0(i) + _th(2.02) + 2*pi*(REV - _g(i) + G1)
+def _aend(i) = 2*pi*ceil((_ae(i) + 0.6)/(2*pi))
+def _yb(i) = -0.12 - 0.26*rand(i, 3)
+def _p1(i, q) = ((0.5 + 1.52*q)*cos(_a0(i) + _th(0.62 + 1.4*q) + radians(SPIN)), _yb(i), (0.5 + 1.52*q)*sin(_a0(i) + _th(0.62 + 1.4*q) + radians(SPIN)))
+def _ra(i, a) = lerp(2.06, _rv(a % (2*pi)) - 0.22 - 0.25*rand(i, 4), clamp((a - _ae(i))/1.2, 0, 1))
+def _p2(i, q) = (_ra(i, lerp(_ae(i), _aend(i), q))*cos(lerp(_ae(i), _aend(i), q)), _yb(i), _ra(i, lerp(_ae(i), _aend(i), q))*sin(lerp(_ae(i), _aend(i), q)))
+def _p3(i, q) = (lerp(_ra(i, _aend(i)), 2.77 + 0.28*(rand(i, 5) - 0.5), _ss(0, 0.2, q)), -0.3 + 0.2*(rand(i, 3) - 0.5), 4.8*min(q, 0.62)/0.62)
+def _pos(i) = _p1(i, _g(i)/G1) if _g(i) < G1 else (_p2(i, (_g(i) - G1)/G2) if _g(i) < G1 + G2 else _p3(i, (_g(i) - G1 - G2)/G3))
+# Al llegar a la brida se apagan: desde ahí las lleva la corriente de la manguera.
+def _rb(i) = (0.05 + 0.07*rand(i, 6)**2)*_ss(0, 0.12, _g(i))*(1 - _ss(G1 + G2 + 0.5*G3, G1 + G2 + 0.62*G3, _g(i)))
+# Burbujas de la manguera: viajan con el agua (a la velocidad del frente) y solo existen detrás de él.
+def _hs(i) = (LW*rand(i, 41) + ARC) % LW
+def _tg(s) = (_wp(s + 0.05)[0] - _wp(s)[0], _wp(s + 0.05)[2] - _wp(s)[2])
+def _nr(s) = (-_tg(s)[1]/sqrt(_tg(s)[0]**2 + _tg(s)[1]**2 + 1e-9), _tg(s)[0]/sqrt(_tg(s)[0]**2 + _tg(s)[1]**2 + 1e-9))
+def _dy(i) = 0.08 + 0.26*rand(i, 42)
+def _off(i) = (2*rand(i, 43) - 1)*sqrt(max(0.0, 0.40**2 - _dy(i)**2))
+def _hq(i, s) = (_wp(s)[0] + _off(i)*_nr(s)[0], -0.3 + _dy(i), _wp(s)[2] + _off(i)*_nr(s)[1])
+_hb = [i for i in range(30) if _hs(i) > 0.3 and _hs(i) < ARC - 0.6]
+# Espuma del frente: el chorro que entra en la manguera vacía arrastra aire; un racimo de burbujas tiembla tras la nariz.
+_fb = [i for i in range(14) if ARC > 1.2]
+def _fs(i) = ARC - 0.15 - 0.55*rand(i, 51)**1.5 + 0.04*sin(11*clk + 3*i)
+flow_bubbles = bubble_lit(join(icosphere(0.01, 2) | move(0, 0.3, -2.9), [icosphere(_rb(i), 3) | move(_pos(i)[0], _pos(i)[1], _pos(i)[2]) for i in range(34) if _rb(i) > 0.008] + [icosphere(0.035 + 0.05*rand(i, 44)**2, 3) | move(_hq(i, _hs(i))[0], _hq(i, _hs(i))[1], _hq(i, _hs(i))[2]) for i in _hb] + [icosphere(0.022 + 0.035*rand(i, 52), 2) | move(_hq(i + 40, _fs(i))[0], _hq(i + 40, _fs(i))[1], _hq(i + 40, _fs(i))[2]) for i in _fb]))
+
+# --- Estrías de flujo: en la boquilla suben y en la manguera corren algo más rápido que el frente (el centro del
+# chorro va más deprisa que la media) y se pierden en la espuma; se alargan con la velocidad del rodete.
+SL = 0.12 + 0.5*OMEGA/WMAX
+def _ss2(i) = (LW*rand(i, 61) + 1.25*ARC) % LW
+_hst = [i for i in range(26) if OMEGA > 0.15*WMAX and _ss2(i) > 0.3 and _ss2(i) + SL < ARC - 0.6]
+def _nz(i) = 0.3 + (4.4*rand(i, 71) + 0.7*ARC) % 4.4
+_nst = [i for i in range(14) if OMEGA > 0.15*WMAX]
+flow_streaks = flow_glow(join(tube([(-3, 0.3, -2.9), (-2.9, 0.3, -2.9)], r=[0.004, 0.004], segs=4), [tube([_hq(i + 60, _ss2(i)), _hq(i + 60, _ss2(i) + 0.5*SL), _hq(i + 60, _ss2(i) + SL)], r=[0.003, 0.011, 0.003], segs=5) for i in _hst] + [tube([(2.77 + 0.8*(rand(i, 72) - 0.5), -0.92 + 0.55*rand(i, 73), _nz(i)), (2.77 + 0.8*(rand(i, 72) - 0.5), -0.92 + 0.55*rand(i, 73), _nz(i) + 0.4*SL), (2.77 + 0.8*(rand(i, 72) - 0.5), -0.92 + 0.55*rand(i, 73), _nz(i) + 0.8*SL)], r=[0.003, 0.012, 0.003], segs=5) for i in _nst]), 0.5)
+
+# --- Entorno: detrás de la bomba, el panel de estudio con el degradado de marca; nunca un fondo negro.
+backdrop = water_backdrop(box(90, 0.2, 60) | move(-4, 16, 6), 90, 0.9)
+
+# --- Luz: clave cálida arriba a la izquierda, relleno frontal suave que entra en la voluta, contraluz frío desde
+# atrás y recorte bajo a la derecha; dos luces más para el empalme, donde termina la toma.
+light("area", at=(-6.5, -7.5, 8.0), look=(0.8, 0, 1.2), power=1500, size=(3, 5), color="#fff1e0")
+light("area", at=(-2.5, -9.5, 0.5), look=(0.6, 0, 0.8), power=520, size=(3, 3), color="#e6fbff")
+light("area", at=(4.0, 6.0, 7.5), look=(1.0, 0, 2.0), power=900, size=(4, 1.5), color="#8fdcff")
+light("area", at=(8.0, -5.0, -1.5), look=(1.2, 0, 0.5), power=600, size=(1.2, 4), color="#bfefff")
+light("area", at=(7.5, -7.5, 6.5), look=(2.4, -0.3, 5.5), power=700, size=(2, 4), color="#fff6ea")
+light("area", at=(-3.5, -7.0, 14.0), look=(-7.5, -0.3, 10.0), power=700, size=(3, 2), color="#fff3e4")
+light("area", at=(-10.0, 5.0, 13.0), look=(-7.5, 0, 10.0), power=600, size=(4, 1.5), color="#8fdcff")
+# La luz no entra al agua desde fuera: una lámpara dentro del canal de salida, mirando a la pared del fondo, rebota
+# en ella y aclara el agua por detrás para que las burbujas se vean a contraluz.
+light("area", at=(2.77, -0.1, 2.7), dir=(0, 1, 0), power=60, size=(0.8, 3.6), color="#bfefff")
+# Fondo liso del canal de salida: tras el agua se ve una pared lisa y oscura, no la textura gastada de la carcasa.
+duct_back = box(1.0, 0.01, 4.7) | move(2.77, 0.386, 2.55) | mat("duct_back", color="#1d4a3c", roughness=0.25, clearcoat=0.6)
+world(top="#0f4a37", horizon="#0B3D2B", bottom="#06281C", strength=0.45, fog=0.008, fog_color="#0B3D2B")
+
+# --- Cámara: presenta el corte quieto y se acerca mientras el rodete arranca; luego sigue al frente del agua (con
+# aire por delante) por la boquilla, la curva y la manguera, rodándolo desde atrás y encima; al final se asienta
+# detrás del empalme, mirando a lo largo del tubo por donde el agua se va hacia la válvula, y queda quieta a los 7,4 s.
+def _lp(a, b, w) = (a[0] + (b[0] - a[0])*w, a[1] + (b[1] - a[1])*w, a[2] + (b[2] - a[2])*w)
+# En móvil la franja de texto (1280–1600 px) y la esquina superior izquierda (marca del acto) quedan sobre el fondo
+# oscuro: la voluta entra entera por encima de la franja y, en la persecución, la cámara mira un poco por debajo del
+# frente para que el agua quede en la mitad superior.
+MS = 1.3 if MOBILE else 1.0
+_C0 = (5.1, -24.4, -1.9) if MOBILE else (5.2, -12.6, 1.4)
+_L0 = (0.5, 0, -2.1) if MOBILE else (0.9, 0, 0.9)
+_C1 = (4.5, -20.6, -1.6) if MOBILE else (4.0, -10.4, 2.0)
+_L1 = (0.6, 0, -1.8) if MOBILE else (0.9, 0, 1.2)
+_L4 = (-9.0, -0.3, 8.9) if MOBILE else (-8.6, -0.3, 10.0)
+_C4 = _lp(_L4, (_L4[0] + 6.4*MS, _L4[1] - 4.9*MS, _L4[2] + 3.6*MS), 1.0)
+_w0 = _ss(0, 2.4, clk)
+_w1 = _ss(1.8, 3.4, clk)
+_w2 = _ss(5.8, 7.4, clk)
+_lf = _wp(ARC + (0.3 if MOBILE else 0.6))
+_of = _lp((2.6*MS, -10.0*MS, 0.8*MS), (6.4*MS, -4.9*MS, 3.6*MS), _ss(3.0, 6.6, clk))
+_look = _lp(_lp(_lp(_L0, _L1, _w0), (_lf[0], _lf[1], _lf[2] - (1.3 if MOBILE else 0.0)), _w1), _L4, _w2)
+_cam = _lp(_lp(_lp(_C0, _C1, _w0), (_lf[0] + _of[0], _lf[1] + _of[1], _lf[2] + _of[2]), _w1), _C4, _w2)
+camera(_cam, _look, fov=40 if MOBILE else 30, aperture=0.04, focus=sqrt((_cam[0]-_look[0])**2+(_cam[1]-_look[1])**2+(_cam[2]-_look[2])**2) - 0.9)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=192, fps=24, tonemap="aces", bloom=0.3, bounces=8, exposure=0, shutter=0.5)

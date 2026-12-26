@@ -1,0 +1,29 @@
+# Gotero de botón de 2 L/h con su microtubo de 4 mm y la estaca que lo sostiene sobre el sustrato.
+# Escala: 1 unidad = 1 mm. La boquilla de salida termina en z = DZ; el eje del gotero es el eje Z.
+DZ = 24.0  # @param
+# Fracción del microtubo ya llena de agua (0: vacío, 1: el agua llega al gotero).
+FILL = 1.0  # @param
+
+# Recorrido del microtubo: baja desde fuera de cuadro y entra por arriba en la espiga del gotero.
+_tp = spline([(-118.0, 30.0, 70.0), (-70.0, 20.0, 66.0), (-34.0, 10.0, 60.0), (-12.0, 3.0, 52.0), (0.0, 0.0, 45.0), (0.0, 0.0, DZ + 14.3)], 14)
+# Microtubo de PVC transparente (Ø4 × 2 mm): se ve el agua llegar por dentro.
+microtube = tube(_tp, r=2.0, segs=40) | cut(tube(_tp, r=1.0, segs=40)) | smooth(50) | mat("microtube_pvc", color="#eef7f3", transmission=1, ior=1.5, roughness=0.12, depth=40)
+# Columna de agua dentro del microtubo hasta el frente, con un menisco redondeado.
+_wp = [follow(_tp, 0.02 + (FILL - 0.02)*k/30)[0] for k in range(31)]
+microtube_water = tube(_wp, r=0.96, segs=24) | add(sphere(0.96, segs=24) | move(_wp[30][0], _wp[30][1], _wp[30][2])) | smooth(50) | mat("line_water", color="#6fd6e6", transmission=1, ior=1.33, roughness=0.0, depth=2.5)
+
+# Cuerpo del gotero: cono inferior negro con la boquilla, tapa verde (laberinto compensado dentro) y espiga de entrada.
+dripper_body = revolve([(0, DZ+0.9), (1.15, DZ+0.9), (1.15, DZ+2.2), (2.4, DZ+2.6), (7.6, DZ+4.4), (8.0, DZ+4.9), (8.0, DZ+8.6), (0, DZ+8.6)], segs=96) | cut(cyl(0.48, 12, segs=24) | move(0, 0, DZ)) | smooth(40) | mat("dripper_pe", color="#151b18", roughness=0.38, clearcoat=0.35, rough_var=0.3)
+nozzle = revolve([(0.48, DZ), (1.12, DZ), (1.18, DZ+0.08), (1.18, DZ+1.0), (0.48, DZ+1.0), (0.48, DZ)], segs=64) | smooth(40) | mat("nozzle_pe", color="#1d2420", roughness=0.3, clearcoat=0.5)
+dripper_cap = revolve([(0, DZ+8.5), (8.15, DZ+8.5), (8.25, DZ+9.2), (7.6, DZ+11.0), (5.0, DZ+12.0), (2.0, DZ+12.3), (0, DZ+12.3)], segs=96) | smooth(40) | mat("dripper_cap", color="#067A52", roughness=0.34, clearcoat=0.5, rough_var=0.25)
+cap_ribs = join(box(0.7, 2.6, 0.6) | rot(-14, 0, 0) | move(0, -6.6, DZ+10.3), [box(0.7, 2.6, 0.6) | rot(-14, 0, 0) | move(0, -6.6, DZ+10.3) | rot(0, 0, 45*k) for k in range(1, 8)]) | mat("cap_ribs", color="#056a47", roughness=0.4)
+barb = revolve([(0.5, DZ+12.0), (1.15, DZ+12.0), (1.15, DZ+13.0), (1.45, DZ+13.6), (1.05, DZ+15.2), (0.5, DZ+15.2), (0.5, DZ+12.0)], segs=48) | smooth(40) | mat("barb_pe", color="#056a47", roughness=0.34, clearcoat=0.5)
+# Estaca negra clavada en el sustrato con un brazo en C que abraza el gotero.
+stake = cyl(1.2, 60, z0=-30, segs=24) | move(12.5, 0, 0) | add(box(4.8, 2.0, 2.2) | move(10.0, 0, DZ+6.6)) | add(cone(1.2, 0.2, 4, segs=24) | rot(180, 0, 0) | move(12.5, 0, -31)) | smooth(40) | mat("stake_pp", color="#121614", roughness=0.5, rough_var=0.3)
+# @preview
+FILL = 0.6
+_lk = (0, 0, 30)
+camera((-40, -90, 50), _lk, fov=40)
+light("area", at=(-60, -40, 120), look=_lk, power=160000, size=(40, 40))
+light("area", at=(50, 80, 60), look=_lk, power=60000, size=(20, 40), color="#7fd0ff")
+render(size=(800, 800), spp=16, ground=false, tonemap="aces", exposure=0)

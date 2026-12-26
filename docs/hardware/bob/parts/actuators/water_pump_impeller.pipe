@@ -1,0 +1,49 @@
+# Bomba centrífuga seccionada: voluta en espiral, rodete cerrado de seis álabes curvos, imán y eje cerámico.
+# Escala: 1 unidad = 10 mm. El eje del rodete es Y y la cámara mira desde -Y; el giro visible es antihorario.
+SPIN = 0.0  # @param
+
+def _pz(r, a) = (r*cos(a), r*sin(a))
+def _rv(a) = 2.28 + 0.98*a/(2*pi)
+_as = [2*pi*i/96 for i in range(97)]
+_outer = extrude2d([_pz(_rv(a)+0.52, a) for a in _as], z0=-0.55, z1=1.0) | rot(90,0,0)
+_neck = box(1.95, 1.55, 4.9) | move(2.95, -0.22, 2.45) | bevel(all, 0.10)
+_cav = extrude2d([_pz(_rv(a), a) for a in _as], z0=-0.4, z1=2.4) | rot(90,0,0)
+_duct = box(1.04, 2.8, 6.4) | move(2.77, -1.0, 3.1)
+casing = _outer | add(_neck) | cut(_cav) | cut(_duct) | smooth(35) | mat("casing_plastic", color="#2a5e4c", roughness=0.34, clearcoat=0.6, rough_var=0.25, wear=0.15)
+
+# Cara de corte en verde de marca: marca la sección y dibuja la espiral.
+def _face(r0, r1) = sheet([[(_pz(_rv(a)+r, a)[0], -1.03, _pz(_rv(a)+r, a)[1]) for a in _as] for r in (r0, r1)], t=0.04)
+cut_face = _face(0.015, 0.17) | smooth() | mat("cut_leaf", color="#067A52", roughness=0.5)
+neck_face = join(box(0.17, 0.04, 4.1) | move(2.17, -1.03, 2.95), [box(0.17, 0.04, 5.0) | move(3.37, -1.03, 2.50)]) | mat("cut_leaf2", color="#067A52", roughness=0.5)
+gasket = tube([(_pz(_rv(a)+0.33, a)[0], -1.02, _pz(_rv(a)+0.33, a)[1]) for a in _as], r=0.065, segs=14) | smooth() | mat("gasket_rubber", color="#0a0f0d", roughness=0.5)
+
+# Tornillería de la tapa con arandelas.
+_sp = [(_pz(_rv(a)+0.36, a)[0], -1.07, _pz(_rv(a)+0.36, a)[1]) for a in [radians(d) for d in (35, 100, 165, 230, 295)]]
+washers = cyl(0.20, 0.07, axis="y", segs=48, at=_sp) | mat("washer_steel", color="#8d9b97", metallic=1, roughness=0.3)
+bolts = polygon(6, 0.135, 0.15) | rot(90,0,0) | bevel(all, 0.02) | move(0,-0.1,0) | move(_sp[0][0], -1.07, _sp[0][2]) | add(polygon(6, 0.135, 0.15) | rot(90,0,0) | bevel(all, 0.02) | move(0,-0.1,0), at=[_sp[i] for i in range(1,5)]) | mat("bolt_steel", color="#d5dedc", metallic=1, roughness=0.2)
+# Brida de salida con junta.
+outlet_flange = revolve([(0.53,0),(0.92,0),(0.98,0.07),(0.98,0.33),(0.90,0.40),(0.53,0.40),(0.53,0)], segs=72) | move(2.77,-0.30,4.9) | smooth() | mat("flange_plastic", color="#2a5a49", roughness=0.3, clearcoat=0.6)
+
+# Placa trasera con anillo de refuerzo detrás del rodete.
+back_ring = torus(2.12, 0.05, segs=128, rings=14) | rot(90,0,0) | move(0, 0.38, 0) | smooth() | mat("back_dark", color="#10271f", roughness=0.35, metallic=0.3)
+
+# Rodete: plato, álabes curvados hacia atrás, aro frontal translúcido, imán de anillo y cubo.
+disc = revolve([(0.0,0),(1.96,0),(2.02,0.05),(2.02,0.13),(1.96,0.18),(0,0.18)], segs=128) | rot(90,0,0) | move(0,0.30,0) | smooth() | mat("disc_plastic", color="#2f7d66", roughness=0.3, clearcoat=0.5)
+def _th(r) = -radians(78)*((r-0.62)/1.36)**1.15
+def _blade(k) = loft([[(cos(_th(r)+k*pi/3 + s*0.115/r)*r, y, sin(_th(r)+k*pi/3 + s*0.115/r)*r) for (s,y) in ((-1,0.12),(1,0.12),(1,-0.50),(-1,-0.50))] for r in [0.62+1.36*i/20 for i in range(21)]], closed=false)
+impeller = join(_blade(0), [_blade(k) for k in range(1,6)]) | rot(0,-SPIN,0) | smooth(30) | mat("blade_plastic", color="#DDF5EA", roughness=0.22, clearcoat=0.8)
+shroud = revolve([(1.20,-0.57),(2.0,-0.57),(2.02,-0.54),(1.96,-0.50),(1.20,-0.50),(1.20,-0.57)], segs=128) | rot(90,0,0) | rot(180,0,0) | smooth() | mat("shroud_pc", color="#bfeede", alpha=0.06, roughness=0.03, clearcoat=1.0)
+shroud_rim = join(torus(2.0, 0.035, segs=128, rings=12) | rot(90,0,0) | move(0,-0.54,0), [torus(1.2, 0.03, segs=96, rings=12) | rot(90,0,0) | move(0,-0.54,0)]) | smooth() | mat("shroud_edge", color="#9ff0cf", roughness=0.1, metallic=0.4)
+def _seg(k) = extrude2d([_pz(0.34, k*pi/4 + pi/4*i/6) for i in range(7)] + [_pz(0.62, k*pi/4 + pi/4*(6-i)/6) for i in range(7)], z0=0, z1=0.22) | rot(90,0,0) | move(0,0.11,0)
+magnet_n = join(_seg(0), [_seg(2), _seg(4), _seg(6)]) | rot(0,-SPIN,0) | mat("magnet_north", color="#D9734E", metallic=0.7, roughness=0.3)
+magnet_s = join(_seg(1), [_seg(3), _seg(5), _seg(7)]) | rot(0,-SPIN,0) | mat("magnet_south", color="#33433d", metallic=0.9, roughness=0.3)
+hub = revolve(spline([(0.34,0),(0.33,0.30),(0.27,0.52),(0.16,0.66),(0.0,0.72)],8) + [(0,0)], segs=96) | rot(90,0,0) | move(0,-0.11,0) | smooth() | mat("hub_plastic", color="#067A52", roughness=0.22, clearcoat=0.8)
+shaft = cyl(0.12, 1.1, axis="y", segs=48) | move(0,-0.55,0) | smooth() | mat("ceramic_shaft", color="#f6f3ea", roughness=0.12, clearcoat=0.9)
+# Muesca de referencia en el cubo para que el giro se lea.
+hub_mark = sphere(0.06) | move(0.0, -0.66, 0.24) | rot(0,-SPIN,0) | mat("mark_amber", color="#F2B632", emissive="#F2B632", emission=2)
+# @preview
+SPIN = 14
+camera((2.5,-12,2.5), (0.5,0,1.0), fov=34)
+light("area", at=(-5,-5,6), look=(0,0,0), power=1500, size=(2,5))
+light("area", at=(7,-2,2), look=(0,0,0), power=800, size=(1,5), color="#7fd0ff")
+render(size=(900,900), spp=24, ground=false, tonemap="aces", exposure=0)
