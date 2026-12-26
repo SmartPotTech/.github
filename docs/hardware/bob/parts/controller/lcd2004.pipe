@@ -1,0 +1,54 @@
+# Frente de la unidad SP-CTL con el LCD2004: tapa ABS, franja de marca, marco negro, panel STN azul y testigos.
+# Escala: 1 unidad = 10 mm. El centro del área activa queda en el origen; el frente mira hacia -Y y la cara de la tapa está en y = 0.
+# Panel real: 20 × 4 caracteres de 5 × 8 puntos (punto de 0,55 mm cada 0,60 mm, carácter cada 3,55 × 5,35 mm),
+# área activa de 70,4 × 20,8 mm y ventana de 78 × 28 mm. Las filas salen de display_layout.rs (ver _lcd_dots.pipe).
+LCD_CLK = 9  # @param
+LCD_T1 = 1.0  # @param
+LCD_T2 = 3.0  # @param
+MQTT_BLINK = 0  # @param
+# @use parts/controller/_lcd_dots.pipe
+# --- Estado de la pantalla: el cristal líquido tarda ~0,2 s en cambiar (respuesta del STN), así que cada cambio funde.
+_TAU = 0.22
+def _sm(x) = clamp(x,0,1)**2*(3-2*clamp(x,0,1))
+_k1 = _sm((LCD_CLK-LCD_T1)/_TAU)
+_k2 = _sm((LCD_CLK-LCD_T2)/_TAU)
+_ph = 0 if LCD_CLK < LCD_T1 else (1 if _k1 < 1 else (2 if LCD_CLK < LCD_T2 else (3 if _k2 < 1 else 4)))
+# Un punto escondido detrás de la tapa evita listas vacías.
+_nil = [(0,9.0)]
+_on = (LCD_S1+LCD_O1) if _ph == 0 else (LCD_S1 if _ph == 1 else ((LCD_S2+LCD_O2) if _ph == 2 else (LCD_S2 if _ph == 3 else LCD_S2+LCD_I2)))
+_in = LCD_I1 if _ph == 1 else (LCD_I2 if _ph == 3 else _nil)
+_out = LCD_O1 if _ph == 1 else (LCD_O2 if _ph == 3 else _nil)
+_off = (LCD_F1+LCD_I1) if _ph == 0 else (LCD_F1 if _ph == 1 else ((LCD_F2+LCD_I2) if _ph == 2 else (LCD_F2 if _ph == 3 else LCD_F2+LCD_O2)))
+_kf = _k1 if _ph == 1 else _k2
+_yd = -0.1205
+def _dots(pts) = box(0.055,0.002,0.055, at=[(x,_yd,z) if z < 5 else (x,3.0,z-8.4) for (x,z) in pts])
+# Brillo de cada estado del punto (el azul del fondo lo pone la textura del difusor).
+_E_ON = 1.55
+_E_OFF = 0.82
+lcd_dots_on = _dots(_on) | mat("lcd_dot_on", color="#dceeff", emissive="#eaf5ff", emission=_E_ON, roughness=0.18, clearcoat=1, wear=0)
+lcd_dots_in = _dots(_in) | mat("lcd_dot_in", color="#dceeff", emissive="#eaf5ff", emission=_E_OFF+(_E_ON-_E_OFF)*_kf, roughness=0.18, clearcoat=1, wear=0)
+lcd_dots_out = _dots(_out) | mat("lcd_dot_out", color="#dceeff", emissive="#eaf5ff", emission=_E_ON-(_E_ON-_E_OFF)*_kf, roughness=0.18, clearcoat=1, wear=0)
+lcd_cells = _dots(_off) | mat("lcd_cell", color="#0a2478", emissive="#1238b4", emission=_E_OFF, roughness=0.18, clearcoat=1, wear=0)
+# Difusor iluminado por los LED de borde, detrás del cristal: azul con un leve degradé hacia los extremos.
+lcd_backlight = box(8.3,0.02,3.3) | move(0,-0.11,0) | mat("lcd_backlight", color="#ffffff", texture="@tex/lcd_a.png", tscale=8, emissive="#ffffff", emission=1.0, roughness=0.15, clearcoat=1, wear=0)
+# Marco negro del módulo (acero pintado) con la ventana de 78 × 28 mm achaflanada.
+lcd_frame = box(9.8,0.26,4.0) | bevel(all,0.05,segs=3) | cut(box(7.8,1,2.8) | bevel(horizontal,0.04,segs=2)) | cut(box(8.04,0.2,3.04) | bevel(all,0.10,segs=3) | move(0,-0.17,0)) | move(0,-0.15,0) | mat("frame_black_steel", color="#0e1311", metallic=0.6, roughness=0.42, wear=0.05)
+# Tapa de la caja IP65 (ABS gris claro texturado), con la ventana del módulo y sus cuatro tornillos.
+unit_lid = box(20.2,1.4,15.2) | bevel(all,0.35,segs=5) | cut(box(9.6,3,3.8) | bevel(horizontal,0.06,segs=2) | move(0,0,-0.6)) | move(0,0.7,0.6) | mat("abs_grey", color="#d4d9d6", roughness=0.62, shader="noise", color2="#c9cfcb", scale=0.035, bump=0.25, wear=0.08)
+_sw = [(x,z) for x in (-4.65,4.65) for z in (-2.75,2.75)]
+lcd_screws = cyl(0.27,0.10,axis="y",segs=40,at=[(x,-0.04,z) for (x,z) in _sw]) | bevel(all,0.03,segs=2) | cut(box(0.34,0.10,0.06), at=[(x,-0.10,z) for (x,z) in _sw]) | cut(box(0.06,0.10,0.34), at=[(x,-0.10,z) for (x,z) in _sw]) | mat("screw_steel", color="#c7cdcc", metallic=1, roughness=0.3, aniso=0.5, brush="spun")
+brand_band = box(18.4,0.12,2.4) | bevel(horizontal,0.25,segs=5) | move(0,-0.05,6.0) | mat("brand_green", color="#067A52", roughness=0.35, clearcoat=0.5)
+brand_text = text3d("SMARTPOT", size=1.0, depth=0.05) | rot(90,0,0) | move(-4.9,-0.10,6.0) | mat("brand_ink", color="#F2F7F4", roughness=0.4)
+unit_text = text3d("CONTROL UNIT", size=0.42, depth=0.05) | rot(90,0,0) | move(6.4,-0.10,6.0) | mat("brand_ink2", color="#DDF5EA", roughness=0.4)
+# Testigos: lente abovedada sobre su LED (verde de marca; el de MQTT parpadea cuando hay tráfico).
+def _lens(x) = revolve([(0,-0.10),(0.14,-0.08),(0.22,0),(0.24,0.12),(0.24,0.5),(0,0.5)], segs=48) | rot(-90,0,0) | move(x,-0.12,-4.4) | smooth(50)
+led_power = _lens(-3) | mat("led_power", color="#9fffd0", emissive="#00B074", emission=2.4)
+led_wifi = _lens(0) | mat("led_wifi", color="#9fffd0", emissive="#00B074", emission=2.4)
+led_mqtt = _lens(3) | mat("led_mqtt", color="#9fffd0", emissive="#00B074", emission=0.6+2.6*MQTT_BLINK)
+led_labels = join(text3d("PWR", size=0.30, depth=0.04) | rot(90,0,0) | move(-3,0.01,-5.1), [text3d("WIFI", size=0.30, depth=0.04) | rot(90,0,0) | move(0,0.01,-5.1), text3d("MQTT", size=0.30, depth=0.04) | rot(90,0,0) | move(3,0.01,-5.1)]) | mat("label_ink", color="#26332d", roughness=0.6)
+# @preview
+light("area", at=(-5,-9,8), look=(0,0,0), power=500, size=4)
+light("area", at=(9,-5,2), look=(0,0,0), power=300, size=(1,5), color="#7fd0ff")
+world(top="#0B3D2B", horizon="#06281C", bottom="#020c08", strength=0.6)
+camera((-2,-14,2), (0,0,0.2), fov=32)
+render(size=(1200,800), spp=24, ground=false, tonemap="aces", bloom=0.25)

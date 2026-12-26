@@ -92,8 +92,8 @@ STILL_SPP = 96
 ASSUMED = {"macro": 20.0, "hero": 45.0}
 PNG_MB = 1.4  # tamaño típico de un cuadro final si aún no hay cuadros ni previews para medirlo
 SEGMENT_MB_S = 6.0  # MB por segundo de los tramos con rótulo casi sin pérdida (x264 crf 8, 4:4:4)
-TEXTURE_TOOL = {"lcd_a": "make_electronics.py", "lcd_b": "make_electronics.py", "lcd_c": "make_electronics.py"}
-TEXTURE_TOOL["controller"] = "make_electronics.py"
+# Texturas que genera make_electronics.py; el resto sale de make_textures.py
+TEXTURE_TOOL = {"controller": "make_electronics.py", "lcd_a": "make_electronics.py"}
 STOP = threading.Event()
 _lock = threading.Lock()
 

@@ -1,0 +1,191 @@
+# Interior de la unidad de control SP-CTL, acostada: X = ancho de la caja, Y = altura en la caja, Z = hacia la tapa.
+# Mismas posiciones que control_internals() del modelo general. Escala: 1 unidad = 10 mm.
+# Caja IP65 de ABS gris sin la tapa, placa de aluminio anodizado negro y el cableado real del prototipo:
+# 3 × BME280 por los canales 2, 3 y 4 del TCA9548A, bus I²C principal a GPIO21/22, relés en GPIO25/26/27/5.
+PULSE = 0.5  # @param
+RELAY_ON = 1  # @param
+WALL = "#D9DDDA"  # @param
+def _art(p, m) = p | mat(m, color="#ffffff", texture="@tex/controller.png", tscale=20, roughness=0.32, clearcoat=0.7)
+def _w(pts, r) = tube(spline(pts,8), r=r, segs=12) | smooth()
+# --- Caja: bandeja, paredes con cuatro pasos PG9 en la pared inferior y cordón de junta en el borde.
+ctl_tray = box(20,15,0.35,z0=-1.05) | mat("abs_plastic", color=WALL, roughness=0.55)
+ctl_walls = box(20.4,15.4,6.2,z0=-1.2) | bevel(vertical,0.8,segs=8) | cut(box(19.6,14.6,8) | bevel(vertical,0.6,segs=8) | move(0,0,2.9)) | cut(cyl(0.62,3,axis="y",segs=48), at=[(-6+4*k,-7.5,1.2) for k in range(4)]) | mat("abs_shell", color=WALL, roughness=0.5, shader="noise", color2="#d2d7d4", scale=0.05, bump=0.15)
+ctl_gasket = box(20.16,15.16,0.20,z0=4.92) | bevel(vertical,0.78,segs=8) | cut(box(19.84,14.84,1.0) | bevel(vertical,0.62,segs=8) | move(0,0,5.0)) | bevel(top_rim,0.07,segs=3) | mat("epdm_gasket", color="#1d2321", roughness=0.78)
+ctl_mount = box(60,46,0.2,z0=-1.42) | move(0,-6,0) | mat("mount_panel", color="#1e2724", roughness=0.82, shader="noise", color2="#232d29", scale=0.3)
+ctl_plate = box(17.4,12.4,0.2,z0=-0.55) | bevel(vertical,0.3,segs=4) | mat("plate", color="#1B1D1F", metallic=1, roughness=0.4, aniso=0.5, brush="linear")
+_st = cyl(0.22,0.5,z0=-0.4,segs=6)
+ctl_standoffs = _st | move(-7.3,3.8,0) | add(_st, at=[(-5.1,3.8,0),(-1.4,4.2,0),(5.4,4.2,0),(-1.4,-0.6,0),(5.4,-0.6,0),(-5.5,-5.2,0),(-6.9,-5.2,0),(-3.3,-5.1,0),(0.3,-5.1,0)]) | mat("brass")
+# Prensaestopas PG9 de poliamida: domo con inserto de goma por fuera y contratuerca hexagonal por dentro.
+_gx = [-6+4*k for k in range(4)]
+_dome = revolve([(0.30,0),(0.70,0),(0.72,0.06),(0.72,0.30),(0.63,0.52),(0.46,0.66),(0.30,0.70),(0.30,0)], segs=48) | rot(90,0,0)
+gland_nuts = join([cyl(0.80,0.40,axis="y",segs=6) | bevel(all,0.04) | move(x,-7.91,1.2) for x in _gx] + [cyl(0.80,0.30,axis="y",segs=6) | bevel(all,0.04) | move(x,-7.15,1.2) for x in _gx]) | mat("gland_pa", color="#2a302e", roughness=0.45)
+gland_domes = join([_dome | move(x,-8.10,1.2) for x in _gx]) | mat("gland_pa_dome", color="#2a302e", roughness=0.4, clearcoat=0.3)
+gland_threads = join([cyl(0.60,0.66,axis="y",segs=40) | move(x,-7.5,1.2) for x in _gx]) | mat("gland_thread", color="#323836", roughness=0.5)
+# Inserto de goma: un orificio en los pasos 0, 2 y 3, dos en el paso 1 (dos cables de sensor).
+gland_seals = join([cyl(0.30,0.12,axis="y",segs=40) | cut(cyl(0.225,1,axis="y",segs=32)) | move(x,-8.76,1.2) for x in (-6,2,6)] + [cyl(0.30,0.12,axis="y",segs=40) | cut(cyl(0.165,1,axis="y",segs=32), at=[(-0.16,0,0),(0.16,0,0)]) | move(-2,-8.76,1.2)]) | mat("seal_rubber", color="#121614", roughness=0.8)
+# --- Placas: el dibujo de pistas y serigrafía viene de una lámina única de 200 × 200 mm.
+esp_pcb = box(2.8,5.5,0.16,z0=0) | bevel(vertical,0.12,segs=4) | move(-6.2,1.4,0) | _art("esp_pcb")
+relay_pcb = box(7.5,5.5,0.16,z0=0) | bevel(vertical,0.12,segs=4) | move(2.0,1.8,0) | _art("relay_pcb")
+mux_pcb = box(2.1,3.0,0.16,z0=0) | bevel(vertical,0.1,segs=4) | move(-6.2,-4.0,0) | _art("mux_pcb")
+buck_pcb = box(4.3,2.1,0.16,z0=0) | bevel(vertical,0.1,segs=4) | move(-1.5,-4.4,0) | _art("buck_pcb")
+# Módulo del ESP32: blindaje estampado, antena impresa en meandro y pastillas laterales.
+esp_module = box(1.8,2.55,0.1,z0=0.16) | bevel(vertical,0.05,segs=3) | move(-6.2,2.55,0) | mat("module_mask", color="#0e1512", roughness=0.35, clearcoat=0.6)
+esp_shield = box(1.58,1.76,0.24,z0=0.26) | bevel(vertical,0.10,segs=5) | bevel(top_rim,0.05,segs=4) | cut(box(1.40,1.56,0.05) | bevel(vertical,0.12,segs=4), at=[(0,0,0.51)]) | move(-6.2,2.24,0) | mat("nickel_steel", color="#c4cbca", metallic=1, roughness=0.44, aniso=0.55, brush="linear")
+esp_label = text3d("ESP32", size=0.30, depth=0.012) | move(-6.2,2.52,0.482) | mat("ink", color="#1c2a24", roughness=0.7)
+esp_label2 = text3d("WROOM-32E", size=0.17, depth=0.012) | move(-6.2,2.12,0.482) | mat("ink2", color="#1c2a24", roughness=0.7)
+_ant = [(-0.72,0,0),(-0.72,0.42,0),(-0.48,0.42,0),(-0.48,0.08,0),(-0.24,0.08,0),(-0.24,0.42,0),(0,0.42,0),(0,0.08,0),(0.24,0.08,0),(0.24,0.42,0),(0.48,0.42,0),(0.48,0.08,0),(0.72,0.08,0),(0.72,0.42,0)]
+esp_antenna = tube(_ant, r=0.028, segs=8) | move(-6.2,3.28,0.268) | mat("antenna_copper", color="#e0a860", metallic=1, roughness=0.3, emissive="#00B074", emission=0.9*PULSE)
+esp_castellations = box(0.10,0.055,0.11,z0=0.158) | array(14,(0,0.127,0)) | move(-7.1,1.5,0) | add(box(0.10,0.055,0.11,z0=0.158) | array(14,(0,0.127,0)) | move(-5.3,1.5,0)) | mat("gold")
+_pin = box(0.064,0.064,1.15,z0=-0.42) | bevel(all,0.012)
+esp_pins = join(_pin | move(-7.35,-1.086,0), [_pin | move(-7.35+2.3*s,-1.086+0.254*k,0) for s in range(2) for k in range(19) if s+k > 0]) | mat("gold")
+_ph = box(0.25,0.254*19,0.25,z0=0.155) | bevel(all,0.03)
+esp_headers = join(_ph | move(-7.35,1.2,0), [_ph | move(-5.05,1.2,0)]) | mat("black_plastic", roughness=0.4)
+esp_usb = box(0.78,0.56,0.27,z0=0.16) | bevel(horizontal,0.09,segs=5) | cut(box(0.62,0.5,0.15) | bevel(horizontal,0.05,segs=3), at=[(0,-0.2,0.295)]) | move(-6.2,-1.2,0) | mat("usb_steel", roughness=0.25)
+_btn = box(0.34,0.34,0.16,z0=0.155) | bevel(vertical,0.03)
+esp_buttons = join(_btn | move(-6.92,-0.95,0), [_btn | move(-5.48,-0.95,0)]) | mat("button_steel", color="#b9c1c0", metallic=1, roughness=0.4)
+esp_caps = cyl(0.09,0.07,z0=0.31,segs=24,at=[(-6.92,-0.95,0),(-5.48,-0.95,0)]) | mat("btn_plastic", color="#17261F")
+# Encapsulado con patas dobladas y componentes pasivos.
+def _icbody(w,h) = box(w,h,0.16,z0=0.19) | bevel(all,0.025,segs=2)
+def _iclegs(w,h,n,p) = join(box(0.045,0.26,0.03) | move(p*(0-(n-1)/2),-(h/2+0.04),0.172), [box(0.045,0.26,0.03) | move(p*(k-(n-1)/2),s*(h/2+0.04),0.172) for k in range(n) for s in (-1,1) if k > 0 or s > 0])
+esp_bridge = _icbody(0.42,0.42) | move(-6.2,-0.35,0) | mat("chip_plastic", color="#151b19", roughness=0.45)
+esp_reg = _icbody(0.62,0.34) | move(-6.2,0.45,0) | mat("chip_plastic2", color="#151b19", roughness=0.45)
+esp_reglegs = _iclegs(0.62,0.34,3,0.22) | move(-6.2,0.45,0) | mat("tin", color="#d5dad8", metallic=1, roughness=0.3)
+_pp = [(-6.72,0.35),(-6.72,0.10),(-6.72,-0.15),(-5.70,0.35),(-5.70,0.10),(-5.70,-0.2),(-6.5,0.98),(-6.1,0.98),(-5.7,0.98)]
+_ppr = [_pp[i] for i in range(1,len(_pp))]
+smd_bodies = box(0.12,0.10,0.07,z0=0.158) | move(_pp[0][0],_pp[0][1],0) | add(box(0.12,0.10,0.07,z0=0.158), at=[(p[0],p[1],0) for p in _ppr]) | mat("smd_ceramic", color="#b58a5a", roughness=0.5)
+smd_ends = join(box(0.05,0.11,0.08,z0=0.157) | move(_pp[0][0]-0.08,_pp[0][1],0), [box(0.05,0.11,0.08,z0=0.157) | move(p[0]+s*0.08,p[1],0) for p in _pp for s in (-1,1) if p[1] != 0.35 or p[0] > -6.7 or s > 0]) | mat("tin2", color="#dfe4e2", metallic=1, roughness=0.28)
+esp_led = box(0.12,0.08,0.06,z0=0.158) | move(-5.75,-0.55,0) | mat("led_red", color="#ff6a50", emissive="#D64545", emission=5)
+# Pistas del bus I²C del DevKit (GPIO21 = SDA, GPIO22 = SCL) desde los pines hasta las pastillas del módulo.
+def _trk(pts, w) = tube([(p[0],p[1],0.163) for p in pts], r=w, segs=6) | scale(1,1,0.25)
+_T21 = [(-5.05,2.216),(-5.17,2.216),(-5.24,2.262),(-5.3,2.262)]
+_T22 = [(-5.05,2.978),(-5.14,2.978),(-5.22,3.024),(-5.3,3.024)]
+_T25 = [(-7.1,1.881),(-7.2,1.881),(-7.28,1.454),(-7.35,1.454)]
+esp_i2c_traces = join(_trk(_T21,0.022), [_trk(_T22,0.022), _trk(_T25,0.022)]) | mat("esp_trace", color="#2f4a3f", metallic=0.4, roughness=0.3, clearcoat=0.7)
+# --- Relés SRD de 5 V, optoacopladores, borneras y diodos indicadores.
+_rx = [-0.5+1.75*k for k in range(4)]
+_rxr = [_rx[1],_rx[2],_rx[3]]
+_rb = box(1.52,1.92,1.52,z0=0.17) | bevel(all,0.07,segs=3)
+relay_blocks = _rb | move(_rx[0],2.6,0) | add(_rb, at=[(x,2.6,0) for x in _rxr]) | mat("relay_plastic", color="#1c62c4", roughness=0.28, clearcoat=0.5)
+relay_marks = join(text3d("10A 250VAC", size=0.15, depth=0.012) | move(_rx[0],2.95,1.688), [text3d("10A 250VAC", size=0.15, depth=0.012) | move(x,2.95,1.688) for x in _rxr] + [text3d("5VDC", size=0.24, depth=0.012) | move(x,2.45,1.688) for x in _rx]) | mat("relay_ink", color="#e9f2ff", roughness=0.6)
+opto = _icbody(0.46,0.62) | move(_rx[0],0.95,0) | add(_icbody(0.46,0.62), at=[(x,0.95,0) for x in _rxr]) | mat("opto_plastic", color="#e8ebe6", roughness=0.4)
+opto_legs = join(_iclegs(0.46,0.62,2,0.25) | move(_rx[0],0.95,0), [_iclegs(0.46,0.62,2,0.25) | move(x,0.95,0) for x in _rxr]) | mat("tin3", color="#d5dad8", metallic=1, roughness=0.3)
+_tb = box(1.55,0.95,1.0,z0=0.155) | bevel(top_rim,0.12,segs=3) | cut(cyl(0.19,0.5,segs=32), at=[(-0.5,0,1.1),(0,0,1.1),(0.5,0,1.1)]) | cut(box(0.36,0.5,0.42) | bevel(all,0.05), at=[(-0.5,-0.45,0.55),(0,-0.45,0.55),(0.5,-0.45,0.55)])
+terminals = _tb | move(_rx[0],-0.1,0) | add(_tb, at=[(x,-0.1,0) for x in _rxr]) | mat("terminal_plastic", color="#0a8f5e", roughness=0.35)
+_sc = cyl(0.165,0.2,z0=0.86,segs=32) | cut(box(0.4,0.05,0.12) | rot(0,0,25), at=[(0,0,1.05)])
+screws = join(_sc | move(_rx[0]-0.5,-0.1,0), [_sc | move(x+d,-0.1,0) for x in _rx for d in (-0.5,0,0.5) if x != _rx[0] or d > -0.5]) | mat("screw_steel", roughness=0.25)
+relay_leds = box(0.12,0.08,0.07,z0=0.158) | move(_rx[0],3.95,0) | mat("led_on", color="#8effc0", emissive="#00B074", emission=0.4+14*RELAY_ON)
+relay_leds_off = box(0.12,0.08,0.07,z0=0.158) | move(_rx[1],3.95,0) | add(box(0.12,0.08,0.07,z0=0.158), at=[(_rx[2],3.95,0),(_rx[3],3.95,0)]) | mat("led_off", color="#8effc0", emissive="#00B074", emission=0.4)
+# Cabecera de entrada del módulo de relés: GND · IN1 · IN2 · IN3 · IN4 · VCC.
+_rh = [(1.365+0.254*k, 4.46) for k in range(6)]
+relay_header = box(0.254*6,0.25,0.25,z0=0.155) | bevel(all,0.03) | move(2.0,4.46,0) | mat("black_plastic_rh", roughness=0.4)
+relay_header_pins = join(_pin | move(_rh[0][0],_rh[0][1],0), [_pin | move(p[0],p[1],0) for p in [_rh[k] for k in range(1,6)]]) | mat("gold_rh", color="#e2b85c", metallic=1, roughness=0.25)
+# --- Multiplexor I²C (bus a la izquierda, canales a la derecha), reductor de 5 V y fuente de 12 V.
+mux_ic = _icbody(0.78,0.44) | move(-6.2,-4.0,0) | mat("chip_plastic3", color="#151b19", roughness=0.45)
+mux_legs = _iclegs(0.78,0.44,12,0.065) | move(-6.2,-4.0,0) | mat("tin4", color="#d5dad8", metallic=1, roughness=0.3)
+_mlx = -7.1
+_mrx = -5.3
+def _my(k) = -2.735-0.23*k
+mux_headers = join(box(0.25,0.23*12,0.25,z0=0.155) | bevel(all,0.03) | move(_mlx,-4.0,0), [box(0.25,0.23*12,0.25,z0=0.155) | bevel(all,0.03) | move(_mrx,-4.0,0)]) | mat("black_plastic_mux", roughness=0.4)
+mux_pins = join(_pin | move(_mlx,_my(0),0), [_pin | move(x,_my(k),0) for x in (_mlx,_mrx) for k in range(12) if x != _mlx or k > 0]) | mat("gold_mux", color="#e2b85c", metallic=1, roughness=0.25)
+# Pistas del canal 2 hasta el chip y del chip al bus principal (SDA/SCL), sobre la máscara azul.
+_TSD2 = [(-5.3,_my(0)),(-5.65,_my(0)),(-5.9725,-3.06),(-5.9725,-3.74)]
+_TSC2 = [(-5.3,_my(1)),(-5.52,_my(1)),(-5.9075,-3.35),(-5.9075,-3.74)]
+_TSDA = [(-6.5575,-4.26),(-6.5575,-4.40),(-6.75,-4.40),(-6.75,-3.37),(-6.925,_my(2)),(-7.1,_my(2))]
+_TSCL = [(-6.4925,-4.26),(-6.4925,-4.55),(-6.95,-4.55),(-6.95,_my(3)),(-7.1,_my(3))]
+mux_traces = join(_trk(_TSD2,0.02), [_trk(_TSC2,0.02), _trk(_TSDA,0.02), _trk(_TSCL,0.02)]) | mat("mux_trace", color="#2a62c4", metallic=0.4, roughness=0.3, clearcoat=0.8)
+buck_coil = box(1.15,1.15,0.62,z0=0.158) | bevel(vertical,0.28,segs=6) | bevel(top_rim,0.08,segs=3) | move(-2.2,-4.5,0) | mat("ferrite", color="#3a4340", roughness=0.6)
+_cap = cyl(0.4,1.0,z0=0.158,segs=48) | bevel(top_rim,0.05,segs=3)
+buck_caps = join(_cap | move(-0.2,-4.5,0), [_cap | move(-3.25,-4.0,0)]) | mat("cap_aluminum", roughness=0.35)
+_hex = cyl(0.17,2,segs=6)
+psu = box(5.8,3.4,2.9,z0=-0.35) | bevel(all,0.06) | cut(_hex, at=[(-2.2+0.44*i+0.22*(j%2),-1.15+0.38*j,2.6) for i in range(11) for j in range(7)]) | move(5.2,-4.0,0) | mat("psu_aluminum", color="#c4ccc9", roughness=0.38)
+psu_core = box(5.4,3.0,0.6,z0=1.05) | move(5.2,-4.0,0) | mat("psu_core", color="#26332d", roughness=0.7)
+# Regleta de la fuente en su cara izquierda (L · N · ⏚ · V− · V+).
+_py = [-5.2+0.6*k for k in range(5)]
+psu_strip = box(0.55,3.2,0.9,z0=-0.35) | bevel(top_rim,0.05) | cut(box(0.4,0.48,0.5), at=[(-0.05,y+4.0,0.55) for y in _py]) | move(2.05,-4.0,0) | mat("psu_strip", color="#141917", roughness=0.5)
+psu_screws = cyl(0.14,0.12,z0=0.50,segs=24,at=[(1.98,y,0) for y in _py]) | mat("screw_steel2", color="#c9ced0", metallic=1, roughness=0.3)
+# Conectores de palanca de 5 vías: reparto de 5 V (arriba) y de GND (abajo) para los sensores y el ESP32.
+_lev = box(1.79,1.86,0.85,z0=-0.35) | bevel(all,0.08,segs=2)
+lever_bodies = join(_lev | move(-8.7,-6.1,0), [_lev | move(-8.7,-4.0,0)]) | mat("lever_body", color="#e6e9e7", roughness=0.4, clearcoat=0.4)
+lever_tabs = join([box(1.2,0.26,0.16,z0=0.44) | bevel(all,0.05) | rot(0,-8,0) | move(-8.95,c-0.744+0.372*k,0) for c in (-6.1,-4.0) for k in range(5)]) | mat("lever_tab", color="#D9734E", roughness=0.42)
+# --- Cableado. Puntos de llegada: parte superior de cada conector Dupont (z = 1,02) o entrada de borne.
+_dup = box(0.25,0.25,0.62,z0=0.40) | bevel(vertical,0.03)
+def _dp(x,y) = (x,y,1.02)
+_mux_used = [(_mlx,_my(k)) for k in range(4)] + [(_mrx,_my(k)) for k in range(6)]
+_esp_used = [(-5.05,2.216),(-5.05,2.978),(-7.35,3.486),(-7.35,0.184),(-7.35,1.454),(-7.35,1.200),(-7.35,0.946),(-5.05,1.200),(-7.35,-1.086)]
+dupont = join(_dup | move(_mux_used[0][0],_mux_used[0][1],0), [_dup | move(p[0],p[1],0) for p in [_mux_used[k] for k in range(1,len(_mux_used))] + _esp_used + [_rh[k] for k in range(6)]]) | mat("dupont_black", color="#101513", roughness=0.42)
+# Cables de sensor (4 hilos con funda gris): el del canal 2 entra por el paso 0; los de los canales 3 y 4 por el paso 1.
+_C2 = [(-6.7,-15.5,-0.98),(-6.4,-12.0,-0.98),(-6.1,-10.0,-0.75),(-6.02,-9.25,0.55),(-6.0,-8.9,1.2),(-6.0,-7.5,1.2),(-6.0,-6.95,1.15),(-5.98,-6.55,0.55),(-5.94,-6.25,0.0),(-5.9,-6.02,-0.12)]
+_C3 = [(-2.6,-15.5,-1.04),(-2.3,-12.5,-1.04),(-2.2,-10.2,-0.80),(-2.17,-9.3,0.55),(-2.16,-8.9,1.2),(-2.16,-7.5,1.2),(-2.2,-6.9,1.05),(-2.6,-6.4,0.15),(-3.4,-6.0,-0.18),(-4.3,-5.7,-0.18)]
+_C4 = [(-1.2,-15.5,-1.04),(-1.6,-12.5,-1.04),(-1.8,-10.2,-0.80),(-1.83,-9.3,0.55),(-1.84,-8.9,1.2),(-1.84,-7.5,1.2),(-1.88,-6.9,1.05),(-2.3,-6.2,0.15),(-3.2,-5.55,-0.18),(-4.3,-5.3,-0.18)]
+sensor_cable = _w(_C2, 0.22) | mat("cable_grey", color="#9aa39f", roughness=0.55)
+sensor_cables_b = join(_w(_C3, 0.16), [_w(_C4, 0.16)]) | mat("cable_grey_b", color="#9aa39f", roughness=0.55)
+# Hilos de cada sensor: SDA (leaf-500) y SCL (sun-500) al canal del multiplexor, VIN (rojo) y GND (negro) al reparto.
+_SDA2 = [(-5.9,-6.02,-0.12),(-5.72,-5.75,-0.06),(-5.0,-5.2,0.25),(-4.76,-4.25,0.85),(-4.84,-3.15,1.42),(-5.14,-2.80,1.55),(-5.3,_my(0),1.46),_dp(-5.3,_my(0))]
+_SCL2 = [(-5.86,-6.06,-0.12),(-5.62,-5.82,-0.06),(-4.9,-5.30,0.22),(-4.62,-4.30,0.78),(-4.68,-3.35,1.30),(-5.08,-3.03,1.40),(-5.3,_my(1),1.32),_dp(-5.3,_my(1))]
+_SDA3 = [(-4.3,-5.66,-0.18),(-4.55,-5.2,0.1),(-4.62,-4.0,0.6),(-4.86,-3.35,1.12),(-5.3,_my(2),1.24),_dp(-5.3,_my(2))]
+_SCL3 = [(-4.3,-5.74,-0.18),(-4.45,-5.25,0.08),(-4.50,-4.1,0.55),(-4.80,-3.55,1.05),(-5.3,_my(3),1.18),_dp(-5.3,_my(3))]
+_SDA4 = [(-4.3,-5.26,-0.18),(-4.42,-4.95,0.05),(-4.40,-4.30,0.45),(-4.74,-3.80,0.98),(-5.3,_my(4),1.14),_dp(-5.3,_my(4))]
+_SCL4 = [(-4.3,-5.34,-0.18),(-4.32,-5.05,0.03),(-4.30,-4.45,0.40),(-4.66,-4.02,0.92),(-5.3,_my(5),1.10),_dp(-5.3,_my(5))]
+def _le(c,k) = (-7.8,c-0.744+0.372*k,0.0)
+_VIN2 = [(-5.94,-5.98,-0.12),(-6.3,-5.8,-0.16),(-7.0,-5.95,-0.12),(-7.55,_le(-4.0,0)[1],0.0),_le(-4.0,0)]
+_GND2 = [(-5.95,-6.06,-0.12),(-6.4,-6.3,-0.17),(-7.2,-6.5,-0.1),_le(-6.1,0)]
+_VIN34 = [(-4.3,-5.5,-0.18),(-5.0,-5.55,-0.15),(-6.2,-5.45,-0.14),(-7.2,-4.9,-0.06),_le(-4.0,1)]
+_GND34 = [(-4.3,-5.6,-0.18),(-5.1,-5.85,-0.16),(-6.3,-6.05,-0.15),(-7.25,-6.15,-0.08),_le(-6.1,1)]
+wire_sda = join(_w(_SDA2,0.045), [_w(_SDA3,0.04), _w(_SDA4,0.04)]) | mat("wire_sda", color="#00B074", roughness=0.4)
+wire_scl = join(_w(_SCL2,0.045), [_w(_SCL3,0.04), _w(_SCL4,0.04)]) | mat("wire_scl", color="#F2B632", roughness=0.4)
+wire_vin = join(_w(_VIN2,0.045), [_w(_VIN34,0.05)]) | mat("wire_vin", color="#D64545", roughness=0.4)
+wire_gnd = join(_w(_GND2,0.045), [_w(_GND34,0.05)]) | mat("wire_gnd", color="#1c2420", roughness=0.45)
+# Bus principal: del multiplexor (VIN, GND, SDA, SCL) a 3V3, GND, GPIO21 y GPIO22 del ESP32.
+_JSDA = [_dp(_mlx,_my(2)),(_mlx,_my(2),1.42),(-6.75,-2.55,1.78),(-4.78,-1.05,1.72),(-4.62,1.15,1.62),(-4.86,2.05,1.52),(-5.05,2.216,1.40),_dp(-5.05,2.216)]
+_JSCL = [_dp(_mlx,_my(3)),(_mlx,_my(3),1.50),(-6.9,-2.6,1.92),(-4.62,-1.00,1.86),(-4.44,1.55,1.74),(-4.78,2.80,1.58),(-5.05,2.978,1.44),_dp(-5.05,2.978)]
+_J3V3 = [_dp(_mlx,_my(0)),(_mlx,_my(0),1.32),(-7.55,-1.9,1.48),(-7.9,0.8,1.42),(-7.62,3.2,1.30),(-7.35,3.486,1.30),_dp(-7.35,3.486)]
+_JGND = [_dp(_mlx,_my(1)),(_mlx,_my(1),1.25),(-7.45,-2.2,1.36),(-7.72,-0.6,1.30),(-7.5,0.05,1.25),(-7.35,0.184,1.22),_dp(-7.35,0.184)]
+jumper_sda = _w(_JSDA, 0.05) | mat("jumper_sda", color="#00B074", roughness=0.38)
+jumper_scl = _w(_JSCL, 0.05) | mat("jumper_scl", color="#F2B632", roughness=0.38)
+jumper_3v3 = _w(_J3V3, 0.05) | mat("jumper_3v3", color="#D64545", roughness=0.38)
+jumper_gnd = _w(_JGND, 0.05) | mat("jumper_gnd", color="#1c2420", roughness=0.4)
+# Cinta de cuatro puentes de GPIO25/26/27/5 a IN1..IN4 del módulo de relés, en grises neutros.
+# Va baja (z ≈ 1) por debajo del módulo para no taparlo, rodea la placa y entra a la cabecera por detrás.
+def _rib(k) = [(-5.75,0.64-0.11*k,1.06),(-4.4,0.58-0.11*k,0.98),(-3.35-0.11*k,1.2,0.90),(-3.2-0.11*k,3.9,0.96),(-1.6,4.82+0.11*k,1.10)]
+def _ribbon(a, b, k) = [_dp(a[0],a[1]),(a[0],a[1],1.30),(a[0]+0.30,a[1]-0.40-0.05*k,1.14)] + _rib(k) + [(b[0]-0.22,b[1]+0.42,1.34),(b[0],b[1],1.42),_dp(b[0],b[1])]
+_R1 = _ribbon((-7.35,1.454), _rh[1], 0)
+_R2 = _ribbon((-7.35,1.200), _rh[2], 1)
+_R3 = _ribbon((-7.35,0.946), _rh[3], 2)
+_R4 = [_dp(-5.05,1.200),(-5.05,1.200,1.30),(-5.2,0.82,1.12)] + [_rib(3)[k] for k in range(1,5)] + [(_rh[4][0]-0.22,_rh[4][1]+0.42,1.34),(_rh[4][0],_rh[4][1],1.42),_dp(_rh[4][0],_rh[4][1])]
+jumper_in1 = _w(_R1, 0.05) | mat("jumper_in1", color="#e3e8e5", roughness=0.4)
+jumper_in2 = _w(_R2, 0.05) | mat("jumper_in2", color="#a7b0ac", roughness=0.4)
+jumper_in3 = _w(_R3, 0.05) | mat("jumper_in3", color="#77817c", roughness=0.4)
+jumper_in4 = _w(_R4, 0.05) | mat("jumper_in4", color="#4d5652", roughness=0.4)
+# Alimentación: 12 V de la fuente al reductor y al COM del relé 1; 5 V del reductor al reparto, al ESP32 y a los relés.
+_P12 = [(1.82,_py[4],0.40),(1.2,_py[4],0.45),(0.2,-3.05,0.7),(-1.8,-3.0,0.75),(-3.3,-3.7,0.45),(-3.4,-4.0,0.2)]
+_P12C = [(1.82,_py[4]+0.08,0.40),(1.0,-2.6,0.55),(-0.2,-1.6,0.70),(-0.5,-0.9,0.68),(-0.5,-0.62,0.66)]
+_P0 = [(1.82,_py[3],0.40),(1.1,_py[3],0.42),(0.1,-3.25,0.62),(-1.9,-3.25,0.66),(-3.3,-4.6,0.35),(-3.4,-4.8,0.2)]
+_P5 = [(0.4,-4.0,0.2),(0.65,-3.6,0.55),(0.2,-2.9,0.9),(-3.0,-2.35,1.0),(-6.4,-2.1,0.75),(-7.6,-3.3,0.22),_le(-4.0,4)]
+_P5G = [(0.4,-4.8,0.2),(0.7,-5.2,0.45),(0.0,-6.2,0.25),(-4.0,-6.7,0.0),(-7.0,-6.75,-0.05),_le(-6.1,4)]
+_P5E = [_le(-4.0,3),(-7.6,-3.65,0.1),(-8.2,-2.6,0.6),(-8.3,-1.4,1.0),(-7.7,-1.12,1.25),(-7.35,-1.086,1.22),_dp(-7.35,-1.086)]
+_P5R = [(0.4,-4.0,0.22),(0.9,-3.4,0.7),(-2.0,-1.0,1.05),(-2.05,3.8,1.25),(-0.4,4.75,1.45),(_rh[5][0],_rh[5][1]+0.25,1.40),_dp(_rh[5][0],_rh[5][1])]
+_P5RG = [(0.4,-4.8,0.22),(0.95,-3.5,0.75),(-2.2,-1.1,1.0),(-2.25,3.7,1.2),(_rh[0][0]-0.3,_rh[0][1]+0.25,1.38),_dp(_rh[0][0],_rh[0][1])]
+power_red = join(_w(_P12,0.06), [_w(_P12C,0.07), _w(_P5,0.055), _w(_P5E,0.05), _w(_P5R,0.05)]) | mat("power_red", color="#D64545", roughness=0.42)
+power_black = join(_w(_P0,0.06), [_w(_P5G,0.055), _w(_P5RG,0.05)]) | mat("power_black", color="#1c2420", roughness=0.45)
+# Bomba: cable de dos hilos por el paso 2; el marrón va al NO del relé 1 y el azul al V− de la fuente.
+_CP = [(2.4,-15.5,-0.98),(2.2,-12.0,-0.98),(2.05,-10.0,-0.75),(2.01,-9.25,0.55),(2.0,-8.9,1.2),(2.0,-7.5,1.2),(2.0,-6.9,1.1),(1.7,-6.2,0.5),(1.0,-5.6,0.2)]
+pump_cable = _w(_CP, 0.22) | mat("cable_pump", color="#3a403e", roughness=0.5)
+_PNO = [(1.0,-5.6,0.2),(0.8,-5.3,0.35),(-0.6,-3.7,0.85),(-1.05,-1.6,0.85),(-1.0,-0.9,0.68),(-1.0,-0.62,0.66)]
+_PRET = [(1.0,-5.62,0.2),(1.4,-5.45,0.25),(1.70,-5.2,0.38),(1.82,_py[3]+0.08,0.40)]
+pump_wire_no = _w(_PNO,0.06) | mat("pump_brown", color="#6b4430", roughness=0.42)
+pump_wire_ret = _w(_PRET,0.06) | mat("pump_blue", color="#1F6FA0", roughness=0.42)
+# Entrada de red por el paso 3 hasta L, N y tierra de la regleta.
+_CA = [(6.4,-15.5,-0.98),(6.2,-12.0,-0.98),(6.05,-10.0,-0.75),(6.01,-9.25,0.55),(6.0,-8.9,1.2),(6.0,-7.5,1.2),(5.6,-6.9,1.3),(3.6,-6.4,0.9),(2.2,-6.1,0.35)]
+mains_cable = _w(_CA, 0.24) | mat("cable_mains", color="#d8dcda", roughness=0.5)
+_ML = [(2.2,-6.1,0.35),(1.75,-5.85,0.42),(1.65,_py[0],0.42),(1.82,_py[0],0.40)]
+_MN = [(2.22,-6.06,0.35),(1.6,-5.7,0.45),(1.5,_py[1],0.44),(1.82,_py[1],0.40)]
+_MG = [(2.24,-6.02,0.35),(1.45,-5.4,0.47),(1.38,_py[2],0.46),(1.82,_py[2],0.40)]
+mains_l = _w(_ML,0.06) | mat("mains_l", color="#6b4430", roughness=0.42)
+mains_n = _w(_MN,0.06) | mat("mains_n", color="#1F6FA0", roughness=0.42)
+mains_pe = _w(_MG,0.06) | mat("mains_pe", color="#c9b23a", roughness=0.42)
+# @preview
+camera((-13,-15,12), (-1,-0.5,0.3), fov=38)
+light("area", at=(-6,-6,14), look=(0,0,0), power=1900, size=5)
+light("area", at=(9,6,9), look=(0,0,0), power=700, size=3, color="#7fd0ff")
+world(color="#0B3D2B", strength=0.4)
+render(size=(1200,800), spp=24, ground=false)

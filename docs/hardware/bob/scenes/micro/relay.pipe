@@ -1,0 +1,85 @@
+# Dentro del relé del canal 1: llega la orden, la bobina se energiza, la armadura cae, el contacto cierra y la corriente
+# sale hacia la bomba; el ACK vuelve por la línea de mando.
+# @hero armature contact_moving
+# Escala: 1 unidad = 5 mm. Relé de 19 × 15,5 × 15,3 mm; bornera de 5 mm de paso.
+T0 = 0.0
+MOBILE = 0
+DUR = 7.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _sm(x) = clamp(x,0,1)**3*(clamp(x,0,1)*(6*clamp(x,0,1)-15)+10)
+def _bz(a,b,c,d,s) = (1-s)**3*a + 3*(1-s)**2*s*b + 3*(1-s)*s**2*c + s**3*d
+def _bz3(p,s) = (_bz(p[0][0],p[1][0],p[2][0],p[3][0],s), _bz(p[0][1],p[1][1],p[2][1],p[3][1],s), _bz(p[0][2],p[1][2],p[2][2],p[3][2],s))
+# --- Tiempos: la orden llega por IN1 (0,7–1,7 s), la corriente de la bobina sube (1,55–2,0 s), la armadura cae a los
+# 2,10 s con el rebote real del contacto, la carga circula desde 2,15 s y el ACK sale a los 4,9 s.
+T_CMD = 0.7
+T_ON = 2.10
+T_ACK = 4.9
+ENERGY = _sm((clk-1.55)/0.45)
+ON = keys(clk,[(0,0.0),(T_ON-0.06,0.0),(T_ON,1.0,"in"),(T_ON+0.05,0.84,"out"),(T_ON+0.09,1.0,"in"),(T_ON+0.12,0.95,"out"),(T_ON+0.15,1.0,"in")])
+FLOW = _sm((clk-T_ON-0.05)/0.5)
+# @use parts/controller/relay_interior.pipe
+BACK = "@tex/cabinet.png"
+BACK_Y = 22
+BACK_W = 60
+KEY = 0.0
+# @use common/studio.pipe
+# Placa de montaje de aluminio anodizado negro de la caja, con el módulo sobre separadores de latón de 4,5 mm.
+mount_plate = box(44,40,0.30,z0=-1.52) | move(0,10,0) | mat("plate_anodized", color="#26292c", metallic=1, roughness=0.36, aniso=0.6, brush="linear")
+standoffs = cyl(0.32,1.20,segs=6,z0=-1.22, at=[(x,y,0) for x in (-5.85,4.85) for y in (-2.35,12.35)]) | mat("standoff_brass", color="#c9a35c", metallic=1, roughness=0.3)
+# --- Recorridos (pegados a las superficies que los llevan).
+def _c(path,f) = follow(path, clamp(f,0,1))[0]
+def _comet(path,f,d,r) = tube([_c(path,f-d), _c(path,f-0.5*d), _c(path,f), _c(path,f+0.35*d)], r=[0.2*r,0.7*r,r,0.2*r], segs=8)
+# Orden (water-500): pista IN1 → transistor → pata de la bobina → hilo de la bobina.
+_CMD = [(-7.0,-1.2,0.035),(-4.6,-1.2,0.035),(-3.5,-1.2,0.035),(-3.1,-0.8,0.035),(-2.55,-0.8,0.035),(-2.25,-1.15,0.035),(-1.95,-1.15,0.035),(-1.45,-1.16,0.33),(-1.40,-1.02,0.36),(-1.24,-0.20,0.55),(-1.05,-0.04,0.63)]
+_fc = (clk-T_CMD)/1.0
+cmd_pulse = join([_comet(_CMD,_fc-0.12*k,0.07,0.045*(1-0.25*k)) for k in range(3) if _fc-0.12*k > 0.02 and _fc-0.12*k < 0.97] + [icosphere(0.001,1,at=(0,6,-1))]) | smooth() | mat("cmd", color="#d6efff", emissive="#2D9CDB", emission=7)
+# ACK (leaf-500): sale de la etapa de mando hacia el ESP32 por la misma línea.
+_ACK = [(-1.95,-1.15,0.035),(-2.25,-1.15,0.035),(-2.55,-0.8,0.035),(-3.1,-0.8,0.035),(-3.5,-1.2,0.035),(-4.6,-1.2,0.035),(-7.5,-1.2,0.035)]
+_fa = (clk-T_ACK)/1.1
+ack_pulse = join([_comet(_ACK,_fa-0.11*k,0.08,0.05*(1-0.25*k)) for k in range(3) if _fa-0.11*k > 0.02 and _fa-0.11*k < 0.97] + [icosphere(0.001,1,at=(0,6,-1))]) | smooth() | mat("ack", color="#DDF5EA", emissive="#00B074", emission=7)
+# Carga (sun-500): cable de 12 V → borne COM → culata → lámina → contacto → NO → pista → borne NO → cable de la bomba.
+_IN = [(8.6,1.25,1.22+0.23),(6.9,0.3,0.82+0.23),(5.8,0.0,0.6+0.23),(4.85,0.0,0.78),(3.9,0.0,0.62),(3.2,0.0,0.035),(2.6,0.0,0.035),(2.2,0.35,0.035),(1.95,0.35,0.035)]
+_IR = [(-1.62,-0.006,0.40),(-1.62,-0.006,1.30),(-1.62,-0.006,2.27),(-1.58,-0.41,2.53),(-1.2,-0.43,2.535),(0.0,-0.43,2.535),(1.05,-0.31,2.55),(1.30,-0.27,2.47),(1.30,-0.27,2.33),(1.55,-0.33,2.28),(1.70,-0.33,2.15),(1.70,-0.33,1.2),(1.70,-0.33,0.36)]
+_OUT = [(1.75,-0.75,0.035),(2.3,-0.75,0.035),(2.75,-1.0,0.035),(3.2,-1.0,0.035),(3.9,-1.0,0.62),(4.85,-1.0,0.78),(5.8,-1.0,0.6+0.23),(6.9,-1.3,0.9+0.23),(8.6,-2.05,1.62+0.23)]
+def _fl(k,n,sp) = (clk*sp + k/n) % 1
+def _loads(path,n,sp,d,r) = [_comet(path,_fl(k,n,sp),d,r) for k in range(n) if FLOW > 0.02]
+load_current = join(_loads(_IN,5,0.42,0.06,0.05) + _loads(_IR,6,0.42,0.05,0.035) + _loads(_OUT,5,0.42,0.06,0.05) + [icosphere(0.001,1,at=(0,6,-1))]) | smooth() | mat("load", color="#fff1c8", emissive="#F2B632", emission=0.2+7.8*FLOW)
+# Chispa del contacto: un destello diminuto en el primer toque y otro más débil en el rebote.
+_fla = exp(-abs(clk-T_ON)*45) + 0.45*exp(-abs(clk-T_ON-0.09)*55)
+contact_flash = icosphere(0.035+0.06*_fla,3) | move(1.30,-0.27,2.405) | smooth() | mat("flash", color="#fff6dd", emissive="#ffe3a0", emission=0.01+22*_fla)
+# --- Campo magnético (water-500): el flujo sube por el núcleo, cruza la armadura, baja por la culata y vuelve por la
+# base; tres lazos en el plano de corte y tres de fuga que rodean el devanado. Crecen con la corriente de la bobina.
+_rf = 0.002+0.006*ENERGY
+# Lazos anidados: el más cercano a la culata es el interior (sin tramos compartidos).
+def _mloop(x,yx,zt,zb) = [(x,-0.004,zb+0.06),(x,-0.004,1.4),(x,-0.004,zt-0.06),(x-0.08,-0.004,zt),(yx+0.08,-0.004,zt),(yx,-0.004,zt-0.08),(yx,-0.004,1.4),(yx,-0.004,zb+0.08),(yx+0.08,-0.004,zb),(x-0.08,-0.004,zb)]
+def _leak(a,b) = [(-0.62+a*sin(radians(s)), -0.010, 1.42+b*cos(radians(s))) for s in linspace(8,172,24)]
+_LOOPS = [_mloop(-0.80,-1.60,2.36,0.42),_mloop(-0.62,-1.65,2.40,0.38),_mloop(-0.44,-1.70,2.44,0.34)]
+_LEAK = [_leak(1.05,1.0),_leak(1.25,1.12),_leak(1.48,1.22)]
+field = join(([tube(l, r=_rf, segs=6) for l in _LOOPS] + [tube(l, r=_rf*0.8, segs=6) for l in _LEAK]) if ENERGY > 0.02 else [icosphere(0.001,1,at=(0,6,-1))]) | smooth() | mat("field", color="#0e2c44", emissive="#2D9CDB", emission=0.02+1.2*ENERGY)
+# Tramos más claros que avanzan con el sentido del flujo (subida por el núcleo).
+def _fd(k,i) = (clk*0.55 + i/3 + 0.21*k) % 1
+field_flow = join([_comet(_LOOPS[k],_fd(k,i),0.06,_rf*2.2) for k in range(3) for i in range(3) if ENERGY > 0.05] + [_comet(_LEAK[k],_fd(k,i),0.08,_rf*1.8) for k in range(3) for i in range(2) if ENERGY > 0.05] + [icosphere(0.001,1,at=(0,6,-1))]) | smooth() | mat("field_flow", color="#d6efff", emissive="#7cc8ff", emission=0.02+4.5*ENERGY)
+# LED del canal en la placa: se enciende con la bobina.
+channel_led = box(0.32,0.18,0.12,z0=0.0) | bevel(vertical,0.02) | move(-4.6,-3.1,0) | mat("led_ch", color="#c8ffe4", emissive="#00B074", emission=0.15+5.5*ENERGY)
+# --- Luz: llave fría y blanda arriba a la izquierda, relleno bajo por delante que entra al interior abierto, borde frío
+# desde atrás a la derecha y un toque cálido que dibuja la plata de los contactos.
+light("area", at=(-6,-9,9), look=(0,0,1.4), power=900, size=(3,3), color="#eef8ff")
+light("area", at=(1,-9,1.6), look=(0,0,1.6), power=420, size=(5,1.2), color="#e8f2ff")
+light("area", at=(8,6,6), look=(0,0,1.4), power=700, size=(1,5), color="#7fd0ff")
+light("area", at=(4,-5,5), look=(1.3,0,2.4), power=70, size=(0.8,0.8), color="#ffe6c4")
+light("area", at=(-4,8,7), look=(0,0,1.2), power=300, size=(4,1), color="#9ff0cf")
+world(top="#0B3D2B", horizon="#06281C", bottom="#020c08", strength=0.5)
+# --- Cámara: tres cuartos desde la izquierda con la línea IN1 y el relé → acercamiento a la armadura y los contactos
+# mientras el campo crece y la corriente arranca → retroceso elevado que muestra el canal entero (ACK hacia el ESP32 a la
+# izquierda, carga hacia la bomba a la derecha), y asiento.
+_s = _sm(u)
+_CD = [(-4.6,-8.8,4.3),(-0.9,-3.9,3.2),(2.3,-3.9,3.6),(1.9,-12.3,7.9)]
+_LD = [(-1.5,0.0,1.2),(0.2,0.0,2.1),(0.9,0.0,1.9),(0.15,0.0,0.8)]
+_CMB = [(-2.2,-9.5,6.5),(-0.7,-7.2,4.8),(0.8,-7.2,5.0),(0.8,-11.5,9.5)]
+_LMB = [(-0.6,0.0,0.2),(0.0,0.0,1.0),(0.25,0.0,1.0),(0.2,0.3,-0.4)]
+_cam = _bz3(_CMB if MOBILE else _CD, _s)
+_look = _bz3(_LMB if MOBILE else _LD, _s)
+_fdist = sqrt((_cam[0]-_look[0])**2+(_cam[1]-_look[1]-0.0)**2+(_cam[2]-_look[2])**2)
+camera(_cam, _look, fov=44 if MOBILE else 30, aperture=0.010*_fdist, focus=_fdist-0.3)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=168, fps=24, tonemap="aces", bloom=0.3, bounces=6, exposure=0)

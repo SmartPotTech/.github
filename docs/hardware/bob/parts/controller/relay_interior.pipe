@@ -1,0 +1,81 @@
+# Relé SRD de 5 V del canal 1 (WATER_PUMP) en corte, sobre la placa azul del módulo de cuatro relés.
+# Escala: 1 unidad = 5 mm. Cuerpo de 19 × 15,5 × 15,3 mm; la cara de la placa está en z = 0.
+# X: largo del relé (bobina a la izquierda, contactos a la derecha, bornera después); Y: ancho (la cámara mira desde -Y).
+# El circuito magnético (carrete, devanado, núcleo y culata) está cortado por el plano y = 0 para ver su interior.
+# ON = 0 abierto (reposo, contacto en NC), 1 cerrado sobre NO. ENERGY = 0..1 corriente en la bobina.
+ON = 1  # @param
+ENERGY = 1  # @param
+# La armadura gira 2,5° sobre el filo de la culata: el contacto móvil (a 14,8 mm de la bisagra) recorre 0,65 mm.
+_ang = 2.5*(1-ON)
+_hx = -1.65
+_hz = 2.325
+def _hinge(p) = p | rot(0,_ang,0,origin=(_hx,0,_hz))
+# Medio espacio y < 0 que retira el frente de las piezas cortadas.
+_front = box(12,6,12) | move(0,-3,1.5)
+# --- Placa del módulo: máscara azul con brillo de laca, pistas bajo la máscara y serigrafía.
+relay_pcb = box(11.5,15.5,0.32) | bevel(vertical,0.25,segs=4) | move(-0.5,5.0,-0.16) | mat("pcb_mask_blue", color="#133f8f", roughness=0.28, clearcoat=0.8, shader="noise", color2="#16489f", scale=0.4, wear=0.05)
+def _trace(pts, w) = tube([(p[0],p[1],0.004) for p in pts], r=w, segs=6) | scale(1,1,0.18)
+# Pista NO hasta la bornera y pista COM desde la bornera (anchas: llevan la corriente de la bomba); las finas son de mando.
+pcb_traces = join(_trace([(1.75,-0.75),(2.3,-0.75),(2.75,-1.0),(3.2,-1.0)],0.16), [_trace([(3.2,0.0),(2.6,0.0),(2.2,0.35),(1.95,0.35)],0.16), _trace([(-4.6,-1.2),(-3.5,-1.2),(-3.1,-0.8),(-2.55,-0.8),(-2.25,-1.15),(-1.95,-1.15)],0.05), _trace([(-4.6,1.2),(-3.4,1.2),(-3.0,0.9),(-2.4,0.9),(-2.1,1.15),(-1.95,1.15)],0.05), _trace([(-4.6,-2.0),(-0.6,-2.0),(0.0,-1.75),(1.4,-1.75)],0.05), _trace([(-4.6,2.2),(-1.0,2.2),(-0.5,1.9),(1.2,1.9)],0.05)]) | mat("trace_under_mask", color="#2a62c4", metallic=0.4, roughness=0.3, clearcoat=0.8)
+pcb_pads = cyl(0.17,0.01,segs=32,at=[(x,y,0.005) for (x,y) in [(-4.6,-1.2),(-4.6,1.2),(-4.6,-2.0),(-4.6,2.2),(-0.3,-2.0),(0.6,1.9)]]) | mat("pad_tin", color="#cfd5d6", metallic=1, roughness=0.3)
+pcb_silk = join(text3d("K1", size=0.32, depth=0.004) | move(-2.6,-2.0,0.002), [text3d("IN1", size=0.26, depth=0.004) | move(-4.6,-2.55,0.002), text3d("NO", size=0.28, depth=0.004) | move(3.35,-2.1,0.002), text3d("COM", size=0.28, depth=0.004) | move(4.75,-0.55,0.002), text3d("NC", size=0.28, depth=0.004) | move(4.75,1.55,0.002), box(4.05,0.03,0.004) | move(0,-1.68,0.002), box(4.05,0.03,0.004) | move(0,1.68,0.002), box(0.03,3.39,0.004) | move(-2.01,0,0.002), box(0.03,3.39,0.004) | move(2.01,0,0.002)]) | mat("silk_white", color="#e6eeea", roughness=0.6)
+# Etapa de mando: optoacoplador, transistor TO-92, diodo de rueda libre y LED del canal.
+opto = box(0.9,1.25,0.7,z0=0.0) | bevel(all,0.05,segs=2) | move(-4.0,0.0,0) | mat("opto_white", color="#e9ebe6", roughness=0.4)
+transistor = cyl(0.42,1.0,segs=40,z0=0.25) | cut(box(1,1,2) | move(0,0.68,1.0)) | bevel(top_rim,0.04,segs=2) | move(-2.85,0.05,0) | mat("to92_black", color="#141816", roughness=0.4)
+transistor_legs = box(0.08,0.08,0.32,z0=-0.05, at=[(-2.85+dx,-0.05,0) for dx in (-0.25,0,0.25)]) | mat("tin_legs", color="#cfd5d6", metallic=1, roughness=0.3)
+diode = cyl(0.17,0.75,axis="x",segs=32) | move(-2.45,-2.45,0.25) | mat("diode_glass", color="#c2431f", roughness=0.25, clearcoat=1)
+diode_band = cyl(0.175,0.09,axis="x",segs=32) | move(-2.17,-2.45,0.25) | mat("diode_band", color="#111111", roughness=0.4)
+diode_legs = tube([(-3.25,-2.45,-0.05),(-3.15,-2.45,0.25),(-1.75,-2.45,0.25),(-1.65,-2.45,-0.05)], r=0.035, segs=8) | mat("tin_legs2", color="#cfd5d6", metallic=1, roughness=0.3)
+# --- Cuerpo del relé: base negra y tapa azul abierta por el frente (corte en y = -0,3).
+relay_base = box(3.72,3.02,0.26,z0=0.04) | bevel(all,0.04,segs=2) | mat("base_black", color="#111614", roughness=0.45)
+relay_case = box(3.8,3.1,3.02,z0=0.04) | bevel(all,0.10,segs=4) | cut(box(3.60,2.90,3.0,z0=-0.04) | bevel(vertical,0.06,segs=3)) | cut(_front | move(0,-0.30,0)) | mat("case_blue", color="#1c5fc0", roughness=0.32, clearcoat=0.5, wear=0.04)
+case_marks = join(text3d("05VDC", size=0.34, depth=0.006) | move(0.1,0.80,3.058), [text3d("10A 250VAC", size=0.22, depth=0.006) | move(0.1,0.32,3.058), text3d("10A 30VDC", size=0.22, depth=0.006) | move(0.1,0.04,3.058)]) | mat("case_ink", color="#e9f2ff", roughness=0.6)
+# --- Circuito magnético en corte: carrete de nailon, devanado esmaltado, núcleo de hierro dulce y culata en L.
+_cx = -0.62
+bobbin = revolve([(0.30,0.46),(0.90,0.46),(0.90,0.58),(0.40,0.58),(0.40,2.14),(0.90,2.14),(0.90,2.26),(0.30,2.26),(0.30,0.46)], segs=96) | cut(_front) | move(_cx,0,0) | mat("bobbin_nylon", color="#e9e2cf", roughness=0.45)
+# Devanado: espiras (dibujadas con alambre de Ø0,25 mm) en capas alternas; el corte deja ver la sección de cada una.
+def _turn(r, z) = tube([(_cx+r*cos(a), r*sin(a), z) for a in linspace(0,pi,25)], r=0.025, segs=8)
+winding = join(_turn(0.43,0.61), [_turn(0.43+0.051*l, 0.61+0.052*k+0.026*(l%2)) for l in range(8) for k in range(29) if l+k > 0]) | mat("enamel_copper", color="#c8702f", metallic=1, roughness=0.3, clearcoat=0.8)
+core = cyl(0.27,1.86,z0=0.46,segs=64) | bevel(top_rim,0.03,segs=2) | cut(_front) | move(_cx,0,0) | mat("core_iron", color="#9aa3a6", metallic=1, roughness=0.36)
+yoke = box(0.18,1.50,2.02,z0=0.30) | move(-1.65,0,0) | add(box(1.44,1.50,0.16,z0=0.30) | move(-1.02,0,0)) | cut(_front) | mat("yoke_steel", color="#b4bcbf", metallic=1, roughness=0.34, aniso=0.4)
+_arm = box(2.30,1.30,0.16) | bevel(vertical,0.08,segs=3) | move(-0.59,0,2.405)
+armature = _hinge(_arm) | mat("armature_steel", color="#c3cacc", metallic=1, roughness=0.3, aniso=0.5)
+# Muelle de la bisagra: lámina remachada a la culata que sujeta la armadura y la devuelve a NC sin corriente.
+hinge_spring = box(0.025,0.80,0.66) | move(-1.7525,0,2.17) | mat("spring_steel", color="#cdd4d6", metallic=1, roughness=0.26)
+# Lámina de contacto (bronce fosforoso) remachada a la armadura y contacto móvil de plata de doble cara.
+_blade = box(2.75,0.86,0.04) | bevel(vertical,0.12,segs=4) | move(0.175,0,2.505)
+spring_blade = _hinge(_blade) | mat("phosphor_bronze", color="#d39a55", metallic=1, roughness=0.24)
+hinge_leaf = _hinge(box(0.44,0.80,0.03) | move(-1.50,0,2.50)) | mat("spring_steel_leaf", color="#cdd4d6", metallic=1, roughness=0.26)
+_rv = sphere(0.10,segs=24,rings=12) | scale(1,1,0.45)
+rivets = _hinge(join(_rv | move(-0.45,0.26,2.525), [_rv | move(-0.45,-0.26,2.525)])) | mat("rivet_brass", color="#c7a25a", metallic=1, roughness=0.3)
+# Remache de plata abovedado: base plana en z = 0 y cúpula hacia arriba (0,45 mm).
+_dome = revolve([(0,0),(0.25,0),(0.25,0.02),(0.22,0.055),(0.14,0.083),(0,0.09)], segs=64) | smooth(50)
+_mcx = 1.30
+contact_moving = _hinge(join(_dome | move(_mcx,0,2.515), [_dome | rot(180,0,0) | move(_mcx,0,2.495)])) | mat("contact_silver", color="#eef1f1", metallic=1, roughness=0.16)
+# Contactos fijos: NO abajo (tira que sube desde su pata) y NC arriba (escuadra), cada uno con su remache de plata.
+terminal_no = box(0.08,0.62,2.015,z0=0.30) | add(box(0.66,0.62,0.08,z0=2.235) | bevel(vertical,0.06,segs=3) | move(-0.29,0,0)) | move(1.66,0,0) | mat("terminal_copper", color="#d2955d", metallic=1, roughness=0.28)
+contact_no = _dome | move(_mcx,0,2.315) | mat("contact_silver_no", color="#eef1f1", metallic=1, roughness=0.16)
+terminal_nc = box(0.08,0.40,2.584,z0=0.30) | move(1.66,0.70,0) | add(box(0.66,1.10,0.06,z0=2.824) | bevel(vertical,0.06,segs=3) | move(1.37,0.27,0)) | mat("terminal_copper_nc", color="#d2955d", metallic=1, roughness=0.28)
+contact_nc = _dome | rot(180,0,0) | move(_mcx,0,2.824) | mat("contact_silver_nc", color="#eef1f1", metallic=1, roughness=0.16)
+# Hilos de la bobina hasta sus patas.
+coil_leads = join(tube([(_cx-0.43,-0.02,0.62),(_cx-0.62,-0.20,0.53),(-1.40,-1.0,0.33),(-1.45,-1.15,0.31)], r=0.014, segs=6), [tube([(_cx+0.43,-0.02,0.62),(_cx+0.70,-0.40,0.55),(-0.40,-1.05,0.33),(-1.30,-1.20,0.31)], r=0.014, segs=6)]) | mat("lead_copper", color="#d07a3a", metallic=1, roughness=0.3)
+# --- Bornera verde de 5 mm del canal (NO · COM · NC) con sus tornillos y los cables de la bomba.
+_tb = box(1.5,1.0,2.0,z0=0.0) | bevel(top_rim,0.10,segs=3) | cut(box(0.7,0.62,0.62) | bevel(all,0.06,segs=2) | move(0.62,0,0.55)) | cut(cyl(0.30,0.6,segs=40) | move(-0.15,0,2.0))
+terminal_block = join(_tb | move(3.6,-1.0,0), [_tb | move(3.6,0.0,0), _tb | move(3.6,1.0,0)]) | mat("terminal_green", color="#0a8f5e", roughness=0.38)
+_scr = cyl(0.28,0.22,segs=40,z0=1.62) | cut(box(0.6,0.08,0.14) | rot(0,0,20) | move(0,0,1.84))
+terminal_screws = join(_scr | move(3.45,-1.0,0), [_scr | move(3.45,0.0,0), _scr | move(3.45,1.0,0)]) | mat("screw_zinc", color="#c9ced0", metallic=1, roughness=0.3, aniso=0.5, brush="spun")
+_wire_no = spline([(4.85,-1.0,0.55),(5.8,-1.0,0.6),(6.9,-1.3,0.9),(8.5,-2.0,1.6)],10)
+_wire_com = spline([(4.85,0.0,0.55),(5.8,0.0,0.6),(6.9,0.3,0.8),(8.5,1.2,1.2)],10)
+pump_wire = tube(_wire_no, r=0.22, segs=24) | smooth() | mat("wire_pump", color="#a5302a", roughness=0.42)
+supply_wire = tube(_wire_com, r=0.22, segs=24) | smooth() | mat("wire_supply", color="#20262a", roughness=0.42)
+wire_cores = join(cyl(0.13,0.75,axis="x",segs=24) | move(4.50,-1.0,0.55), [cyl(0.13,0.75,axis="x",segs=24) | move(4.50,0.0,0.55)]) | mat("tinned_copper", color="#d9b27a", metallic=1, roughness=0.3)
+# --- Los otros tres relés del módulo, detrás.
+neighbors = box(3.8,3.1,3.02,z0=0.04, at=[(0,3.5*k,0) for k in (1,2,3)]) | bevel(all,0.10,segs=4) | mat("case_blue_back", color="#1c5fc0", roughness=0.32, clearcoat=0.5)
+neighbor_marks = join(text3d("05VDC", size=0.34, depth=0.006) | move(0.1,4.30,3.058), [text3d("05VDC", size=0.34, depth=0.006) | move(0.1,3.5*k+0.80,3.058) for k in (2,3)]) | mat("case_ink_back", color="#e9f2ff", roughness=0.6)
+neighbor_blocks = join(_tb | move(3.6,2.5,0), [_tb | move(3.6,3.5*k+dy,0) for k in (1,2,3) for dy in (-1.0,0.0,1.0) if k > 1 or dy != -1.0]) | mat("terminal_green_back", color="#0a8f5e", roughness=0.38)
+# @preview
+light("area", at=(-4,-8,7), look=(0,0,1.6), power=500, size=(3,3))
+light("area", at=(7,-2,4), look=(0,0,1.6), power=300, size=(1,4), color="#7fd0ff")
+world(top="#0B3D2B", horizon="#06281C", bottom="#020c08", strength=0.6)
+camera((0.5,-11,5.5), (0.6,0.5,1.5), fov=34)
+render(size=(1200,800), spp=24, ground=false)

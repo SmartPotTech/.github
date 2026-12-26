@@ -1,0 +1,116 @@
+# Dentro de la unidad de control: las lecturas entran por el prensaestopas, cruzan el TCA9548A y el bus I²C hasta el
+# ESP32, salen selladas por la antena; vuelve una orden, el relé 1 (WATER_PUMP) se activa y el ACK sale.
+# @hero esp_shield:200
+# Escala: 1 unidad = 10 mm. Caja de 200 × 150 × 75 mm; paso de los pines de 2,54 mm.
+T0 = 0.0
+MOBILE = 0
+DUR = 9.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _sm(x) = clamp(x,0,1)**3*(clamp(x,0,1)*(6*clamp(x,0,1)-15)+10)
+def _bz(a,b,c,d,s) = (1-s)**3*a + 3*(1-s)**2*s*b + 3*(1-s)*s**2*c + s**3*d
+def _bz3(p,s) = (_bz(p[0][0],p[1][0],p[2][0],p[3][0],s), _bz(p[0][1],p[1][1],p[2][1],p[3][1],s), _bz(p[0][2],p[1][2],p[2][2],p[3][2],s))
+def _g(x,c,w) = exp(-((x-c)/w)**2)
+# --- Tiempos (s). Bus principal: lectura del canal 2 a los 2,35 s, la del 3 a los 2,65 y la del 4 a los 2,95.
+_TB = [2.35, 2.65, 2.95]
+_TCAP = [4.75, 5.05, 5.35]
+T_CMD = 5.95
+T_OPEN = 6.62
+T_RUN = 6.78
+T_LED = 7.48
+T_ACK = 7.58
+RELAY_ON = _sm((clk-T_LED)/0.12)
+PULSE = 0.15 + sum([3.0*_g(clk,tc+0.25,0.12) for tc in _TCAP]) + 3.0*_g(clk,T_OPEN+0.05,0.12) + 2.4*_g(clk,T_ACK+0.25,0.12)
+# @use parts/controller/sp_ctl_interior.pipe
+# --- Recorridos: longitud de cada tramo y pulsos ceñidos a cables, hilos y pistas.
+def _L(p) = sum([sqrt((p[i+1][0]-p[i][0])**2+(p[i+1][1]-p[i][1])**2+(p[i+1][2]-p[i][2])**2) for i in range(len(p)-1)])
+def _c(p,f) = follow(p, clamp(f,0,1))[0]
+def _cm(p,L,s,lc,r) = tube([_c(p,(s-lc)/L), _c(p,(s-0.55*lc)/L), _c(p,(s-0.15*lc)/L), _c(p,(s+0.25*lc)/L)], r=[0.45*r,0.85*r,r,0.45*r], segs=10)
+def _tr(p,L,t0,v,offs,lc,r) = [_cm(p,L,(clk-t0-o)*v,lc,r) for o in offs if (clk-t0-o)*v > lc and (clk-t0-o)*v < L-0.3*lc]
+def _tz(p) = [(q[0],q[1],0.175) for q in p]
+_V1 = 5.5
+_V2 = 4.5
+_CAB = [spline(_C2,8), spline(_C3,8), spline(_C4,8)]
+_SDA = [spline(_SDA2,8), spline(_SDA3,8), spline(_SDA4,8)]
+_SCL = [spline(_SCL2,8), spline(_SCL3,8), spline(_SCL4,8)]
+_LCAB = [_L(p) for p in _CAB]
+_LSDA = [_L(p) for p in _SDA]
+_LSCL = [_L(p) for p in _SCL]
+_PSD2 = _tz(_TSD2)
+_PSC2 = _tz(_TSC2)
+_PSDA = _tz(_TSDA)
+_PSCL = _tz(_TSCL)
+_P21 = _tz(_T21)
+_P22 = _tz(_T22)
+_JA = spline(_JSDA,8)
+_JC = spline(_JSCL,8)
+_LTR = _L(_PSD2)
+_LTA = _L(_PSDA)
+_LTC = _L(_PSCL)
+_LJA = _L(_JA)
+_LJC = _L(_JC)
+# Llegada de cada lectura a su canal, entrada al hilo y entrada al cable (hacia atrás desde el bus).
+_TCH = [tb - 0.06 for tb in _TB]
+_TAR = [_TCH[j] - 0.10 - (_LTR/_V2 if j == 0 else 0.0) for j in range(3)]
+_TSW = [_TAR[j] - _LSDA[j]/_V2 for j in range(3)]
+_TKW = [_TAR[j] - _LSCL[j]/_V2 for j in range(3)]
+_TCB = [_TSW[j] - 0.06 - _LCAB[j]/_V1 for j in range(3)]
+_BITS = [0.0, 0.09, 0.22]
+_CLKS = [0.0, 0.06, 0.12, 0.18]
+_nil = [icosphere(0.001,1,at=(0,0,-1.3))]
+# La lectura completa viaja como una banda por la funda; al pelarse, bits por SDA y reloj por SCL.
+data_cable = join([_cm(_CAB[j],_LCAB[j],(clk-_TCB[j])*_V1,0.75,0.24 if j == 0 else 0.175) for j in range(3) if (clk-_TCB[j])*_V1 > 0.75 and (clk-_TCB[j])*_V1 < _LCAB[j]-0.25] + _nil) | smooth() | mat("signal_band", color="#DDF5EA", emissive="#00B074", emission=3.2)
+data_wires = join([x for j in range(3) for x in _tr(_SDA[j],_LSDA[j],_TSW[j],_V2,_BITS,0.16,0.062) + _tr(_SCL[j],_LSCL[j],_TKW[j],_V2,_CLKS,0.09,0.056)] + _nil) | smooth() | mat("signal", color="#DDF5EA", emissive="#00B074", emission=6)
+data_traces = join(_tr(_PSD2,_LTR,_TAR[0],_V2,_BITS,0.10,0.026) + _tr(_PSC2,_L(_PSC2),_TAR[0],_V2,_CLKS,0.07,0.022) + [x for j in range(3) for x in _tr(_PSDA,_LTA,_TB[j],_V2,_BITS,0.10,0.026) + _tr(_PSCL,_LTC,_TB[j],_V2,_CLKS,0.07,0.022) + _tr(_P21,_L(_P21),_TB[j]+(_LTA+_LJA)/_V2,_V2,_BITS,0.05,0.024) + _tr(_P22,_L(_P22),_TB[j]+(_LTC+_LJC)/_V2,_V2,_CLKS,0.04,0.02)] + _nil) | smooth() | mat("signal_trace", color="#DDF5EA", emissive="#00B074", emission=7)
+data_bus = join([x for j in range(3) for x in _tr(_JA,_LJA,_TB[j]+_LTA/_V2,_V2,_BITS,0.16,0.066) + _tr(_JC,_LJC,_TB[j]+_LTC/_V2,_V2,_CLKS,0.09,0.06)] + _nil) | smooth() | mat("signal_bus", color="#DDF5EA", emissive="#00B074", emission=6)
+# El multiplexor conmuta: su chip se ilumina por dentro con cada lectura que pasa.
+mux_glow = box(0.70,0.36,0.004) | move(-6.2,-4.0,0.352) | mat("mux_glow", color="#151b19", roughness=0.45, emissive="#00B074", emission=0.02+sum([2.6*_g(clk,tc,0.16) for tc in _TCH]))
+# El ESP32 empaqueta las tres lecturas: el borde del módulo brilla mientras llegan y se sellan.
+_TIN = [_TB[j]+(_LTA+_LJA)/_V2 for j in range(3)]
+module_glow = box(1.86,2.61,0.03) | cut(box(1.74,2.49,0.1)) | move(-6.2,2.55,0.175) | mat("module_glow", color="#0e1512", roughness=0.35, emissive="#00B074", emission=0.02+sum([2.2*_g(clk,ti+0.1,0.18) for ti in _TIN])+1.6*_g(clk,_TCAP[0]-0.1,0.25))
+# --- Mensajes sellados: núcleo de datos entre dos casquetes de acero que se cierran y un aro de cierre que encaja.
+_AN = (-6.2,3.49,0.36)
+# Cápsulas simbólicas a 1,9× para que se lean en plano general.
+_capT = revolve([(0,0),(0.105,0),(0.105,0.05),(0.095,0.10),(0.07,0.14),(0.035,0.162),(0,0.168)], segs=48) | smooth(60) | scale(1.9)
+def _shut(f) = 1-_sm((f-0.12)/0.2)
+def _lock(f) = _sm((f-0.28)/0.12)
+def _pos(f, drift) = (_AN[0]+drift*0.6*_sm((f-0.4)/1.2), _AN[1]-0.55*_sm((f-0.4)/1.2), _AN[2]+0.40*_sm(f/0.15)+6.5*clamp(f-0.4,0,2)**1.7)
+_CAPS = [(clk-_TCAP[k], 0.3*(k-1), k) for k in range(3)] + [(clk-T_ACK, -0.25, 3)]
+def _mvp(shape, p) = shape | move(p[0],p[1],p[2])
+_live = [c for c in _CAPS if c[0] > 0 and c[0] < 1.55]
+def _cs(c) = 0.72 if c[2] == 3 else 1.0
+packet_cores = join([_mvp(icosphere(0.118*_cs(c)*_sm(c[0]/0.15)+0.001,3) | scale(1,1,1.25), _pos(c[0],c[1])) for c in _live] + _nil) | smooth() | mat("packet_core", color="#DDF5EA", emissive="#00B074", emission=9)
+packet_shells = join([x for c in _live for x in [_mvp(_capT | scale(_cs(c)), _pos(c[0],c[1])) | move(0,0,0.006+0.34*_shut(c[0])), _mvp(_capT | scale(_cs(c)) | rot(180,0,0), _pos(c[0],c[1])) | move(0,0,-0.006-0.34*_shut(c[0]))] if c[0] > 0.10] + _nil) | mat("packet_shell", color="#d5dcda", metallic=1, roughness=0.18, aniso=0.6, brush="spun")
+packet_rings = join([_mvp(torus((0.212+0.11*(1-_lock(c[0])))*_cs(c),0.036*_cs(c),segs=48,rings=12), _pos(c[0],c[1])) for c in _live if c[0] > 0.26] + _nil) | mat("packet_ring", color="#9ee8c8", metallic=1, roughness=0.22, emissive="#00B074", emission=0.6+sum([5*_g(c[0],0.40,0.05) for c in _live]))
+# --- La orden vuelve: cápsula con núcleo water-500 que baja hasta la antena, se abre y entra.
+_fd = clamp((clk-T_CMD)/(T_OPEN-T_CMD),0,1)
+_cmdp = (_AN[0]+0.4*(1-_fd)**2, _AN[1]-0.9*(1-_fd)**2, _AN[2]+0.40+6.2*(1-_sm(_fd))**1.4)
+_open = _sm((clk-T_OPEN)/0.14)
+_cin = _sm((clk-T_OPEN-0.08)/0.14)
+_cmdv = clk > T_CMD and clk < T_OPEN+0.45
+cmd_core = join(([icosphere(0.118*(1-0.85*_cin)+0.001,3) | scale(1,1,1.25) | move(_cmdp[0],_cmdp[1],_cmdp[2]-0.22*_cin)] if _cmdv else []) + _nil) | smooth() | mat("cmd_core", color="#d6efff", emissive="#2D9CDB", emission=9)
+cmd_shell = join(([_capT | move(_cmdp[0],_cmdp[1],_cmdp[2]+0.006+0.40*_open), _capT | rot(180,0,0) | move(_cmdp[0]-0.25*_open,_cmdp[1]-0.12*_open,_cmdp[2]-0.006+0.08*_open)] if _cmdv and _open < 0.999 else []) + _nil) | mat("cmd_shell", color="#d5dcda", metallic=1, roughness=0.18, aniso=0.6, brush="spun")
+cmd_ring = join(([torus(0.212+0.16*_open,0.036,segs=48,rings=12) | move(_cmdp[0],_cmdp[1],_cmdp[2]+0.35*_open)] if _cmdv and _open < 0.98 else []) + _nil) | mat("cmd_ring", color="#a9d8f5", metallic=1, roughness=0.22, emissive="#2D9CDB", emission=0.6+3*_open)
+# Pulso de la orden: del módulo a GPIO25 por su pista y por el puente IN1 hasta el módulo de relés.
+_P25 = _tz(_T25)
+_RA = spline(_R1,8)
+_LRA = _L(_RA)
+cmd_pulse = join(_tr(_P25,_L(_P25),T_RUN,_V2,[0.0,0.08,0.13],0.05,0.024) + _tr(_RA,_LRA,T_RUN+_L(_P25)/_V2,_LRA/(T_LED-T_RUN-0.02),[0.0,0.08,0.13],0.18,0.066) + _nil) | smooth() | mat("cmd_pulse", color="#d6efff", emissive="#2D9CDB", emission=8)
+# --- Luz: llave blanda y fría desde arriba (sin tapa), borde frío por detrás, relleno bajo verde de marca.
+light("area", at=(-9,-9,12), look=(-4,0,0), power=2600, size=(5,4), color="#f3fbff")
+light("area", at=(3,9,8), look=(-4,1,0.5), power=1500, size=(6,1.2), color="#7fd0ff")
+light("area", at=(-12,2,4), look=(-6,1,0.5), power=500, size=(1,5), color="#9ff0cf")
+light("area", at=(-5,-16,3), look=(-6,-8,1), power=700, size=(4,2), color="#e6f6ff")
+world(top="#0B3D2B", horizon="#06281C", bottom="#020c08", strength=0.45)
+# --- Cámara: sobre el cordón de junta (lado derecho, sin pared en la franja de rótulos) → cruza la junta y baja sobre el multiplexor siguiendo el
+# bus → se eleva y retrocede hasta el ESP32 con el módulo de relés, y asienta.
+_s = _sm(u**0.69)
+_A = [(0.2,-7.45,8.6),(-0.2,-7.2,8.2),(-2.4,-5.6,5.6),(-3.4,-5.0,4.6)] if not MOBILE else [(-4.5,-7.45,11.0),(-4.6,-7.2,10.4),(-5.4,-6.4,8.2),(-5.7,-5.6,6.9)]
+_B = [_A[3], (2*_A[3][0]-_A[2][0], 2*_A[3][1]-_A[2][1], 2*_A[3][2]-_A[2][2]), (-4.2,-5.4,5.6) if not MOBILE else (-5.6,-4.6,8.0), (-3.7,-7.0,6.7) if not MOBILE else (-5.6,-5.4,10.4)]
+_LA = [(-6.0,-1.6,0.3),(-6.0,-1.8,0.3),(-6.2,-3.0,0.4),(-6.2,-2.8,0.45)] if not MOBILE else [(-5.9,-3.0,0.3),(-5.9,-2.9,0.3),(-6.0,-2.2,0.35),(-6.0,-1.6,0.4)]
+_LB = [_LA[3], (2*_LA[3][0]-_LA[2][0], 2*_LA[3][1]-_LA[2][1], 2*_LA[3][2]-_LA[2][2]), (-5.3,3.0,1.5) if not MOBILE else (-5.9,0.4,0.5), (-4.3,1.6,0.75) if not MOBILE else (-5.9,0.6,0.6)]
+_cam = _bz3(_A, _s*2) if _s < 0.5 else _bz3(_B, _s*2-1)
+_look = _bz3(_LA, _s*2) if _s < 0.5 else _bz3(_LB, _s*2-1)
+_fdist = sqrt((_cam[0]-_look[0])**2+(_cam[1]-_look[1])**2+(_cam[2]-_look[2])**2)
+camera(_cam, _look, fov=42 if MOBILE else 30, aperture=0.008*_fdist, focus=_fdist)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=216, fps=24, tonemap="aces", bloom=0.3, bounces=4, exposure=0)
