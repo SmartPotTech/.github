@@ -299,7 +299,7 @@ jobs:
           if printf '%s\n' "$services" | grep -Fx 'db-smartpot' >/dev/null; then
             echo "Aplicando migración idempotente de base de datos..."
             docker compose -p smartpot up -d --wait --wait-timeout 180 db-smartpot
-            docker compose -p smartpot exec -T db-smartpot /opt/smartpot/migrate.sh
+            docker compose -p smartpot exec -T db-smartpot /opt/smartpot/migrate.sh </dev/null
           fi
 
           echo "Aplicando cambios..."
