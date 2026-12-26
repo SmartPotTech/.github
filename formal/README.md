@@ -34,7 +34,7 @@ This directory hosts the system-level TLA+ composition, counterexample evidence,
 
 ### Running Locally
 
-1. **Full TLC Suite (7 positive/refinement specs + 18 negative mutations):**
+1. **Full TLC Suite (7 positive/refinement specs + 19 negative mutations):**
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File tools/formal/run-tlc.ps1 -Suite tools/formal/suite.json
    ```
@@ -50,7 +50,7 @@ This directory hosts the system-level TLA+ composition, counterexample evidence,
    docker build -f tools/formal/Dockerfile.kani -t smartpot-kani:latest tools/formal
    docker run --rm -v "$PWD/../SmartPot-AI:/work" smartpot-kani:latest --output-format terse
    docker run --rm -v "$PWD/../SmartPot-DataGenerator:/work" smartpot-kani:latest --output-format terse
-   docker run --rm --entrypoint bash -v "$PWD/../SmartPot-IoT:/work" smartpot-kani:latest -ec "cd /work/tests/host && cargo kani --output-format terse"
+   docker run --rm --entrypoint bash -v "$PWD/../SmartPot-IoT:/repos/iot:ro" smartpot-kani:latest -ec "cargo kani --manifest-path /repos/iot/tests/host/Cargo.toml --target-dir /tmp/kani-iot --output-format terse"
    ```
 
 ### Counterexample Evidence
@@ -89,7 +89,7 @@ Este directorio contiene la composición TLA+ a nivel de sistema, las evidencias
 
 ### Ejecución Local
 
-1. **Suite completa de TLC (7 modelos positivos/refinamiento + 18 mutaciones negativas):**
+1. **Suite completa de TLC (7 modelos positivos/refinamiento + 19 mutaciones negativas):**
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File tools/formal/run-tlc.ps1 -Suite tools/formal/suite.json
    ```
@@ -105,7 +105,7 @@ Este directorio contiene la composición TLA+ a nivel de sistema, las evidencias
    docker build -f tools/formal/Dockerfile.kani -t smartpot-kani:latest tools/formal
    docker run --rm -v "$PWD/../SmartPot-AI:/work" smartpot-kani:latest --output-format terse
    docker run --rm -v "$PWD/../SmartPot-DataGenerator:/work" smartpot-kani:latest --output-format terse
-   docker run --rm --entrypoint bash -v "$PWD/../SmartPot-IoT:/work" smartpot-kani:latest -ec "cd /work/tests/host && cargo kani --output-format terse"
+   docker run --rm --entrypoint bash -v "$PWD/../SmartPot-IoT:/repos/iot:ro" smartpot-kani:latest -ec "cargo kani --manifest-path /repos/iot/tests/host/Cargo.toml --target-dir /tmp/kani-iot --output-format terse"
    ```
 
 ### Evidencia de Contraejemplos

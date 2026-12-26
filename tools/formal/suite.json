@@ -87,6 +87,14 @@
       "check_deadlock": false
     },
     {
+      "name": "AuthSessionMcpAndQuotas_Mut_FailOpenOnDbError",
+      "kind": "mutation",
+      "spec": "SmartPot-API/formal/tla/AuthSessionMcpAndQuotas_Mut_FailOpenOnDbError.tla",
+      "cfg": "SmartPot-API/formal/tla/AuthSessionMcpAndQuotas_Mut_FailOpenOnDbError.cfg",
+      "expect_fail": "RevokedOrBumpedOrDeletedJwtRejected",
+      "check_deadlock": false
+    },
+    {
       "name": "AuthSessionMcpAndQuotas_Mut_NoAdvisoryLock",
       "kind": "mutation",
       "spec": "SmartPot-API/formal/tla/AuthSessionMcpAndQuotas_Mut_NoAdvisoryLock.tla",
