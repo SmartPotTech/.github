@@ -40,8 +40,8 @@ Clips, stills, posters, scroll frames and models go to Git LFS (`.gitattributes`
    protagonist (`# @hero`) visible at the start, the climax and the end in both formats.
 3. **Look.** `bobkit.py preview` at three moments and both formats (960 px, 12 spp): the art director approves the shot
    or returns it with notes (section *Review loop*).
-4. **Render** on the tower with `tools/render_suite.py` (Bob on the CPU, one lane, resumable): macros, system scenes and
-   stills; NVENC encoding with an x264 fallback.
+4. **Render** on the tower with `tools/render_suite.py --backend bob-gpu` (Bob 1.2.1 on the graphics card and the CPU at
+   once, resumable): macros, system scenes and stills; NVENC encoding with an x264 fallback.
 5. **Edit.** `tools/make_film.py` chains the shots with 0.6 s crossfades, draws the captions (Outfit and Geist, brand
    palette, a clear zone per format), adds the opening and closing cards and writes the WebVTT subtitles.
 6. **Web.** `blender/make_scroll.py`, `blender/make_catalog.py`, then `blender/publish_media.py` to the media host.
@@ -77,11 +77,11 @@ Length = sum of the shots − 0.6 s × (shots − 1). Shared shots are rendered 
 | System scenes | 12 | 76 | 1824 | 3648 |
 | **Total** | **31** | **228** | **5472** | **10,944** |
 
-Plus 46 stills at 96 spp. The first projection on the tower with Bob on the CPU was about 46 h for the frames
-([`GPU_EVALUATION.md`](GPU_EVALUATION.md)), measured before the final scenes added geometry, water and 24 spp to
-some shots. Without a bench, `render_suite.py all --dry-run` assumes 20 s per macro frame and 45 s per system frame and
-gives about 90 h with one lane. `render_suite.py bench` measures the tower and the dry-run then uses those rates.
-Cost target per shot: about 25 s per 1080p frame on the tower. Quality comes first: a heavier shot is simplified only
+Plus 46 stills at 96 spp. Projection for the tower measured on the final scenes (2026-12-26,
+[`GPU_EVALUATION.md`](GPU_EVALUATION.md)): about 13 h (11–16 h) with `--backend bob-gpu` (2 card lanes and 1 CPU lane),
+about 112 h on the CPU alone; the CPU averages 38 s per macro frame and 30 s per system frame, the card 7 s. Without a
+bench, `render_suite.py all --dry-run` uses those figures; `render_suite.py bench --backend bob-gpu` measures the tower
+and the dry-run then uses its rates. Cost target per shot: about 25 s per 1080p frame on the tower CPU. Quality comes first: a heavier shot is simplified only
 when a side-by-side crop of the same frame shows no difference. `film`, `cascade` and `bubbles` stay above the target
 for that reason.
 
@@ -156,8 +156,8 @@ Clips, fotos, pósteres, cuadros de scroll y modelos van por Git LFS (`.gitattri
    `shots.py` y el protagonista (`# @hero`) visible al inicio, en el clímax y al final en los dos formatos.
 3. **Mirada.** `bobkit.py preview` en tres momentos y los dos formatos (960 px, 12 spp): la dirección de arte aprueba la
    toma o la devuelve con notas (sección *Ciclo de revisión*).
-4. **Render** en la torre con `tools/render_suite.py` (Bob en la CPU, un carril, reanudable): macros, escenas de sistema
-   y fotos; codificación NVENC con respaldo x264.
+4. **Render** en la torre con `tools/render_suite.py --backend bob-gpu` (Bob 1.2.1 en la tarjeta gráfica y la CPU a la
+   vez, reanudable): macros, escenas de sistema y fotos; codificación NVENC con respaldo x264.
 5. **Montaje.** `tools/make_film.py` encadena las tomas con fundidos de 0,6 s, dibuja los rótulos (Outfit y Geist,
    paleta de la marca, zona libre por formato), añade las tarjetas de apertura y cierre y escribe los subtítulos WebVTT.
 6. **Web.** `blender/make_scroll.py`, `blender/make_catalog.py` y luego `blender/publish_media.py` hacia el servidor de
@@ -195,11 +195,11 @@ películas.
 | Escenas de sistema | 12 | 76 | 1824 | 3648 |
 | **Total** | **31** | **228** | **5472** | **10.944** |
 
-Más 46 fotos a 96 spp. La primera proyección en la torre con Bob en la CPU fue de unas 46 h de cuadros
-([`GPU_EVALUATION.md`](GPU_EVALUATION.md)), medida antes de que las escenas finales sumaran geometría, agua y 24 spp en
-algunas tomas. Sin bench, `render_suite.py all --dry-run` supone 20 s por cuadro macro y 45 s por cuadro de sistema y
-da unas 90 h con un carril. `render_suite.py bench` mide la torre y el dry-run pasa a usar esas tasas. Meta de costo
-por toma: unos 25 s por cuadro de 1080p en la torre. La calidad va primero: una toma más pesada solo se simplifica si
+Más 46 fotos a 96 spp. Proyección para la torre medida con las escenas finales (2026-12-26,
+[`GPU_EVALUATION.md`](GPU_EVALUATION.md)): unas 13 h (11–16 h) con `--backend bob-gpu` (2 carriles de tarjeta y 1 de CPU) y
+unas 112 h solo con la CPU; la CPU promedia 38 s por cuadro macro y 30 s por cuadro de sistema, la tarjeta 7 s. Sin bench,
+`render_suite.py all --dry-run` usa esas cifras; `render_suite.py bench --backend bob-gpu` mide la torre y el dry-run pasa
+a usar sus tasas. Meta de costo por toma: unos 25 s por cuadro de 1080p en la CPU de la torre. La calidad va primero: una toma más pesada solo se simplifica si
 un recorte del mismo cuadro, lado a lado, no muestra diferencia. Por eso `film`, `cascade` y `bubbles` quedan por
 encima de la meta.
 
