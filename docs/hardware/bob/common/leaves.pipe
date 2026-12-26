@@ -1,0 +1,8 @@
+# Hoja paramétrica: lámina curvada con borde ondulado y nervaduras en relieve.
+# La base queda en el origen, la punta hacia +X y el haz hacia +Z.
+def _lw(s, w) = w*sin(pi*s**0.72)**0.85*(1-0.15*s)+0.02
+def _lz(s, c, len, curl) = 0-curl*len*s*s + 0.10*len*abs(c)*(1-0.4*s) + 0.035*len*sin(9*s+3*c)*abs(c)
+def leaf_blade(len, w, curl) = sheet(rows=[[(len*s, c*_lw(s,w)*len*(1+0.05*sin(26*s)*abs(c)), _lz(s,c,len,curl)) for c in linspace(-1,1,13)] for s in linspace(0,1,25)], t=0.012*len) | smooth(60)
+def _rib(len, w, curl, s0, d) = tube([(len*(s0+0.16*k), d*k*0.92*_lw(min(1,s0+0.16*k),w)*len, _lz(s0+0.16*k,k*0.92,len,curl)+0.004*len) for k in linspace(0,1,8)], r=[0.007*len*(1-0.75*k) for k in linspace(0,1,8)], segs=8)
+def leaf_veins(len, w, curl) = join(tube([(len*s,0,_lz(s,0,len,curl)+0.004*len) for s in linspace(-0.25,0.97,16)], r=[0.016*len*(1-0.8*k) for k in linspace(0,1,16)], segs=10), [_rib(len,w,curl,s0,d) for s0 in linspace(0.08,0.78,8) for d in (-1,1)]) | smooth()
+def leaf_skin(p, m, c) = p | mat(m, color=c, roughness=0.42, subsurface=0.55, sss_radius=0.06, sss_color="#9be15d", clearcoat=0.25)

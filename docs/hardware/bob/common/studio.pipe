@@ -1,0 +1,10 @@
+# Ambiente de estudio oscuro para piezas en seco: fondo suave de marca y tres luces.
+BACK = "@tex/studio.png"  # @param
+BACK_Y = 18  # @param
+BACK_W = 46  # @param
+KEY = 1  # @param
+backdrop = box(BACK_W,0.1,BACK_W) | move(0,BACK_Y,0) | mat("backdrop", color="#ffffff", texture=BACK, tscale=BACK_W, emissive="#ffffff", emission=0.9)
+light("area", at=(-5,-5,7), look=(0,0,0), power=1500*KEY, size=(2,5), color="#eefcff")
+light("area", at=(6,-1,3), look=(0,0,0), power=800*KEY, size=(1,5), color="#7fd0ff")
+light("area", at=(-3,7,5), look=(0,0,0), power=900*KEY, size=(4,1), color="#9ff0cf")
+world(top="#0B3D2B", horizon="#06281C", bottom="#020c08", strength=0.5)

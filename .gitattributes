@@ -24,3 +24,7 @@ docs/hardware/web/stills/SmartPot_macro_*.webp filter=lfs diff=lfs merge=lfs -te
 docs/hardware/videos/*.vtt text eol=lf
 # Evidencia de la evaluación de render (Bob frente al puente con OptiX) en Git LFS
 docs/hardware/bob/evidence/*.jpg filter=lfs diff=lfs merge=lfs -text
+# Modelos GLB de las piezas de Bob (etapa models de la suite de render) en Git LFS
+docs/hardware/bob/models/*.glb filter=lfs diff=lfs merge=lfs -text
+# Texturas generadas de Bob (make_textures.py): se versionan para que la torre renderice exactamente lo aprobado
+docs/hardware/bob/textures/*.png filter=lfs diff=lfs merge=lfs -text

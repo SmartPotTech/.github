@@ -1,0 +1,13 @@
+# Ambiente bajo la solución nutritiva: fondo con haces, burbujas finas y tres luces frías.
+BACK_Y = 16  # @param
+BACK_W = 46  # @param
+KEY = 1  # @param
+# Emisión del fondo y ancho de las luces de tira: las escenas con vidrio cerca de cámara los bajan para evitar reflejos.
+EMIT = 0.8  # @param
+STRIP = 1  # @param
+backdrop = box(BACK_W,0.1,BACK_W) | move(0,BACK_Y,0) | mat("backdrop", color="#ffffff", texture="@tex/water.png", tscale=BACK_W, emissive="#ffffff", emission=EMIT)
+drift_bubbles = icosphere(0.055,3, at=[(6*(rand(i,21)-0.5), 1.4+4*rand(i,22), ((rand(i,23)*9+clk*0.7)%9)-3.5) for i in range(20)]) | smooth() | mat("glass", color="#ffffff", ior=1.2)
+light("area", at=(-3.0,3.5,7), look=(0,0,0.8), power=2600*KEY, size=(1.2*STRIP,5), color="#d8f3ff")
+light("area", at=(4.2,2.5,1.5), look=(0,0,0.8), power=1000*KEY, size=(0.8*STRIP,5), color="#7fd0ff")
+light("area", at=(-4,-3.0,2.0), look=(0,0,0.8), power=300*KEY, size=(1.0*STRIP,4), color="#c8ffe8")
+world(top="#0B3D2B", horizon="#06281C", bottom="#020c08", strength=0.5)
