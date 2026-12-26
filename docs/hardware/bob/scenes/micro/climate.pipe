@@ -1,0 +1,107 @@
+# Clima: la cámara entra por la rendija entre dos platos del abrigo hasta el BME280; el aire y el vapor pasan sobre su orificio.
+# @hero bme_chip
+# Escala: 1 unidad = 10 mm. Abrigo de platos Ø80 cada 10 mm; lata del sensor de 2,5 × 2,5 × 0,93 mm.
+T0 = 0.0
+MOBILE = 0
+DUR = 8.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _sm(x) = clamp(x,0,1)**3*(clamp(x,0,1)*(6*clamp(x,0,1)-15)+10)
+BACK = "@tex/foliage.png"
+BACK_Y = 26
+BACK_W = 90
+KEY = 0.95
+# @use common/studio.pipe
+# @use parts/sensors/bme280_climate.pipe
+# --- Cámara: el abrigo entero a la altura de la rendija → entra entre los platos 2 y 3 → se asienta sobre el orificio de la lata.
+# La distancia a la lata baja en escala logarítmica (de ~19 a ~0,8 unidades): la entrada se siente a ritmo constante;
+# como follow() avanza por longitud de recorrido, se traduce esa distancia a fracción del camino.
+_dl = exp(log(19.0) + (log(0.8)-log(19.0))*_sm(u)**0.6)
+_s = clamp((19.0-_dl)/(19.0-0.8), 0, 1)
+_pd = [(-2.316,-18.858,0.10),(-1.113,-7.922,0.08),(-0.278,-1.576,0.34),(-0.219,-0.759,0.519)]
+_td = [(-2.923,0.283,-0.047),(-1.054,0.124,-0.011),(-0.158,0.058,0.042),(-0.09,0.042,-0.05)]
+_pm = [(-1.706,-13.896,0.10),(-0.974,-6.932,0.08),(-0.287,-1.625,0.34),(-0.207,-0.721,0.58)]
+_tm = [(-0.001,-0.007,-0.561),(-0.001,-0.006,-0.357),(0.026,0.009,-0.052),(0.016,-0.013,-0.04)]
+_cp = follow(_pm if MOBILE else _pd, _s)[0]
+_ct0 = follow(_tm if MOBILE else _td, _s)[0]
+# En móvil, a mitad de la entrada la mirada baja un poco: la placa sube por encima de la franja de rótulos y en ella
+# quedan los cables y el interior en sombra, no el canto iluminado de la placa. En escritorio no cambia nada.
+_tb = (0.13 if MOBILE else 0)*_sm((u-0.22)/0.22)*(1-_sm((u-0.56)/0.18))
+_ct = (_ct0[0], _ct0[1], _ct0[2]-_tb)
+def _dist(a,b) = sqrt((a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2)
+# Posición de un punto en pantalla (0 en el centro, 1 en el borde más cercano): en el cierre, las rayas y las moléculas
+# se apagan antes de tocar el borde del cuadro, para que no quede una astilla cortada en una esquina.
+_fl = _dist(_ct,_cp)
+_fw = ((_ct[0]-_cp[0])/_fl, (_ct[1]-_cp[1])/_fl, (_ct[2]-_cp[2])/_fl)
+_rl = sqrt(_fw[0]**2+_fw[1]**2)
+_rt = (_fw[1]/_rl, -_fw[0]/_rl, 0)
+_up = (_rt[1]*_fw[2]-_rt[2]*_fw[1], _rt[2]*_fw[0]-_rt[0]*_fw[2], _rt[0]*_fw[1]-_rt[1]*_fw[0])
+_tv = tan(radians(20 if MOBILE else 14))
+_th = _tv*(0.5625 if MOBILE else 1.7778)
+def _dd(p,v) = (p[0]-_cp[0])*v[0]+(p[1]-_cp[1])*v[1]+(p[2]-_cp[2])*v[2]
+def _scr(p) = max(abs(_dd(p,_rt))/_th, abs(_dd(p,_up))/_tv)/max(0.001,_dd(p,_fw))
+_ew = _sm((u-0.72)/0.10)
+def _ef(p) = 1 - _ew*_sm((_scr(p)-0.72)/0.18)
+# --- Cintas de aire (leaf-100): el viento entra por la rendija izquierda, pasa rozando la lata y sale por la derecha.
+_hole = (0.052,0.052,0.096)
+NR = 6
+# Todas pasan por encima o por detrás de la lata, nunca entre la cámara final y el sensor.
+def _yk(k) = -0.25 + 1.15*k/(NR-1)
+def _rp(k,s) = follow([(-5.8, _yk(k)*1.6, -0.28+0.06*sin(k*1.7)), (-3.3, _yk(k)*1.1, -0.04), (-1.2, _yk(k)*0.55, 0.20), (_hole[0], _hole[1]+_yk(k)*0.30, 0.15+0.02*sin(k*1.3)), (1.2, _yk(k)*0.55, 0.26), (3.3, _yk(k)*1.1, 0.08), (5.8, _yk(k)*1.6, -0.12)], s)[0]
+def _wave(k,s) = 0.010*sin(9*s + 1.3*k - clk*2.0)
+def _rq(k,j) = (_rp(k,j/60)[0], _rp(k,j/60)[1], _rp(k,j/60)[2] + _wave(k,j/60))
+_prof = [(-0.028,-0.0010),(0.028,-0.0010),(0.028,0.0010),(-0.028,0.0010)]
+# Cerca del objetivo la cinta se adelgaza hasta desaparecer: así no cruza el lente como una hoja blanca.
+def _cf(p) = max(0.02, clamp((_dist(p,_cp)-0.35)/0.40, 0, 1))
+air_ribbon = join([sweep(_prof, [_rq(k,j) for j in range(61)], twist=30, scale=[_cf(_rq(k,j)) for j in range(61)]) for k in range(NR)]) | mat("air", color="#DDF5EA", emissive="#bff0d8", emission=0.4, alpha=0.11)
+# Tramos más claros que avanzan por cada cinta: dicen hacia dónde va el aire.
+def _fs(k,i) = (clk*0.16 + i/3 + rand(k,3)) % 1
+def _dq(k,i,j) = (_rp(k,min(1,_fs(k,i)+0.006*j))[0], _rp(k,min(1,_fs(k,i)+0.006*j))[1], _rp(k,min(1,_fs(k,i)+0.006*j))[2] + _wave(k,min(1,_fs(k,i)+0.006*j)) + 0.0004)
+_taper = [0.2,0.7,1,1,1,1,1,0.7,0.2]
+def _dash(k,i) = sweep(_prof, [_dq(k,i,j) for j in range(9)], scale=[max(0.02,_taper[j]*_cf(_dq(k,i,j))*_ef(_dq(k,i,j))) for j in range(9)])
+air_flow = join([_dash(k,i) for k in range(NR) for i in range(3)]) | mat("flow", color="#DDF5EA", emissive="#bff0d8", emission=1.3, alpha=0.5)
+# --- Vapor de agua (water-500): moléculas H2O (un O y dos H a 104,5°) que viajan con el aire; algunas entran por el orificio.
+NV = 46
+def _vs(i) = (clk*(0.07+0.04*rand(i,7)) + rand(i,8)) % 1
+def _into(i) = rand(i,12) < 0.35
+def _vq(i) = _vs(i)*(0.48 if _into(i) else 1.0)
+def _jit(i,a) = 0.16*(rand(i,a)-0.5)*(1-_sm(_vs(i)/0.6)*(1 if _into(i) else 0.4))
+def _vp(i) = (_rp(i%NR,_vq(i))[0]+_jit(i,9) + (_hole[0]-_rp(i%NR,_vq(i))[0])*_sm((_vs(i)-0.80)/0.2)*(1 if _into(i) else 0), _rp(i%NR,_vq(i))[1]+_jit(i,10) + (_hole[1]-_rp(i%NR,_vq(i))[1])*_sm((_vs(i)-0.80)/0.2)*(1 if _into(i) else 0), _rp(i%NR,_vq(i))[2]+0.6*_jit(i,11) + (_hole[2]-0.01-_rp(i%NR,_vq(i))[2])*_sm((_vs(i)-0.80)/0.2)*(1 if _into(i) else 0))
+def _vsz(i) = _sm(_vs(i)/0.08)*(1-_sm((_vs(i)-0.90)/0.10))*clamp((_dist(_vp(i),_cp)-0.10)/0.25,0,1)*_ef(_vp(i))
+def _hdir(i,s) = (cos(rand(i,13)*6.28+s*0.91+clk*0.8), sin(rand(i,13)*6.28+s*0.91+clk*0.8), 0.4*sin(rand(i,14)*6.28+s))
+def _h(i,s) = (_vp(i)[0]+0.019*_vsz(i)*_hdir(i,s)[0], _vp(i)[1]+0.019*_vsz(i)*_hdir(i,s)[1], _vp(i)[2]+0.019*_vsz(i)*_hdir(i,s)[2])
+vapor_o = join([icosphere(0.0125*_vsz(i), 2, at=_vp(i)) for i in range(NV) if _vsz(i) > 0.05] + [icosphere(0.001,1, at=(0,0,-2))]) | smooth() | mat("vapor_o", color="#2D9CDB", emissive="#2D9CDB", emission=2.4, roughness=0.3)
+vapor_h = join([icosphere(0.0075*_vsz(i), 2, at=_h(i,s)) for i in range(NV) if _vsz(i) > 0.05 for s in (-1,1)] + [icosphere(0.001,1, at=(0,0,-2))]) | smooth() | mat("vapor_h", color="#d6efff", emissive="#9fd6ff", emission=1.6, roughness=0.3)
+# --- Consecuencia: temperatura, humedad y presión salen por SCL y SDA hacia los pines (pulsos leaf-500).
+_SDA = [(0.09,-0.10),(0.14,-0.14),(0.33,-0.30),(0.33,-0.52)]
+_SCL = [(0.045,-0.11),(0.11,-0.24),(0.11,-0.52)]
+def _on(path,f) = follow([(p[0],p[1],0.004) for p in path], clamp(f,0,1))[0]
+def _pulse(path,f) = tube([_on(path,f-0.08), _on(path,f), _on(path,f+0.08)], r=[0.004,0.016,0.004], segs=10)
+def _pf(k) = (u-0.68-0.07*k)*3.4
+signal = join([_pulse(_SDA,_pf(k)) for k in range(3) if _pf(k) > 0 and _pf(k) < 1] + [_pulse(_SCL,_pf(k)+0.12) for k in range(4) if _pf(k)+0.12 > 0 and _pf(k)+0.12 < 1] + [icosphere(0.001,1, at=(0,0,-2))]) | smooth() | mat("signal", color="#DDF5EA", emissive="#00B074", emission=8)
+# Mazo de cuatro cables que sale por detrás de la placa.
+def _wire(x) = tube(spline([(x,-0.52,-0.15),(x,-0.50,-0.30),(x*0.9,-0.25,-0.40),(x*0.8,0.3,-0.42),(x*0.7,1.4,-0.43),(x*0.6,3.8,-0.5)],10), r=0.030, segs=12) | smooth()
+solder = sphere(0.04, segs=24, at=[(-0.33+0.22*k,-0.52,0.004) for k in range(4)]) | scale(1,1,0.6) | mat("tin", color="#c9d0d2", metallic=1, roughness=0.3)
+wire_vin = _wire(-0.33) | mat("wire_red", color="#D64545", roughness=0.35)
+wire_gnd = _wire(-0.11) | mat("wire_black", color="#14221c", roughness=0.35)
+wire_scl = _wire(0.11) | mat("wire_yellow", color="#F2B632", roughness=0.35)
+wire_sda = _wire(0.33) | mat("wire_green", color="#00B074", roughness=0.35)
+# Luz interior: la que se filtra por las rendijas entre los platos 2 y 3 (fría y suave, tres veces más que antes para que
+# el interior no quede en penumbra y sin grano) más un brillo cálido que dibuja la lata.
+light("area", at=(-1.5,-1.0,0.75), look=(0,0,0.05), power=48, size=(0.25,1.4), color="#f4fbff")
+light("area", at=(1.6,0.3,0.45), look=(0,0,0.05), power=33, size=(0.15,1.6), color="#7fd0ff")
+light("area", at=(0.3,1.9,0.55), look=(0,0,0.05), power=54, size=(1.6,0.25), color="#9ff0cf")
+light("area", at=(-0.6,-0.9,0.7), look=(0.05,0.05,0.09), power=12, size=(0.5,0.5), color="#ffe9c8")
+# Reflejo que sube desde la placa hacia la cara inferior del plato 3: escondido detrás del borde de la placa, la ilumina
+# de forma directa para que no dependa solo de rebotes (con poca luz los rebotes dejaban la superficie manchada).
+light("area", at=(0.0,0.92,-0.12), look=(0,0.3,1.0), power=30, size=(1.2,0.3), color="#e8f6ff")
+# Luz suave bajo el plato 3, delante de la placa, mirando hacia arriba: aclara la cara inferior que se ve por la rendija al entrar.
+light("area", at=(-0.4,-2.0,0.12), look=(-0.4,-2.2,1.2), power=40, size=(3.0,1.6), color="#eef8ff")
+# Luz suave bajo el plato 3 al otro lado de la lata, mirando hacia arriba: ilumina de forma directa el techo que la cámara ve
+# detrás del sensor durante la entrada (con solo rebotes quedaba manchado).
+light("area", at=(0.0,2.3,0.22), look=(0,2.5,1.5), power=30, size=(2.6,1.0), color="#e6f7ef")
+# Rebote del suelo, ancho y bajo, por delante: entra por las rendijas de abajo hacia arriba y aclara las caras inferiores de los platos.
+light("area", at=(0.0,-6.0,-3.2), look=(0,0,0.4), power=700, size=(7.0,2.0), color="#e3f4ea")
+_fd = _dist(_cp, _ct)
+camera(_cp, _ct, fov=40 if MOBILE else 28, aperture=0.004*_fd+0.0015, focus=_fd)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=192, fps=24, tonemap="aces", bloom=0.3, bounces=7, exposure=0)

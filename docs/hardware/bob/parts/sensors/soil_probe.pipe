@@ -1,0 +1,27 @@
+# Sensor capacitivo de humedad v1.2: placa 23×98×1,6 mm con electrodos bajo la máscara y conector de 3 pines.
+# Escala: 1 unidad = 10 mm. La cara de componentes mira a -Y; la punta está en z=-4.5 y el conector arriba.
+def _strip(pts, w) = [tube([(pts[k][0],-0.084,pts[k][1]) for k in range(len(pts))], r=w, segs=8)]
+soil_pcb = extrude2d([(-1.15,-3.6),(-0.55,-4.35),(0,-4.5),(0.55,-4.35),(1.15,-3.6),(1.15,5.3),(-1.15,5.3)], z0=-0.08, z1=0.08) | rot(90,0,0) | mat("mask_black", color="#0a1410", roughness=0.5, clearcoat=1.0)
+# Dos placas de cobre bajo la máscara forman el condensador: una U que bordea la placa (masa) y una lengüeta central (sensado).
+def _flat(pts) = extrude2d(pts, z0=0.0795, z1=0.0835) | rot(90,0,0)
+_traces = join(_strip([(-0.81,1.30),(-0.72,1.95),(-0.35,2.2)], 0.03) + _strip([(0.81,1.30),(0.72,2.1),(0.3,2.6)], 0.03) + _strip([(0,1.28),(0,2.1)], 0.05) + _strip([(-0.35,2.2),(-0.35,2.7),(-0.62,3.0)], 0.028) + _strip([(0.45,2.75),(0.7,3.3),(0.7,4.4)], 0.028) + _strip([(-0.75,3.6),(-0.75,4.2),(-0.4,4.55)], 0.028)) | scale(1,0.09,1) | move(0,-0.0765,0)
+soil_copper = join([_flat([(-0.92,1.35),(-0.92,-3.45),(-0.47,-4.08),(0,-4.24),(0.47,-4.08),(0.92,-3.45),(0.92,1.35),(0.70,1.35),(0.70,-3.33),(0.36,-3.84),(0,-3.96),(-0.36,-3.84),(-0.70,-3.33),(-0.70,1.35)]), _flat([(-0.44,1.30),(-0.44,-2.95),(0,-3.42),(0.44,-2.95),(0.44,1.30)]), _traces]) | mat("mask_copper", color="#553620", metallic=0.45, roughness=0.3, clearcoat=1.0)
+soil_line = box(2.18,0.012,0.045, at=[(0,-0.09,1.62)]) | mat("silk", color="#dfe8e2", roughness=0.6)
+# Electrónica: temporizador SOIC-8, regulador, resistencias y condensadores.
+soil_ic = box(0.52,0.17,0.46, at=[(0,-0.165,2.85)]) | bevel(all,0.025) | mat("chip_black", color="#15181a", roughness=0.35)
+soil_legs = box(0.14,0.04,0.055, at=[(sx*0.32,-0.11,2.67+0.12*k) for sx in (-1,1) for k in range(4)]) | mat("tin", color="#c9d0d2", metallic=1, roughness=0.3)
+soil_reg = box(0.30,0.14,0.26, at=[(-0.62,-0.15,3.25)]) | bevel(all,0.02) | mat("chip_black", color="#15181a", roughness=0.35)
+_smd = [(-0.62,2.55),(0.62,2.45),(0.62,2.75),(0.62,3.05),(-0.2,3.45),(0.22,3.45),(-0.62,3.60),(0.62,3.62),(0.0,2.25),(-0.3,2.0)]
+soil_res = box(0.30,0.075,0.155, at=[(x,-0.118,z) for (x,z) in _smd]) | mat("resistor", color="#2b2320", roughness=0.4)
+soil_pads = box(0.075,0.085,0.175, at=[(x+sx*0.17,-0.118,z) for (x,z) in _smd for sx in (-1,1)]) | mat("tin", color="#c9d0d2", metallic=1, roughness=0.3)
+soil_cap = box(0.34,0.19,0.20, at=[(0.62,-0.175,3.40)]) | bevel(all,0.02) | mat("tantalum", color="#c89a2e", roughness=0.4)
+# Conector blanco de 3 pines con sus cables.
+soil_conn = box(1.25,0.55,0.80) | cut(box(1.03,0.40,0.70) | move(0,0,0.20)) | cut(box(0.22,0.3,0.45) | move(0,-0.28,0.30)) | bevel(all,0.025) | move(0,-0.355,4.75) | mat("nylon", color="#d9ded6", roughness=0.5)
+soil_pins = box(0.07,0.07,0.62, at=[(0.28*k,-0.34,4.78) for k in (-1,0,1)]) | mat("gold", color="#d9b45a", metallic=1, roughness=0.25)
+soil_wire_r = tube(spline([(-0.28,-0.35,4.9),(-0.30,-0.36,5.7),(-0.75,-0.2,6.5),(-1.8,0.1,7.2)],10), r=0.085, segs=20) | smooth() | mat("wire_red", color="#D64545", roughness=0.35)
+soil_wire_k = tube(spline([(0,-0.35,4.9),(0.02,-0.36,5.8),(-0.35,-0.15,6.7),(-1.3,0.2,7.5)],10), r=0.085, segs=20) | smooth() | mat("wire_black", color="#10201a", roughness=0.35)
+soil_wire_y = tube(spline([(0.28,-0.35,4.9),(0.32,-0.36,5.9),(0.05,-0.1,6.9),(-0.8,0.3,7.8)],10), r=0.085, segs=20) | smooth() | mat("wire_yellow", color="#F2B632", roughness=0.35)
+soil_txt = join(text3d("CAPACITIVE SOIL", size=0.19, depth=0.012) | move(0,0,0.0), [text3d("MOISTURE  V1.2", size=0.19, depth=0.012) | move(0,-0.27,0)]) | rot(90,0,0) | move(0,-0.086,4.18) | mat("silk", color="#dfe8e2", roughness=0.6)
+# @preview
+camera((5,-16,3), (0,0,1), fov=34)
+render(size=(900,900), spp=32, ground=false)

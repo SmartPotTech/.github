@@ -1,0 +1,118 @@
+# Humedad del sustrato: corte vivo de fibra de coco, perlita y raíces; el agua baja, oscurece la fibra y enciende el campo del sensor.
+# @hero soil_pcb
+# Escala: 1 unidad = 10 mm. Placa de 23 × 98 × 1,6 mm enterrada hasta la línea de la serigrafía (z = 1,62).
+T0 = 0.0
+MOBILE = 0
+DUR = 8.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _sm(x) = clamp(x,0,1)**3*(clamp(x,0,1)*(6*clamp(x,0,1)-15)+10)
+# @use parts/sensors/soil_probe.pipe
+# --- Superficie del sustrato, apenas sobre la línea de la placa: la electrónica queda al aire.
+def _top(x) = 1.74 + 0.05*sin(2.1*x+0.4) + 0.03*sin(5.3*x+1.1)
+# --- Frente de humedad: entra por la superficie y baja hasta pasar la punta de la placa.
+FRONT = 1.8 - 7.1*_sm((u-0.12)/0.66)
+def _wz(p,i) = p[2] + 0.45*(rand(i,77)-0.5) + 0.15*sin(1.7*p[0]+0.6)
+def _wet(p,i) = _wz(p,i) > FRONT
+# Cuánto lleva mojado un punto (0 → 1 en unos 0,9 unidades por detrás del frente).
+def _wt(p,i) = clamp((_wz(p,i)-FRONT)/0.9, 0, 1)
+# Nada delante de la cara de la placa: el corte deja verla entera.
+def _free(p) = abs(p[0]) > 1.30 or p[1] > 0.14
+_ph = [icosphere(0.01,1, at=(0,4,9))]
+# --- Médula de coco: migas finas e irregulares (0,6–1,6 mm), esponjosas, en dos tonos de turba.
+NC = 5200
+def _cx(i) = -6.4+9.3*rand(i,1)
+def _cq(i) = (_cx(i), -0.27+0.52*rand(i,2), _top(_cx(i)) - 0.03 - 8.7*rand(i,3))
+_crumbs = [i for i in range(NC) if _free(_cq(i))]
+def _tone(i) = 1 if rand(i,12) < 0.5 else 0
+def _crumb(i,k) = icosphere(1, 1) | scale(0.030+0.050*rand(i,4+k)**1.6, 0.022+0.030*rand(i,5+k), 0.020+0.040*rand(i,6+k)**1.6) | rot(360*rand(i,7+k), 180*rand(i,8+k), 360*rand(i,9+k)) | move(_cq(i)[0]+0.04*k*(rand(i,10)-0.5), _cq(i)[1]+0.02*k, _cq(i)[2]+0.04*k*(rand(i,11)-0.5))
+def _pith(p,m,c,c2,r,cc) = mat(p, m, color=c, roughness=r, clearcoat=cc, shader="noise", color2=c2, scale=70, bump=4, vary=0.8)
+pith_light = _pith(join([_crumb(i,k) for i in _crumbs if _tone(i) == 1 and not _wet(_cq(i),i) for k in range(2)] + _ph), "pith_light", "#8a5a35", "#6e472b", 0.9, 0)
+pith_dark = _pith(join([_crumb(i,k) for i in _crumbs if _tone(i) == 0 and not _wet(_cq(i),i) for k in range(2)] + _ph), "pith_dark", "#6a4429", "#5a3a22", 0.9, 0)
+# La médula mojada se oscurece y brilla: capa lisa encima de la textura.
+pith_wet = _pith(join([_crumb(i,k) for i in _crumbs if _wet(_cq(i),i) for k in range(2)] + _ph), "pith_wet", "#41271a", "#2c190d", 0.18, 1.0)
+# --- Fibras de la cáscara: hebras doradas muy finas, largas y onduladas, casi paralelas al corte.
+NF = 4200
+def _fx(i) = -6.3+9.2*rand(i,71)
+def _fq(i) = (_fx(i), -0.28+0.55*rand(i,72), _top(_fx(i)) - 0.02 - 8.7*rand(i,73))
+def _rd(i,a) = rand(i,a)-0.5
+def _fiber(i) = tube(spline([_fq(i), (_fq(i)[0]+0.40*_rd(i,74), _fq(i)[1]+0.05*_rd(i,75), _fq(i)[2]+0.36*_rd(i,76)), (_fq(i)[0]+0.75*_rd(i,74)+0.25*_rd(i,78), _fq(i)[1]+0.07*_rd(i,80), _fq(i)[2]+0.68*_rd(i,76)+0.15*_rd(i,81)), (_fq(i)[0]+1.05*_rd(i,74)+0.32*_rd(i,82), _fq(i)[1]+0.08*_rd(i,83), _fq(i)[2]+0.9*_rd(i,76)+0.28*_rd(i,84))],5), r=[0.0042-0.00018*k for k in range(16)], segs=4)
+_fib = [i for i in range(NF) if _free(_fq(i))]
+fiber_gold = join([_fiber(i) for i in _fib if _tone(i+7) == 1 and not _wet(_fq(i),i)] + _ph) | mat("fiber_gold", color="#b07a43", roughness=0.6, vary=0.8)
+fiber_brown = join([_fiber(i) for i in _fib if _tone(i+7) == 0 and not _wet(_fq(i),i)] + _ph) | mat("fiber_brown", color="#7c4f2d", roughness=0.65, vary=0.8)
+fiber_wet = join([_fiber(i) for i in _fib if _wet(_fq(i),i)] + _ph) | mat("fiber_wet", color="#4a2b16", roughness=0.15, clearcoat=1.0, vary=0.7)
+# --- Perlita: gránulos blancos angulosos y porosos, de tamaños muy distintos; algunos quedan medio enterrados.
+NP = 260
+def _px(i) = -6.2+9.2*rand(i,41)
+def _pq(i) = (_px(i), -0.25+0.42*rand(i,42), _top(_px(i)) - 0.04 - 8.6*rand(i,43))
+def _ps(i) = 0.035 + 0.11*rand(i,49)**2.2
+_per = [i for i in range(NP) if _free(_pq(i))]
+# Tres fragmentos facetados que se cruzan: la silueta sale quebrada, no redonda.
+def _gran(i,k) = icosphere(1, 1) | scale(_ps(i)*(0.55+0.75*rand(i*3+k,44)), _ps(i)*(0.45+0.5*rand(i*3+k,45)), _ps(i)*(0.5+0.7*rand(i*3+k,46))) | rot(360*rand(i*3+k,47), 180*rand(i*3+k,48), 360*rand(i*3+k,52)) | move(_pq(i)[0]+0.75*_ps(i)*(rand(i*3+k,50)-0.5)*min(k,1), _pq(i)[1]+0.2*_ps(i)*(rand(i*3+k,53)-0.5), _pq(i)[2]+0.75*_ps(i)*(rand(i*3+k,51)-0.5)*min(k,1))
+perlite_dry = join([_gran(i,k) for i in _per if not _wet(_pq(i),i) for k in range(3)] + _ph) | flat() | mat("perlite", color="#f1f2ec", roughness=0.92, shader="voronoi", color2="#a9b2a5", scale=95, bump=18, vary=0.3)
+perlite_wet = join([_gran(i,k) for i in _per if _wet(_pq(i),i) for k in range(3)] + _ph) | flat() | mat("perlite_wet", color="#dfe6dc", roughness=0.3, clearcoat=0.9, shader="voronoi", color2="#8e9a8b", scale=95, bump=14, vary=0.3)
+# Fondo del corte: sustrato compacto detrás de la capa; termina bajo la superficie para dejar ver el aire de arriba.
+soil_deep = box(40,0.3,40) | move(0,0.45,_top(0)-20.12) | mat("deep", color="#5a3a22", roughness=1.0, shader="noise", color2="#2e1d10", scale=24, bump=14)
+# Fondo lejano sobre la superficie: follaje desenfocado de la planta que riega este sustrato.
+foliage = box(46,0.1,46) | move(0,14,4) | mat("foliage", color="#ffffff", texture="@tex/foliage.png", tscale=46, emissive="#ffffff", emission=1.1)
+# --- Raíces vivas: pocas, finas y translúcidas color crema; solo las laterales llevan pelos, cortos y escasos.
+def _rx(x0,s,z) = x0 + 0.24*sin(1.5*z+s) + 0.10*sin(3.7*z+2*s)
+def _main(x0,s,y,z1) = tube([(_rx(x0,s,1.62-(1.62-z1)*j/30), y+0.06*sin(j*0.7+s), 1.62-(1.62-z1)*j/30) for j in range(31)], r=[0.024-0.0005*j for j in range(31)], segs=10)
+def _side(x0,s,y,z,d,i) = tube(spline([(_rx(x0,s,z),y,z), (_rx(x0,s,z)+d*0.28, y-0.06*rand(i,81), z-0.10+0.16*(rand(i,82)-0.5)), (_rx(x0,s,z)+d*(0.50+0.30*rand(i,83)), y-0.03, z-0.45-0.30*rand(i,84))],8), r=[0.011-0.0004*j for j in range(17)], segs=6)
+def _lat(x0,s,y,i) = _side(x0,s,y,1.2-5.6*rand(i,85),1 if rand(i,86)>0.5 else -1,i)
+root_main = join([_main(-2.15,0.4,-0.10,-6.5), _main(-4.3,2.1,0.02,-5.8), _main(2.05,1.2,-0.02,-6.2)]) | smooth(60) | mat("root", color="#c9b084", roughness=0.4, clearcoat=0.25, subsurface=0.7, sss_radius=0.04, sss_color="#e8c890")
+root_fine = join([_lat(-2.15,0.4,-0.10,i) for i in range(6)] + [_lat(-4.3,2.1,0.02,i+20) for i in range(4)] + [_lat(2.05,1.2,-0.02,i+40) for i in range(4)]) | smooth(60) | mat("root_fine", color="#cdb68b", roughness=0.4, clearcoat=0.25, subsurface=0.7, sss_radius=0.03, sss_color="#f2d9a6") | fur(length=0.009, thick=0.0004, density=0.03, lift=0.85, jitter=0.6, color="#e6d8b8", tip="#efe6d0")
+# --- Agua: gotas que refractan el sustrato donde ya pasó el frente, perlas sobre la máscara y gotas que bajan por los huecos.
+NB = 260
+def _bq(i) = (-5.8+8.8*rand(i,95), -0.30+0.10*rand(i,96), 1.65-8.4*rand(i,97))
+def _bs(i) = (0.016+0.036*rand(i,98)**1.5)*_sm(_wt(_bq(i),i+500)*1.6)
+beads = join([icosphere(1, 3) | scale(_bs(i), _bs(i), 0.85*_bs(i)) | move(_bq(i)[0], _bq(i)[1], _bq(i)[2]) for i in range(NB) if _free(_bq(i)) and _bs(i) > 0.004] + _ph) | smooth() | mat("water_bead", color="#e8f7ff", transmission=1, ior=1.33, roughness=0.02)
+NW = 46
+def _wq(i) = (-1.0+2.0*rand(i,31), -0.08, 1.3-4.7*rand(i,32))
+def _wr(i) = (0.018+0.028*rand(i,33))*_sm(_wt(_wq(i),i+900)*1.6)
+board_beads = join([icosphere(1, 3) | scale(_wr(i), 0.55*_wr(i), 0.9*_wr(i)) | move(_wq(i)[0], -0.08-0.3*_wr(i), _wq(i)[2]) for i in range(NW) if _wr(i) > 0.004] + _ph) | smooth() | mat("water_film", color="#e8f7ff", transmission=1, ior=1.33, roughness=0.02)
+def _dq(i) = (clk*0.32*(0.8+0.4*rand(i,61)) + rand(i,62)) % 1
+def _dp(i) = (-5.2+8.0*rand(i,63), -0.29+0.08*rand(i,64), 1.9 - 3.6*_dq(i))
+drips = join([revolve(spline([(0,-0.05),(0.034,-0.032),(0.044,0.0),(0.028,0.045),(0.009,0.10),(0,0.13)],6), segs=18) | scale(_sm(_dq(i)*6)*(1-_sm((_dq(i)-0.8)*5))) | move(_dp(i)[0],_dp(i)[1],_dp(i)[2]) for i in range(22) if _free(_dp(i)) and _dp(i)[2] > FRONT+0.3] + _ph) | smooth() | mat("water_drip", color="#e8f7ff", transmission=1, ior=1.33, roughness=0.02)
+# --- Campo capacitivo de borde: arcos que salen de la lengüeta, pasan sobre la placa en U y rodean el borde hasta hundirse en el sustrato.
+# Cada arco vive en un plano horizontal: elipse de centro (cx, 0) que arranca en la cara de la placa (y = -0,084).
+def _a0(ry) = pi - asin(0.084/ry)
+def _ell(s,cx,rx,ry,a1,z) = [(s*(cx + rx*cos(_a0(ry) + (a1-_a0(ry))*j/16)), -ry*sin(_a0(ry) + (a1-_a0(ry))*j/16), z) for j in range(17)]
+# (centro, radio en x, radio en y, ángulo final): arcos cortos entre las placas y arcos que rodean el borde.
+_ARC = [(0.57,0.17,0.15,asin(0.084/0.15)), (0.56,0.27,0.27,asin(0.084/0.27)), (0.83,0.63,0.42,-0.55), (0.90,0.85,0.62,-0.62)]
+_LZ = [1.05 - 0.62*k for k in range(8)]
+def _az(g,s,z) = z + 0.12*(rand(g*13+s*7+int(z*10+40),5)-0.5)
+def _arc(s,g,z,w) = tube(_ell(s,_ARC[g][0],_ARC[g][1],_ARC[g][2],_ARC[g][3],_az(g,s,z)), r=[w*(0.0048 - (0.0 if g < 2 else 0.0035)*j/16) for j in range(17)], segs=6)
+# Cada arco se enciende y se despliega cuando el agua llega a su altura: el agua sube la permitividad y la capacidad.
+def _lw(z) = _sm((z + 0.2 - FRONT)/0.7)
+# Por altura y lado: un arco corto y uno de borde, que alternan tamaño para no formar un resorte.
+def _gs(k) = [k % 2, 2 + (k+1) % 2]
+field_idle = join([_arc(s,g,z,0.8) for s in (-1,1) for k in range(len(_LZ)) for g in _gs(k) for z in [_LZ[k]] if _lw(z) < 0.98] + _ph) | mat("field_idle", color="#DDF5EA", emissive="#9ff0d0", emission=0.12, alpha=0.10)
+field_live = join([_arc(s,g,z,1.0) | scale(1, _lw(z), 1) for s in (-1,1) for k in range(len(_LZ)) for g in _gs(k) for z in [_LZ[k]] if _lw(z) > 0.02] + _ph) | mat("field_live", color="#00B074", emissive="#00B074", emission=1.4+0.25*sin(clk*3.0), alpha=0.7)
+# Halo suave alrededor de cada arco encendido.
+field_glow = join([_arc(s,g,z,5.0) | scale(1, _lw(z), 1) for s in (-1,1) for k in range(len(_LZ)) for g in _gs(k) for z in [_LZ[k]] if _lw(z) > 0.02] + _ph) | mat("field_glow", color="#00B074", emissive="#3fe0a0", emission=1.0, alpha=0.22)
+# --- Consecuencia: la lectura sube por la tira central hacia la electrónica (pulsos leaf-500).
+def _pz(k) = -3.3 + 5.0*_sm((u-0.70-0.09*k)/0.20)
+def _pon(k) = u > 0.70+0.09*k and u < 0.90+0.09*k
+signal = join([tube([(0,-0.095,_pz(k)-0.22),(0,-0.095,_pz(k)),(0,-0.095,_pz(k)+0.22)], r=[0.02,0.07,0.02], segs=12) | scale(1,0.35,1) for k in range(2) if _pon(k)] + _ph) | smooth() | mat("signal", color="#DDF5EA", emissive="#00B074", emission=8)
+# --- Luz: clave cálida alta sobre la fibra, recortes fríos rasantes que separan los cantos de la placa y relleno cálido bajo.
+world(top="#1c3a2a", horizon="#14261b", bottom="#0d0a07", strength=0.45)
+light("area", at=(-4.6,-2.6,3.8), look=(-1.2,0,-1.2), power=2300, size=(2.0,2.0), color="#ffe2b8")
+light("area", at=(-3.6,-0.9,-1.6), look=(-1.0,-0.1,-2.6), power=110, size=(0.5,3.0), color="#bfe2ff")
+light("area", at=(3.2,-2.4,-1.0), look=(0,0,-2.0), power=150, size=(0.4,4.0), color="#b8e4ff")
+light("area", at=(-3.5,-4.5,-3.5), look=(-1,0,-3), power=380, size=(3.0,3.0), color="#ffd9a8")
+# Brillo amplio y tenue en la máscara (posición especular del cierre) y contraluz cálido que enciende las fibras de la superficie.
+light("area", at=(1.4,-4.3,-5.8), look=(-0.6,0,-2.6), power=40, size=(4.0,4.0), color="#dff0ff")
+light("area", at=(-2.0,6.0,4.2), look=(-1.5,0,1.8), power=420, size=(3.0,3.0), color="#ffd59a")
+# --- Cámara: la cabeza del sensor en la superficie → baja junto a las placas siguiendo el agua → se asienta junto a la punta.
+_s = _sm(u)
+_pd = [(-3.2,-7.4,4.2),(-2.9,-4.9,0.4),(-2.032,-2.600,-2.40),(-2.250,-2.681,-2.20)]
+_td = [(-1.4,0.0,2.6),(-1.15,0.35,-1.0),(-0.833,0.237,-3.803),(-0.872,0.257,-3.852)]
+_pm = [(-2.6,-9.4,3.6),(-3.052,-5.739,-0.50),(-2.469,-3.398,-1.60),(-2.709,-3.467,-1.40)]
+_tm = [(-0.3,0.0,2.0),(-0.454,-0.168,-3.68),(-1.003,-0.129,-4.056),(-1.032,-0.149,-4.101)]
+_cam = follow(_pm if MOBILE else _pd, _s)[0]
+_ct = follow(_tm if MOBILE else _td, _s)[0]
+def _dist(a,b) = sqrt((a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2)
+_fdist = _dist(_cam, _ct)
+camera(_cam, _ct, fov=40 if MOBILE else 28, aperture=0.010*_fdist, focus=_fdist)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=192, fps=24, tonemap="aces", bloom=0.3, bounces=6, exposure=0)

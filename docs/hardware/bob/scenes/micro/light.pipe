@@ -1,0 +1,67 @@
+# Sensor de luz: de la lámpara de cultivo, por el haz de fotones, hasta la ventana del BH1750; la lectura sale por el bus I2C.
+# @hero bh_frame
+# Escala: 1 unidad = 1 mm. Placa LED a 95 mm sobre el módulo; encapsulado del chip de 3 × 1,6 mm.
+T0 = 0.0
+MOBILE = 0
+DUR = 7.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _sm(x) = clamp(x,0,1)**3*(clamp(x,0,1)*(6*clamp(x,0,1)-15)+10)
+# La celda responde cuando llegan los fotones y se mantiene encendida.
+_on = _sm((u-0.40)/0.30)
+GLOW = 0.06 + _on*(1.05+0.12*sin(clk*7))
+# @use parts/sensors/bh1750_light.pipe
+# --- Lámpara de cultivo: placa LED de espectro completo (blancos cálidos con algunos rojos) sobre un disipador.
+_LZ = 95.0
+led_pcb = box(170,170,1.6, z0=_LZ) | mat("led_pcb", color="#eeeee8", roughness=0.45, clearcoat=0.3)
+led_sink = box(184,184,14, z0=_LZ+1.6) | bevel(vertical,4,segs=3) | mat("led_alu", color="#b9c0c4", metallic=1, roughness=0.38, aniso=0.4)
+_grid = [(-75+10*a, -75+10*b) for a in range(16) for b in range(16)]
+led_white = box(3.0,3.0,0.7, at=[(x,y,_LZ-0.35) for (x,y) in _grid if rand(int(x*7+y*13+999),3) > 0.12]) | bevel(top_rim,0.3) | mat("led_white", color="#ffe6a8", emissive="#fff0d2", emission=2.4)
+led_red = box(3.0,3.0,0.7, at=[(x,y,_LZ-0.35) for (x,y) in _grid if rand(int(x*7+y*13+999),3) <= 0.12]) | bevel(top_rim,0.3) | mat("led_red", color="#ff7a5c", emissive="#ff5a3c", emission=2.0)
+# Polvo en suspensión dentro del haz: motas que flotan despacio y se encienden al cruzar la luz.
+def _mz(i) = 6 + 82*rand(i,61)
+def _mp(i) = ((rand(i,62)-0.5)*1.5*_mz(i)*0.79 + 1.2*sin(clk*0.4+i), (rand(i,63)-0.5)*1.5*_mz(i)*0.79 + 1.2*cos(clk*0.33+2*i), _mz(i) + 0.8*sin(clk*0.25+3*i))
+dust = icosphere(0.16, 2, at=[_mp(i) for i in range(70)]) | smooth() | mat("dust", color="#fff1d6", emissive="#ffe6b0", emission=1.1)
+# --- Cámara: vista lateral del haz entero (lámpara arriba, módulo abajo) → baja por el haz → se asienta sobre la ventana del chip.
+# La distancia al chip baja en escala logarítmica (de ~190 a ~10 mm), rápida al principio para que el módulo crezca pronto
+# y lenta al final, cuando la celda responde y la lectura sale; follow() avanza por longitud de recorrido,
+# así que esa distancia se traduce a fracción del camino.
+_dl = exp(log(190.0) + (log(10.6)-log(190.0))*(1-(1-u)**2.2))
+_s = clamp((260.0-_dl)/(260.0-10.6), 0, 1)
+_pd = [(-58.94,-255.29,48.0),(-28.74,-61.63,48.0),(-5.491,-12.333,9.5),(-4.311,-9.684,8.4)]
+_td = [(-50.0,15.0,38.0),(-9.927,5.070,1.502),(-2.383,0.425,-0.032),(-2.131,0.248,-0.049)]
+_pm = [(-53.99,-233.85,46.0),(-25.79,-60.75,52.0),(-4.884,-11.506,10.5),(-3.907,-9.205,9.4)]
+_tm = [(2.101,9.099,14.0),(-0.738,-1.738,-1.890),(-0.643,-0.860,-0.612),(-0.637,-0.859,-0.491)]
+_cp = follow(_pm if MOBILE else _pd, _s)[0]
+_ct = follow(_tm if MOBILE else _td, _s)[0]
+def _dist(a,b) = sqrt((a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2)
+_fd = _dist(_cp, _ct)
+# --- Fotones: cada uno viaja en línea recta desde un LED hasta la ventana del chip; frenan al llegar y se funden en ella.
+NP = 120
+def _led(i) = ((rand(i,1)-0.5)*150, (rand(i,2)-0.5)*150, _LZ-0.8)
+def _tgt(i) = (-0.30+0.9*(rand(i,3)-0.5), 0.8*(rand(i,4)-0.5), 0.78)
+def _q(i) = (clk*0.34*(0.8+0.4*rand(i,5)) + rand(i,6)) % 1
+def _sp(i,q) = 1-(1-clamp(q,0,1))**2.2
+def _pt(i,q) = (_led(i)[0]+(_tgt(i)[0]-_led(i)[0])*_sp(i,q), _led(i)[1]+(_tgt(i)[1]-_led(i)[1])*_sp(i,q), _led(i)[2]+(_tgt(i)[2]-_led(i)[2])*_sp(i,q))
+def _fade(i) = _sm(_q(i)/0.08)*(1-_sm((_q(i)-0.90)/0.10))*clamp((_dist(_pt(i,_q(i)),_cp)-2.5)/4.0, 0, 1)
+def _streak(i,r) = tube([_pt(i,_q(i)), _pt(i,_q(i)-0.035)], r=[r*(0.12+0.88*(1-_sp(i,_q(i))))*_fade(i), 0.0], segs=8)
+photon_sun = join([_streak(i,0.42) for i in range(NP) if i%3 != 0 and _fade(i) > 0.02] + [icosphere(0.01,1, at=(0,0,-0.8))]) | mat("photon_sun", color="#F2B632", emissive="#F2B632", emission=6)
+photon_white = join([_streak(i,0.34) for i in range(NP) if i%3 == 0 and _fade(i) > 0.02] + [icosphere(0.01,1, at=(0,0,-0.8))]) | mat("photon_white", color="#fff6e6", emissive="#fff1d8", emission=6)
+# Sin cono sólido: el haz lo cuentan los fotones, el polvo encendido y el charco cálido que la lámpara deja sobre el módulo.
+# --- Entorno: al fondo, el follaje desenfocado del cultivo que esta lámpara ilumina (nada de negro plano).
+backdrop = box(1400,2,1400) | move(0,520,100) | mat("backdrop", color="#ffffff", texture="@tex/foliage.png", tscale=1400, emissive="#ffffff", emission=0.42)
+# --- Consecuencia: la lectura viaja por SDA (ráfagas) y SCL (reloj) hacia la tira de pines, en leaf-500.
+_SDA = resample([(0.95,0.8),(1.4,1.7),(2.54,2.8),(2.54,4.9)], 30)
+_SCL = resample([(0.0,1.2),(0.0,2.6),(0.0,4.9)], 30)
+def _at(path,f) = path[min(29, int(clamp(f,0,1)*29))]
+def _pulse(path,f) = tube([(_at(path,f-0.09)[0],_at(path,f-0.09)[1],0.03),(_at(path,f)[0],_at(path,f)[1],0.03),(_at(path,f+0.09)[0],_at(path,f+0.09)[1],0.03)], r=[0.03,0.17,0.03], segs=10)
+def _pf(k,v) = (u-0.66-0.06*k)*v
+signal = join([_pulse(_SDA, _pf(k,3.2)) for k in range(4) if _pf(k,3.2) > 0 and _pf(k,3.2) < 1] + [_pulse(_SCL, _pf(k,3.6)) for k in range(5) if _pf(k,3.6) > 0 and _pf(k,3.6) < 1] + [icosphere(0.01,1, at=(0,0,-0.8))]) | smooth() | mat("signal", color="#DDF5EA", emissive="#00B074", emission=9)
+# --- Luz: la lámpara (cenital, cálida), su foco sobre el módulo, un recorte frío a la derecha y un relleno verde bajo.
+light("area", at=(0,4,40), look=(0,0,0), power=3800, size=(14,14), color="#fff0d8")
+light("spot", at=(0,0,90), look=(0,0,0), angle=14, blend=0.9, power=90000, color="#ffd89a")
+light("area", at=(14,2,5), look=(0,0,0.5), power=700, size=(1.5,8), color="#8fd4ff")
+light("area", at=(-12,-10,3), look=(0,0,0.5), power=260, size=(4,4), color="#9ff0cf")
+world(top="#0B3D2B", horizon="#082f21", bottom="#06281C", strength=0.55)
+camera(_cp, _ct, fov=40 if MOBILE else 28, aperture=0.008*_fd, focus=_fd)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=168, fps=24, tonemap="aces", bloom=0.3, bounces=6, exposure=0)

@@ -1,0 +1,16 @@
+# Sonda TDS: cuerpo negro Ø12 con dos electrodos de acero Ø2 separados 6 mm entre centros.
+# Escala: 1 unidad = 10 mm. Origen entre las puntas de los electrodos; el cuerpo sube por +Z. Electrodos de 11,8 mm a la vista.
+PIN_X = 0.30
+# Cuerpo con ranuras de agarre y hombro redondeado hacia la cabeza.
+tds_body = revolve([(0,1.72),(0.55,1.72),(0.60,1.78),(0.60,2.30),(0.565,2.33),(0.565,2.40),(0.60,2.43),(0.60,2.55),(0.565,2.58),(0.565,2.65),(0.60,2.68),(0.60,2.80),(0.565,2.83),(0.565,2.90),(0.60,2.93),(0.60,12),(0,12)], segs=128) | smooth(30) | mat("epoxy", color="#0c1412", roughness=0.22, clearcoat=0.7, rough_var=0.35, wear=0.12)
+tds_band = revolve([(0.596,3.25),(0.612,3.27),(0.612,3.62),(0.596,3.64),(0.596,3.25)], segs=128) | smooth() | mat("band", color="#00B074", roughness=0.3, clearcoat=0.5)
+tds_seal = torus(0.545,0.04, segs=128, rings=24) | move(0,0,1.70) | smooth() | mat("o_ring", color="#2D9CDB", roughness=0.4)
+tds_head = revolve([(0,1.16),(0.47,1.16),(0.53,1.19),(0.56,1.25),(0.56,1.62),(0.52,1.68),(0,1.68)], segs=128) | smooth(35) | mat("head_plastic", color="#1b2823", roughness=0.4, clearcoat=0.3, rough_var=0.3)
+# Casquillos aislantes en la salida de cada electrodo.
+tds_sleeve = revolve([(0.095,1.04),(0.150,1.05),(0.17,1.09),(0.17,1.20),(0.095,1.20),(0.095,1.04)], segs=64, at=[(-PIN_X,0,0),(PIN_X,0,0)]) | smooth(35) | mat("sleeve", color="#d7ded9", roughness=0.35, clearcoat=0.5)
+# Electrodos: punta redondeada y acero pulido con un cepillado fino a lo largo.
+tds_pin = revolve([(0,0.0),(0.055,0.012),(0.087,0.042),(0.100,0.095),(0.100,1.18),(0,1.18)], segs=64, at=[(-PIN_X,0,0),(PIN_X,0,0)]) | smooth(40) | mat("pin_steel", color="#d9e2e4", metallic=1, roughness=0.16, aniso=0.5, edge="#eef6f8")
+tds_label = text3d("TDS  SENSOR", size=0.21, depth=0.02) | rot(90,-90,0) | move(0,-0.603,5.0) | mat("ink", color="#DDF5EA", roughness=0.5)
+# @preview
+camera((2.2,-6.5,1.6), (0,0,1.4), fov=28)
+render(size=(900,900), spp=32, ground=false)

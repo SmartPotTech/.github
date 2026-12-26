@@ -1,0 +1,69 @@
+# Sensor de pH: presentación de la sonda, deslizamiento hasta el vidrio donde llegan los H+ y salida de la señal por el hilo.
+# @hero ph_bulb
+# Escala: 1 unidad = 10 mm. Bulbo Ø9,2 mm, cuerpo Ø12 mm, unión cerámica Ø1,7 mm a 20 mm de la punta.
+T0 = 0.0
+MOBILE = 0
+DUR = 8.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _sm(x) = clamp(x,0,1)**3*(clamp(x,0,1)*(6*clamp(x,0,1)-15)+10)
+# Consecuencia: el gel queda encendido y dos pulsos suben por el hilo de plata hacia el cable.
+_out = _sm((u-0.62)/0.20)
+GLOW = 0.07 + 0.06*(0.5+0.5*sin(clk*2.6)) + 0.14*_out
+COIL = 0.03 + 0.24*_out*(0.6+0.4*sin(clk*3.1))**2
+# Las tiras largas del ambiente se reflejaban dentro del bulbo como barras: aquí se atenúan y la escena trae su propio esquema.
+KEY = 0.15
+GEL = 0.025
+# @use common/underwater.pipe
+# @use parts/sensors/ph_probe.pipe
+# --- Cámara: un solo recorrido suave (presentación → deslizamiento al bulbo → asentamiento con el bulbo entero a la derecha, lejos de los rótulos).
+_s = _sm(u)
+_pd = [(-1.253,-8.912,1.25),(-1.113,-4.463,0.85),(-0.793,-1.781,0.62),(-0.804,-2.208,0.95)]
+_td = [(-1.387,0.179,0.756),(-0.835,0.176,0.432),(-0.683,0.255,0.455),(-0.738,0.328,0.458)]
+_pm = [(-0.680,-7.770,0.70),(-0.764,-4.333,0.60),(-0.824,-2.040,0.70),(-1.026,-2.819,1.30)]
+_tm = [(-0.003,-0.037,-0.350),(-0.004,-0.023,-0.043),(-0.239,0.056,0.210),(-0.193,0.016,0.323)]
+_cp = follow(_pm if MOBILE else _pd, _s)[0]
+_ct = follow(_tm if MOBILE else _td, _s)[0]
+def _dist(a,b) = sqrt((a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2)
+# --- Iones H+ (sun-500): llegan desde la solución, frenan en la capa límite, se anclan al gel y se integran en él.
+NI = 46
+def _q(i) = (clk*0.13 + rand(i,9)) % 1
+def _za(i) = 0.36 + 0.52*rand(i,2)
+def _aa(i) = radians(-155 + 60*(rand(i,1)-0.5))
+def _k(i) = clamp(_q(i)/0.74, 0, 1)
+def _d(i) = (0.45 + 1.15*rand(i,3))*(1-_k(i))**2.4
+def _an(i) = _aa(i) + (0.8+0.6*rand(i,7))*(1 if rand(i,4)>0.5 else -1)*(1-_k(i))**1.5
+def _sink(i) = 0.022*_sm((_q(i)-0.74)/0.12)
+def _ip(i) = ((bulb_r(_za(i))+0.042-_sink(i)+_d(i))*cos(_an(i)), (bulb_r(_za(i))+0.042-_sink(i)+_d(i))*sin(_an(i)), _za(i) + (0.25+0.55*rand(i,5))*_d(i))
+def _sc(i) = (0.75+0.5*rand(i,6))*_sm(_q(i)/0.10)*(1-_sm((_q(i)-0.745)/0.115))*clamp((_dist(_ip(i),_cp)-0.40)/0.45,0,1)
+h_ions = join([icosphere(0.0135*_sc(i), 2, at=_ip(i)) for i in range(NI) if _sc(i)>0.05]) | smooth() | mat("hion", color="#F2B632", emissive="#F2B632", emission=4)
+# Intercambio en el gel: donde se ancla un H+ se enciende una mancha leaf-500 que crece y se apaga.
+def _w(i) = clamp((_q(i)-0.74)/0.20, 0, 1)
+def _phi(z) = degrees(atan2((z-0.5)/(0.25 if z<0.5 else 0.6084), max(0.05,bulb_r(z))/0.2116))
+def _spot(i) = cyl(0.020*sin(pi*_w(i))**0.7+0.001, 0.004, segs=28) | rot(0, 90-_phi(_za(i)), degrees(_aa(i))) | move((bulb_r(_za(i))+0.017)*cos(_aa(i)), (bulb_r(_za(i))+0.017)*sin(_aa(i)), _za(i))
+gel_spots = join([_spot(i) for i in range(NI) if _w(i)>0.02 and _w(i)<0.98] + [icosphere(0.01,1, at=(0,0,6))]) | mat("gel_spot", color="#bff7e0", emissive="#2ee8a0", emission=6)
+# Perfil del gel visto de canto: una línea leaf-500 que sigue el contorno izquierdo del bulbo desde la cámara.
+_ch = sqrt(_cp[0]**2+_cp[1]**2)
+_ca = atan2(_cp[1],_cp[0])
+def _lp(z) = ((bulb_r(z)+0.011)*cos(_ca-acos((bulb_r(z)+0.011)/_ch)), (bulb_r(z)+0.011)*sin(_ca-acos((bulb_r(z)+0.011)/_ch)), z)
+_lz = [0.26+0.70*k/40 for k in range(41)]
+gel_rim = tube([_lp(z) for z in _lz], r=[0.0005+0.0050*sin(pi*k/40)**0.6 for k in range(41)], segs=8) | mat("gel_rim", color="#7dffc8", emissive="#00B074", emission=(2.2+2.0*GLOW+0.8*sin(clk*2.6)**2)*_sm((u-0.20)/0.25)+0.02)
+# Otros cationes de la solución nutritiva (leaf-500): pocos, al fondo y desenfocados.
+def _fp(i) = (8*(rand(i,31)-0.5)+0.12*sin(clk*0.5+i), 0.9+5*rand(i,32), 5.5*(rand(i,33)-0.4)+0.10*cos(clk*0.45+i))
+other_ions = icosphere(0.016,2, at=[_fp(i) for i in range(44)]) | smooth() | mat("kion", color="#00B074", emissive="#00B074", emission=1.6)
+# Electrolito de referencia que sale despacio por la unión cerámica: así se cierra el circuito con la solución.
+def _jq(i) = (clk*0.21 + i/9) % 1
+def _jp(i) = (0.06*sin(i*2.3)*_jq(i), -0.672 - 0.32*_jq(i)**0.8, 2.06 - 0.26*_jq(i)**1.4 + 0.04*cos(i*1.7)*_jq(i))
+seep = join([icosphere(0.011*_sm(_jq(i)*5)*(1-_sm((_jq(i)-0.55)/0.45)), 2, at=_jp(i)) for i in range(9)] + [icosphere(0.01,1, at=(0,0,6))]) | smooth() | mat("seep", color="#DDF5EA", emissive="#bff7e0", emission=1.4)
+# Pulsos de la lectura (leaf-500): la espiral se enciende y tres pulsos suben despacio por el hilo de plata hacia el cable.
+def _pz(k) = 1.0 + 0.95*_sm((u-0.62-0.09*k)/0.20)
+def _pon(k) = u > 0.62+0.09*k and u < 0.82+0.09*k
+signal = join([tube([(0.004,0,_pz(k)-0.07),(0.006,0,_pz(k)),(0.004,0,_pz(k)+0.07)], r=[0.012,0.026,0.012], segs=16) for k in range(3) if _pon(k)] + [icosphere(0.01,1, at=(0,0,6))]) | smooth() | mat("signal", color="#DDF5EA", emissive="#00B074", emission=9)
+# Luces: clave compacta arriba a la izquierda, tira fría a la derecha, contraluz que dibuja el contorno izquierdo; el relleno lo da el ambiente.
+light("area", at=(-2.2,-1.6,3.6), look=(0,0,0.6), power=60, size=(0.45,0.45), color="#fff4e2")
+light("area", at=(2.7,0.2,1.7), look=(0,0,0.55), power=90, size=(0.3,2.2), color="#bfeaff")
+light("area", at=(-2.6,1.9,0.9), look=(0,0,0.55), power=55, size=(0.25,1.6), color="#d8fff0")
+# Foco entre la cara frontal y el contorno del bulbo, donde se anclan los iones.
+_fd = sqrt(max(0.3, _dist(_cp,(0,0,0.5))**2 - 0.21)) - 0.05
+camera(_cp, _ct, fov=40 if MOBILE else 28, aperture=0.012*_fd, focus=_fd)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=192, fps=24, tonemap="aces", bloom=0.32, bounces=8, exposure=0)

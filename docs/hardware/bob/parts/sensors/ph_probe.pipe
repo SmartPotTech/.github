@@ -1,0 +1,28 @@
+# Electrodo de pH combinado (Ø12 mm): cuerpo epoxi, bulbo de vidrio expuesto, hilo Ag/AgCl y unión cerámica.
+# Escala: 1 unidad = 10 mm. Origen en la punta del bulbo; el cuerpo sube por +Z. Bulbo Ø9,2 mm, cuerpo Ø12 mm.
+GLOW = 0.4  # @param
+COIL = 0.0  # @param
+GEL = 0.12  # @param
+ph_body = revolve([(0,2.3),(0.585,2.3),(0.6,2.36),(0.6,14),(0,14)], segs=96) | cut(cyl(0.40, 6, z0=1.4)) | smooth() | mat("epoxy", color="#0f1f19", roughness=0.24, clearcoat=0.8, rough_var=0.35, wear=0.15)
+ph_band = revolve([(0.595,3.1),(0.612,3.1),(0.612,3.55),(0.595,3.55),(0.595,3.1)], segs=96) | smooth() | mat("band", color="#00B074", roughness=0.3, clearcoat=0.5)
+ph_collar = revolve([(0.45,1.75),(0.60,1.75),(0.64,1.80),(0.64,2.32),(0.60,2.37),(0.45,2.37),(0.45,1.75)], segs=96) | smooth() | mat("collar_plastic", color="#1a2b24", roughness=0.35, clearcoat=0.4, rough_var=0.3)
+# Perfil analítico del bulbo (elipse abajo, cuello que entra al tallo): lo comparten el vidrio, el gel y la escena.
+def bulb_r(z) = 0.46*sqrt(max(0.0, 1-((z-0.5)/(0.5 if z<0.5 else 0.78))**2))
+def _bin(z) = 0.43*sqrt(max(0.0, 1-((z-0.53)/(0.47 if z<0.53 else 0.72))**2))
+_zo = [0.5-0.5*cos(radians(90*k/14)) for k in range(15)] + [0.5+0.5*k/12 for k in range(1,13)]
+_zi = [1.0-0.47*k/12 for k in range(13)] + [0.53-0.47*sin(radians(90*k/14)) for k in range(1,15)]
+# Vidrio de una sola pieza: membrana del bulbo y tallo interno hasta el cuerpo (sin vidrios superpuestos).
+ph_bulb = revolve([(bulb_r(z), z) for z in _zo] + [(0.353,1.25),(0.353,2.6),(0.31,2.6),(0.31,1.05)] + [(_bin(z), z) for z in _zi if z<1.0], segs=128) | smooth(60) | mat("glass", color=(0.92,1.0,0.97))
+# Hilo de medida de plata que sube por el tallo hasta el cable.
+ph_wire = tube(spline([(0,0,3),(0,0,2),(0.01,0,1.4),(0,0,0.95)],8), r=0.014) | smooth() | mat("silver", color="#c9cfd1", metallic=1, roughness=0.32)
+# Espiral de Ag/AgCl dentro del tampón interno; brilla cuando entrega el potencial.
+ph_electrode = tube([(0.075*cos(a*0.7),0.075*sin(a*0.7),0.36+a*0.0064) for a in range(0,100)], r=0.026) | smooth() | mat("agcl", color="#c9b79a", metallic=0.8, roughness=0.35, emissive="#00B074", emission=COIL)
+# Capa de gel hidratado donde se intercambian los iones.
+_zg = [0.5-0.5*cos(radians(90*k/14)) for k in range(15)] + [0.5+0.32*k/8 for k in range(1,9)]
+ph_gel = revolve([(0.0,-0.014)] + [(bulb_r(z)+0.014, z) for z in _zg if z>0] + [(bulb_r(_zg[len(_zg)-1-k])+0.003, _zg[len(_zg)-1-k]) for k in range(len(_zg)-1)] + [(0.0,-0.003)], segs=96) | smooth(60) | mat("gel", color="#8ff0c8", emissive="#00B074", emission=GLOW, alpha=GEL)
+# Unión de referencia: tapón cerámico poroso en un resalte del collar; por él se cierra el circuito con la solución.
+ph_junction_boss = cyl(0.135, 0.05, axis="y", segs=48) | move(0.0,-0.630,2.06) | bevel(all,0.01) | mat("collar_plastic", color="#1a2b24", roughness=0.35, clearcoat=0.4)
+ph_junction = cyl(0.085, 0.05, axis="y", segs=48) | move(0.0,-0.645,2.06) | mat("ceramic", color="#f4efe2", roughness=0.85, shader="noise", color2="#d9d0bc", scale=60, bump=6)
+# @preview
+camera((2.6,-6.5,2.4), (0,0,1.1), fov=30)
+render(size=(900,900), spp=32, ground=false)

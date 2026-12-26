@@ -86,6 +86,8 @@ SHOTS = {
         ("Un chip bajo el abrigo ventilado", "One chip inside the ventilated shield"),
         channel="temperature",
         fields=("temperature", "humidity", "atmosphere"),
+        # 24 spp: el techo del abrigo, iluminado solo por fugas, se ve manchado a 16 spp
+        spp=24,
         narration={
             "es": "Dentro del abrigo ventilado, un solo chip lee temperatura, humedad y presión.",
             "en": "Inside the vented shield, a single chip reads temperature, humidity and pressure.",

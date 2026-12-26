@@ -1,0 +1,65 @@
+# Sensor TDS: presentación de la sonda, aparición de los caminos de conducción entre los electrodos y lectura que sube por ellos.
+# @hero tds_pin
+# Escala: 1 unidad = 10 mm. Electrodos Ø2 mm a 6 mm entre centros, 11,8 mm a la vista; cuerpo Ø12 mm.
+T0 = 0.0
+MOBILE = 0
+DUR = 8.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _sm(x) = clamp(x,0,1)**3*(clamp(x,0,1)*(6*clamp(x,0,1)-15)+10)
+KEY = 0.85
+# Fondo más cerca y más ancho: con la cámara mirando hacia abajo no debe asomar su borde inferior.
+BACK_Y = 11
+BACK_W = 64
+# @use common/underwater.pipe
+# @use parts/sensors/tds_probe.pipe
+# --- Cámara: presentación de frente → sube y entra sobre los electrodos → se asienta mirando el campo desde arriba (≈38°).
+_s = _sm(u)
+_pd = [(1.129,-6.401,0.90),(0.133,-3.798,1.70),(-0.209,-2.391,2.43),(-0.443,-2.511,2.54)]
+_td = [(-1.178,-0.245,0.736),(-0.760,-0.079,0.508),(-0.600,-0.100,0.389),(-0.618,-0.037,0.398)]
+_pm = [(1.111,-6.303,1.00),(0.147,-4.197,1.80),(-0.205,-2.341,2.35),(-0.443,-2.511,2.50)]
+_tm = [(0.004,-0.023,0.203),(0.005,-0.129,0.175),(-0.013,-0.146,0.364),(-0.025,-0.142,0.366)]
+_cp = follow(_pm if MOBILE else _pd, _s)[0]
+_ct = follow(_tm if MOBILE else _td, _s)[0]
+def _dist(a,b) = sqrt((a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2)
+# --- Líneas de campo entre dos electrodos paralelos: arcos de circunferencia que pasan por ambos (coordenadas bipolares).
+def _R(b) = (b*b + PIN_X*PIN_X)/(2*b)
+def _C(b) = (b*b - PIN_X*PIN_X)/(2*b)
+def _F(b) = atan2(PIN_X, 0-_C(b))
+def _ap(b,h,s) = (PIN_X*(2*s-1), 0, h) if abs(b)<0.001 else (_R(abs(b))*sin(_F(abs(b))*(2*s-1)), (1 if b>0 else -1)*(_C(abs(b))+_R(abs(b))*cos(_F(abs(b))*(2*s-1))), h)
+# Dos niveles con siete líneas cada uno: vistos desde arriba forman el «ojo» clásico del campo entre dos conductores.
+_H = [0.34,0.86]
+_B = [0.0,0.09,-0.09,0.19,-0.19,0.31,-0.31]
+NA = 14
+def _hb(k) = (_H[k%2], _B[k//2])
+# Orden de aparición: primero las rectas (campo más intenso) y después los arcos más abiertos.
+def _born(k) = 0.17 + 0.40*k/(NA-1)
+def _g(k) = _sm((u-_born(k))/0.08)
+def _half(k,a,b) = tube([_ap(_hb(k)[1],_hb(k)[0],a+(b-a)*j/14) for j in range(15)], r=0.0034, segs=6)
+_on = [k for k in range(NA) if _g(k) > 0.03]
+# Cada camino crece desde los dos electrodos hasta unirse en el centro; su brillo sube con la conductancia.
+_cond = _sm((u-0.15)/0.55)
+field_paths = join([_half(k,0,0.5*_g(k)) for k in _on] + [_half(k,1,1-0.5*_g(k)) for k in _on] + [icosphere(0.01,1, at=(0,0,5))]) | mat("field", color="#DDF5EA", emissive="#8fe6ff", emission=0.9+1.1*_cond, alpha=0.45)
+# --- Iones sobre los caminos: cationes (leaf-500) y aniones (water-500) oscilan en sentidos opuestos con la excitación alterna.
+NI = 34
+def _ik(i) = i % NA
+def _iborn(i) = _born(_ik(i)) + 0.07 + 0.30*rand(i,3)
+def _isc(i) = _sm((u-_iborn(i))/0.06)
+def _ss(i,sg) = clamp(0.20 + 0.60*rand(i,4) + sg*0.13*sin(clk*3.4 + 0.5*rand(i,5)), 0.13, 0.87)
+def _ion(i,sg) = (_ap(_hb(_ik(i))[1],_hb(_ik(i))[0],_ss(i,sg))[0] + 0.010*sin(clk*1.7+i), _ap(_hb(_ik(i))[1],_hb(_ik(i))[0],_ss(i,sg))[1] + 0.010*cos(clk*1.3+2*i), _ap(_hb(_ik(i))[1],_hb(_ik(i))[0],_ss(i,sg))[2] + 0.012*sin(clk*1.1+3*i))
+cations = join([icosphere(0.021*_isc(i), 2, at=_ion(i,1)) for i in range(NI) if _isc(i) > 0.05] + [icosphere(0.01,1, at=(0,0,5))]) | smooth() | mat("cation", color="#00B074", emissive="#00d27a", emission=2.6)
+anions = join([icosphere(0.018*_isc(i+57), 2, at=_ion(i+57,-1)) for i in range(NI) if _isc(i+57) > 0.05] + [icosphere(0.01,1, at=(0,0,5))]) | smooth() | mat("anion", color="#2D9CDB", emissive="#3aa8ff", emission=3.0)
+# Sales disueltas que esperan alrededor, lejos del campo y desenfocadas.
+def _free(i,a) = (6*(rand(i,a)-0.5)+0.10*sin(clk*0.6+i), 0.6+5*rand(i,a+1), 5*(rand(i,a+2)-0.35)+0.08*cos(clk*0.5+i))
+salts_g = icosphere(0.015,2, at=[_free(i,31) for i in range(30)]) | smooth() | mat("salt_g", color="#00B074", emissive="#00B074", emission=1.8)
+salts_b = icosphere(0.013,2, at=[_free(i,41) for i in range(30)]) | smooth() | mat("salt_b", color="#2D9CDB", emissive="#2D9CDB", emission=2.2)
+# --- Consecuencia: la lectura sube por los dos electrodos hacia la cabeza (anillos leaf-500).
+def _rz(k) = 0.10 + 1.05*_sm((u-0.66-0.10*k)/0.18)
+def _ron(k) = u > 0.66+0.10*k and u < 0.84+0.10*k
+signal = join([torus(0.106,0.012, segs=48, rings=10) | move(sx*PIN_X,0,_rz(k)) for k in range(2) if _ron(k) for sx in (-1,1)] + [icosphere(0.01,1, at=(0,0,5))]) | smooth() | mat("signal", color="#DDF5EA", emissive="#00B074", emission=6)
+# Recortes fríos para separar los electrodos del fondo.
+light("area", at=(-2.4,1.6,1.2), look=(0,0,0.6), power=70, size=(0.25,2.0), color="#e6fbff")
+light("area", at=(2.6,1.2,0.8), look=(0,0,0.6), power=60, size=(0.25,2.0), color="#8fd4ff")
+_fd = _dist(_cp,(0,0,0.55))
+camera(_cp, _ct, fov=40 if MOBILE else 28, aperture=0.010*_fd, focus=_fd)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=192, fps=24, tonemap="aces", bloom=0.32, bounces=8, exposure=0)

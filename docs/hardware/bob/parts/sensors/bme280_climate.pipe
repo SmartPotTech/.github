@@ -1,0 +1,41 @@
+# Sensor de clima BME280 (lata 2,5×2,5×0,93 mm con orificio) sobre su placa, dentro del abrigo de platos Ø80.
+# Escala: 1 unidad = 10 mm. Origen en la cara superior de la placa; platos cada 10 mm.
+def _plate(z) = [(1.5,z+0.578),(1.55,z+0.555),(3.94,z),(3.99,z+0.012),(4.0,z+0.06),(4.0,z+0.11),(3.97,z+0.158),(1.55,z+0.722),(1.5,z+0.70),(1.5,z+0.578)]
+# 64 segmentos: a 1080p el desvío del borde queda bajo medio píxel y el interior del abrigo se calcula más rápido.
+# Plástico ASA satinado, mate y parejo: sin manchas ni brillo irregular, que con poca luz se volvían grano.
+def _ring(k) = revolve(_plate(k-2.72), segs=64) | smooth(35) | mat("shield_asa", color="#b7c2bb", roughness=0.55, wear=0, rough_var=0)
+shield_0 = _ring(0)
+shield_1 = _ring(1)
+shield_2 = _ring(2)
+shield_3 = _ring(3)
+shield_4 = _ring(4)
+shield_cap = revolve([(0,2.96),(4.0,2.28),(4.0,2.44),(1.4,3.04),(0,3.10),(0,2.96)], segs=64) | smooth(35) | mat("shield_asa", color="#b7c2bb", roughness=0.55, wear=0, rough_var=0)
+# Tres postes con sus tornillos, a 120°.
+_posts = [(3.0*cos(radians(a)), 3.0*sin(radians(a))) for a in (90,210,330)]
+shield_post = cyl(0.2, 6.0, segs=48, at=[(x,y,0.08) for (x,y) in _posts]) | smooth() | mat("shield_post_asa", color="#aeb8b2", roughness=0.4, wear=0, rough_var=0)
+shield_screw = cyl(0.3, 0.14, segs=48, at=[(x,y,3.1) for (x,y) in _posts]) | bevel(top_rim,0.05) | mat("stainless", color="#c6cdd0", metallic=1, roughness=0.3)
+# Placa del sensor: 11,5×15 mm con taladros, pistas, pads y serigrafía. Máscara satinada: con el interior iluminado,
+# una máscara muy brillante reflejaba el techo y velaba la placa.
+bme_pcb = extrude2d([(-0.575,-0.62),(0.575,-0.62),(0.575,0.88),(-0.575,0.88)], z0=-0.16, z1=0, holes=[[(sx*0.38+0.11*cos(radians(-a)), 0.66+0.11*sin(radians(-a))) for a in range(0,360,15)] for sx in (-1,1)]) | bevel(vertical,0.07,segs=5) | mat("mask_purple", color="#33206b", roughness=0.32, clearcoat=0.4, wear=0)
+bme_rings = pipe(0.17,0.11,0.006, segs=48, at=[(sx*0.38,0.66,0.003) for sx in (-1,1)]) | mat("gold", color="#d9b45a", metallic=1, roughness=0.3)
+def _tr(pts) = tube([(p[0],p[1],-0.0015) for p in pts], r=0.011, segs=8)
+bme_traces = join(_tr([(-0.33,-0.52),(-0.33,-0.30),(-0.14,-0.14),(-0.09,-0.10)]), [_tr([(-0.11,-0.52),(-0.11,-0.24),(-0.045,-0.11)]), _tr([(0.11,-0.52),(0.11,-0.24),(0.045,-0.11)]), _tr([(0.33,-0.52),(0.33,-0.30),(0.14,-0.14),(0.09,-0.10)]), _tr([(0.125,0.02),(0.22,0.02),(0.28,0.10),(0.28,0.36),(0.38,0.48)]), _tr([(-0.125,0.02),(-0.22,0.02),(-0.28,0.10),(-0.28,0.36),(-0.38,0.48)]), _tr([(0,0.125),(0,0.34),(0.10,0.46),(0.10,0.6)])]) | mat("mask_track", color="#5b45a8", metallic=0.55, roughness=0.3)
+bme_vias = cyl(0.022,0.004, segs=20, at=[(x,y,0.002) for (x,y) in [(0.10,0.6),(-0.46,0.1),(0.46,0.14),(-0.2,0.5),(0.3,-0.42),(-0.44,-0.34),(0.02,0.76)]]) | mat("gold", color="#c8a550", metallic=1, roughness=0.35)
+# Lata metálica con orificio de ventilación y pads de soldadura.
+_can = box(0.25,0.25,0.086, z0=0.007) | bevel(vertical,0.014,segs=4) | bevel(top_rim,0.008,segs=3)
+bme_chip = cut(_can, cyl(0.019, 0.07, segs=48) | move(0.052,0.052,0.093)) | smooth(35) | mat("lid_metal", color="#c3c9c8", metallic=1, roughness=0.34, aniso=0.6)
+bme_chip_hole = cyl(0.0188, 0.004, segs=48) | move(0.052,0.052,0.060) | mat("cavity", color="#0b0d0e", roughness=0.9)
+bme_chip_rim = torus(0.0215,0.0028, segs=64, rings=12) | move(0.052,0.052,0.0935) | mat("rim_metal", color="#e5e9e8", metallic=1, roughness=0.18)
+bme_base = box(0.262,0.262,0.012, z0=0.0) | mat("substrate", color="#3d3a2c", roughness=0.55)
+bme_solder = box(0.04,0.03,0.012, at=[(sx*0.137,-0.078+0.052*k,0.004) for sx in (-1,1) for k in range(4)]) | bevel(all,0.004) | mat("tin", color="#d5dadc", metallic=1, roughness=0.28)
+bme_mark = join(text3d("UP", size=0.036, depth=0.0015) | move(-0.052,-0.025,0.0932), [text3d("B280 37", size=0.03, depth=0.0015) | move(0.0,-0.072,0.0932), sphere(0.008, segs=16) | scale(1,1,0.2) | move(-0.092,0.092,0.093)]) | mat("laser", color="#5d6466", metallic=0.7, roughness=0.6)
+# Componentes y pines.
+_res = [(-0.37,0.17),(-0.37,0.0),(0.38,-0.02),(0.14,0.27)]
+bme_res = box(0.11,0.062,0.036, at=[(x,y,0.02) for (x,y) in _res]) | mat("resistor", color="#1f1b19", roughness=0.35)
+bme_caps = box(0.095,0.068,0.055, at=[(-0.14,0.27,0.03),(0.38,-0.17,0.03),(-0.36,-0.17,0.03)]) | bevel(all,0.007) | mat("ceramic_cap", color="#a58358", roughness=0.45)
+bme_ends = box(0.03,0.07,0.042, at=[(x+sx*0.062,y,0.022) for (x,y) in _res for sx in (-1,1)]) | add(box(0.024,0.074,0.06), at=[(x+sx*0.053,y,0.031) for (x,y) in [(-0.14,0.27),(0.38,-0.17),(-0.36,-0.17)] for sx in (-1,1)]) | mat("tin", color="#cfd5d7", metallic=1, roughness=0.28)
+bme_pads = pipe(0.062,0.028,0.008, segs=32, at=[(-0.33+0.22*k,-0.52,0.004) for k in range(4)]) | mat("gold", color="#d9b45a", metallic=1, roughness=0.3)
+bme_silk = join(text3d("BME280", size=0.092, depth=0.004) | move(0,0.55,0), [text3d(["VIN","GND","SCL","SDA"][k], size=0.052, depth=0.004) | move(-0.33+0.22*k,-0.41,0) for k in range(4)] + [text3d("I2C 0X76", size=0.042, depth=0.004) | move(0.31,0.22,0), box(0.34,0.008,0.003) | move(0,0.17,0), box(0.34,0.008,0.003) | move(0,-0.17,0), box(0.008,0.34,0.003) | move(-0.17,0,0), box(0.008,0.34,0.003) | move(0.17,0,0)]) | mat("silk", color="#e4ece8", roughness=0.6)
+# @preview
+camera((5.5,-13,3.0), (0,0,0.2), fov=34)
+render(size=(900,900), spp=32, ground=false)
