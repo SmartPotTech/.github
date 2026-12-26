@@ -1,0 +1,31 @@
+# Rack NFT de tres niveles (SP-NFT), cierre de 6 s: el sistema completo, encendido y en calma, se asienta con un arco
+# corto que frena hasta detenerse a los 5,1 s; el último segundo queda quieto para la tarjeta de marca.
+# Tarjeta de marca a la derecha en escritorio (x desde 1018) y arriba en móvil (y 190–720): el sistema ocupa la mitad
+# izquierda (escritorio) o la zona baja (móvil, por encima de la franja de 330 px de la interfaz).
+# Escala: 1 unidad = 100 mm; rack de 1,9 m con canales de PVC Ø110 × 1500 mm a 370, 920 y 1470 mm; depósito de 700 ×
+# 420 × 230 mm (50 L).
+# @hero sys_leaf_lettuce_mid sys_pvc_white sys_hdpe_black
+T0 = 0.0
+MOBILE = 0
+DUR = 6.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+LAMP = 1.1
+# @use scenes/hero/_systems/nft.pipe
+# Arco que frena: velocidad nula al principio y al llegar (85 % del plano); después, quieto.
+_k = ease(clamp(u/0.85, 0, 1))
+_az = lerp(24.00, 12.00, _k)
+TURN = _az - 30
+GLOW = 1.0
+# @use scenes/hero/_stage.pipe
+# Encuadre resuelto por proyección de la malla al principio y al final del arco, con valores propios de móvil.
+_el = radians(lerp(8.00, 6.00, _k))
+_d = lerp((73.71 if MOBILE else 48.29), (68.38 if MOBILE else 45.63), _k)
+_s = lerp((0.48 if MOBILE else 10.84), (0.33 if MOBILE else 10.02), _k)
+_tz = lerp((15.37 if MOBILE else 9.40), (14.68 if MOBILE else 9.57), _k)
+_sx = _s*cos(radians(_az))
+_sy = _s*sin(radians(_az))
+camera((_d*sin(radians(_az))*cos(_el)+_sx, -_d*cos(radians(_az))*cos(_el)+_sy, _tz+_d*sin(_el)), (_sx,_sy,_tz), fov=38 if MOBILE else 30, aperture=0.03, focus=_d)
+# Acento bajo y frontal: define el depósito y la base del sistema en el plano final.
+light("area", at=_sp(6,17,5), look=(0,0,2), power=700*KEY, size=(6,3), color="#fff4e2")
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=144, fps=24, tonemap="aces", bloom=0.3, bounces=8, exposure=0)

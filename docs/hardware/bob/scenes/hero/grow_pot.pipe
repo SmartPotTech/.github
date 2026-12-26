@@ -1,0 +1,47 @@
+# Maceta con goteo (SP-POT), crecimiento de 6 s, primer plano de la tomatera, con racimos de tomate maduro entre hojas
+# que brillan a contraluz. Contraluz que atraviesa las hojas, poca profundidad de campo y un paralaje lento: la cámara
+# rodea el objetivo y se acerca un poco.
+# Rótulo abajo a la izquierda (escritorio, x 80–1220 e y 720–1000; móvil, y 1280–1600 sobre la franja de 330 px de la
+# interfaz): el objetivo queda arriba (y a la derecha en escritorio) y la zona del rótulo, en penumbra desenfocada.
+# Escala: 1 unidad = 100 mm; maceta Ø320 × 300 mm (18 L) sobre depósito de 500 × 380 × 300 mm (40 L); estructura de
+# 1,9 m; barra LED de 450 mm a 1,7 m.
+# @hero sys_fruit_tomato_red sys_fruit_tomato_orange:120
+T0 = 0.0
+MOBILE = 0
+DUR = 6.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+# Salida hacia el cierre: cuando el rótulo ya se fue (5,35 s) toda la luz, también la barra de cultivo, baja
+# cerca de 1 EV, para que el fundido al cierre no caiga de golpe y el fantasma del cultivo no quede brillante
+# donde llega la tarjeta de marca.
+_out = 1 - 0.5*ease(clamp((clk-5.35)/0.65, 0, 1))
+LAMP = 1.0*_out
+# @use scenes/hero/_systems/pot.pipe
+_e = ease(u)
+_az = lerp(6.00, 20.00, _e)
+TURN = _az - 30
+KEY = 0.6*_out
+FILL = 0.5*_out
+RIM = 0.85*_out
+GLOW = 0.7*_out
+# @use scenes/hero/_stage.pipe
+# Objetivo del plano: el racimo alto de la tomatera, con sus hojas.
+_tx = -0.50
+_ty = -0.85
+_tz = 12.00
+def _at(a, r, h) = (_tx+r*sin(radians(_az+a)), _ty-r*cos(radians(_az+a)), _tz+h)
+# Contraluz cálido que atraviesa las hojas, un recorte menta por el otro lado y un relleno suave desde la cámara.
+light("area", at=_at(160,4.5,2.6), look=(_tx,_ty,_tz), power=330*_out, size=(2,2), color="#ffd9a0")
+light("area", at=_at(-140,4.5,0.8), look=(_tx,_ty,_tz), power=260*_out, size=(1.5,3), color="#8dffb0")
+light("area", at=_at(-35,8,4), look=(_tx,_ty,_tz), power=330*_out, size=(4,4), color="#f4fbf6")
+# Desplazamiento del punto de mira (lateral _s y vertical _h) que deja el objetivo arriba a la derecha en
+# escritorio y en el tercio alto en móvil; el foco sigue al objetivo.
+_el = radians(lerp(7.00, 3.00, _e))
+_d = lerp((2.10 if MOBILE else 3.80), (1.81 if MOBILE else 3.27), _e)
+_s = lerp((0.00 if MOBILE else -0.53), (0.00 if MOBILE else -0.45), _e)
+_h = lerp((-0.19 if MOBILE else -0.28), (-0.17 if MOBILE else -0.24), _e)
+_lx = _tx + _s*cos(radians(_az))
+_ly = _ty + _s*sin(radians(_az))
+_lz = _tz + _h
+camera((_lx+_d*sin(radians(_az))*cos(_el), _ly-_d*cos(radians(_az))*cos(_el), _lz+_d*sin(_el)), (_lx,_ly,_lz), fov=40 if MOBILE else 28, aperture=0.09, focus=_d)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=144, fps=24, tonemap="aces", bloom=0.3, bounces=8, exposure=0)

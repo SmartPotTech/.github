@@ -1,0 +1,31 @@
+# Torre vertical (SP-TWR), cierre de 6 s: el sistema completo, encendido y en calma, se asienta con un arco corto que
+# frena hasta detenerse a los 5,1 s; el último segundo queda quieto para la tarjeta de marca.
+# Tarjeta de marca a la derecha en escritorio (x desde 1018) y arriba en móvil (y 190–720): el sistema ocupa la mitad
+# izquierda (escritorio) o la zona baja (móvil, por encima de la franja de 330 px de la interfaz).
+# Escala: 1 unidad = 100 mm; columna de PVC Ø160 mm de 0,4 a 1,9 m con 24 bolsillos (6 × 4); depósito Ø520 × 380 mm
+# (60 L); barras LED de 1,4 m.
+# @hero sys_leaf_strawberry_mid sys_fruit_strawberry:200 sys_pvc_white sys_hdpe_black
+T0 = 0.0
+MOBILE = 0
+DUR = 6.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+LAMP = 1.1
+# @use scenes/hero/_systems/tower.pipe
+# Arco que frena: velocidad nula al principio y al llegar (85 % del plano); después, quieto.
+_k = ease(clamp(u/0.85, 0, 1))
+_az = lerp(52.00, 40.00, _k)
+TURN = _az - 30
+GLOW = 1.0
+# @use scenes/hero/_stage.pipe
+# Encuadre resuelto por proyección de la malla al principio y al final del arco, con valores propios de móvil.
+_el = radians(lerp(8.00, 6.00, _k))
+_d = lerp((82.39 if MOBILE else 54.54), (78.39 if MOBILE else 52.10), _k)
+_s = lerp((-0.70 if MOBILE else 10.63), (-0.45 if MOBILE else 10.36), _k)
+_tz = lerp((16.09 if MOBILE else 9.56), (15.50 if MOBILE else 9.62), _k)
+_sx = _s*cos(radians(_az))
+_sy = _s*sin(radians(_az))
+camera((_d*sin(radians(_az))*cos(_el)+_sx, -_d*cos(radians(_az))*cos(_el)+_sy, _tz+_d*sin(_el)), (_sx,_sy,_tz), fov=38 if MOBILE else 30, aperture=0.03, focus=_d)
+# Acento bajo y frontal: define el depósito y la base del sistema en el plano final.
+light("area", at=_sp(6,17,5), look=(0,0,2), power=700*KEY, size=(6,3), color="#fff4e2")
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=144, fps=24, tonemap="aces", bloom=0.3, bounces=8, exposure=0)

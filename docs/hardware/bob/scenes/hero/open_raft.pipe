@@ -1,0 +1,40 @@
+# Balsa DWC (SP-RFT), apertura de 7 s: el sistema y sus lechugas salen de la penumbra con la luz que sube; la cámara
+# rodea el conjunto con un acercamiento lento y, de 5,0 s a 6,4 s, baja hacia el depósito, donde vive la sonda de pH:
+# motiva el paso a la toma submarina del pH. Los últimos 0,6 s quedan casi quietos para el fundido.
+# Rótulo del título a la izquierda (escritorio, x 112–880) y arriba (móvil, y 150–560): el sistema no los pisa;
+# en móvil el techo de la estructura y la barra de cultivo quedan siempre por debajo de y 600, también en el
+# acercamiento final, que allí es más corto.
+# Escala: 1 unidad = 100 mm; tanque de 1000 × 600 × 260 mm (115 L) sobre mesa de 700 mm; balsa de 960 × 560 × 30 mm
+# con 15 plantas; panel LED a 1,38 m.
+# @hero sys_leaf_lettuce_mid sys_hdpe_black sys_abs_grey:200
+T0 = 0.0
+MOBILE = 0
+DUR = 7.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+# Encendido sin destellos: los recortes ya dibujan la silueta; principal, relleno y halo suben en 2,5 s y la
+# barra de cultivo se enciende de 0,4 s a 2,0 s.
+_on = ease(clamp(clk/2.5, 0, 1))
+LAMP = lerp(0.12, 1.1, ease(clamp((clk-0.4)/1.6, 0, 1)))
+KEY = lerp(0.2, 1, _on)
+FILL = lerp(0.3, 1, _on)
+GLOW = lerp(0.45, 1, _on)
+# @use scenes/hero/_systems/raft.pipe
+# Arco completo con velocidad nula al principio y al final (_e) y deriva final hacia el depósito (_w).
+_e = ease(u)
+_w = ease(clamp((u-0.720)/0.200, 0, 1))
+_az = lerp(-26.00, -6.00, _e)
+TURN = _az - 30
+# @use scenes/hero/_stage.pipe
+# Encuadre resuelto por proyección de la malla: distancia, desplazamiento lateral y altura de mira en tres apoyos
+# (inicio, fin del arco y depósito), con valores propios de móvil.
+_el = radians(lerp(lerp(14.00, 17.00, _e), 12.00, _w))
+_d = lerp(lerp((63.23 if MOBILE else 43.12), (58.13 if MOBILE else 38.74), _e), (49.99 if MOBILE else 27.89), _w)
+_s = lerp(lerp((-0.37 if MOBILE else -9.46), (-0.32 if MOBILE else -8.44), _e), (0.12 if MOBILE else -4.53), _w)
+_tz = lerp(lerp((11.92 if MOBILE else 7.81), (11.77 if MOBILE else 7.97), _e), (16.08 if MOBILE else 6.14), _w)
+_sx = _s*cos(radians(_az))
+_sy = _s*sin(radians(_az))
+camera((_d*sin(radians(_az))*cos(_el)+_sx, -_d*cos(radians(_az))*cos(_el)+_sy, _tz+_d*sin(_el)), (_sx,_sy,_tz), fov=38 if MOBILE else 30, aperture=0.03, focus=_d)
+# Acento frontal sobre el tanque: la espuma, el agua y el borde donde entra la sonda de pH.
+light("area", at=_sp(6,17,12), look=(0,0,8.5), power=900*KEY, size=(6,3), color="#fff4e2")
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=168, fps=24, tonemap="aces", bloom=0.3, bounces=8, exposure=0)

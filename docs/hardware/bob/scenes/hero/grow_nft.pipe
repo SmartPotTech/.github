@@ -1,0 +1,51 @@
+# Rack NFT de tres niveles (SP-NFT), crecimiento de 6 s, primer plano de las lechugas del canal central, una fila de
+# cabezas que se pierde en el desenfoque. Contraluz que atraviesa las hojas, poca profundidad de campo y un paralaje
+# lento: la cámara rodea el objetivo y se acerca un poco.
+# Rótulo abajo a la izquierda (escritorio, x 80–1220 e y 720–1000; móvil, y 1280–1600 sobre la franja de 330 px de la
+# interfaz): el objetivo queda arriba (y a la derecha en escritorio) y la zona del rótulo, en penumbra desenfocada.
+# Escala: 1 unidad = 100 mm; rack de 1,9 m con canales de PVC Ø110 × 1500 mm a 370, 920 y 1470 mm; depósito de 700 ×
+# 420 × 230 mm (50 L).
+# @hero sys_leaf_lettuce_mid sys_leaf_lettuce_young
+T0 = 0.0
+MOBILE = 0
+DUR = 6.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+# Salida hacia el cierre: cuando el rótulo ya se fue (5,35 s) toda la luz, también la barra de cultivo, baja
+# cerca de 1 EV, para que el fundido al cierre no caiga de golpe y el fantasma del cultivo no quede brillante
+# donde llega la tarjeta de marca.
+_out = 1 - 0.5*ease(clamp((clk-5.35)/0.65, 0, 1))
+LAMP = 1.0*_out
+# @use scenes/hero/_systems/nft.pipe
+_e = ease(u)
+_az = lerp((-20.00 if MOBILE else -40.00), (-8.00 if MOBILE else -28.00), _e)
+TURN = _az - 30
+# Entrada: la lechuga sube desde la penumbra de la estela oscura del humidificador de la toma anterior.
+_in = 0.55 + 0.45*ease(clamp(clk/1.2, 0, 1))
+KEY = 0.6*_out*_in
+FILL = 0.5*_out*_in
+RIM = 0.85*_out
+GLOW = 0.7*_out
+# @use scenes/hero/_stage.pipe
+# Objetivo del plano: una cabeza de lechuga del canal central; la fila se aleja en diagonal y las cabezas cercanas se
+# desenfocan.
+_tx = -1.20
+_ty = -0.60
+_tz = 10.20
+def _at(a, r, h) = (_tx+r*sin(radians(_az+a)), _ty-r*cos(radians(_az+a)), _tz+h)
+# Contraluz cálido que atraviesa las hojas, un recorte menta por el otro lado y un relleno suave desde la cámara.
+# Fuentes pequeñas: sombras limpias entre las hojas de la lechuga (las cajas grandes dejaban ruido de penumbra).
+light("area", at=_at(160,4.5,2.6), look=(_tx,_ty,_tz), power=420*_out, size=(0.5,0.5), color="#ffd9a0")
+light("area", at=_at(-140,4.5,0.8), look=(_tx,_ty,_tz), power=260*_out, size=(0.4,0.8), color="#8dffb0")
+light("area", at=_at(-35,8,4), look=(_tx,_ty,_tz), power=330*_out, size=(0.8,0.8), color="#f4fbf6")
+# Desplazamiento del punto de mira (lateral _s y vertical _h) que deja el objetivo arriba a la derecha en
+# escritorio y en el tercio alto en móvil; el foco sigue al objetivo.
+_el = radians(lerp((22.00 if MOBILE else 16.00), (17.00 if MOBILE else 12.00), _e))
+_d = lerp((6.20 if MOBILE else 9.00), (5.33 if MOBILE else 7.74), _e)
+_s = lerp((0.00 if MOBILE else -1.41), (0.00 if MOBILE else -1.22), _e)
+_h = lerp((-0.60 if MOBILE else -0.69), (-0.50 if MOBILE else -0.58), _e)
+_lx = _tx + _s*cos(radians(_az))
+_ly = _ty + _s*sin(radians(_az))
+_lz = _tz + _h
+camera((_lx+_d*sin(radians(_az))*cos(_el), _ly-_d*cos(radians(_az))*cos(_el), _lz+_d*sin(_el)), (_lx,_ly,_lz), fov=34 if MOBILE else 28, aperture=0.2, focus=_d)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=144, fps=24, tonemap="aces", bloom=0.3, bounces=8, exposure=0)

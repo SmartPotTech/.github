@@ -1,0 +1,47 @@
+# Torre vertical (SP-TWR), crecimiento de 6 s, primer plano de la torre de fresas, con frutos rojos y flores blancas
+# que asoman de los bolsillos. Contraluz que atraviesa las hojas, poca profundidad de campo y un paralaje lento: la
+# cámara rodea el objetivo y se acerca un poco.
+# Rótulo abajo a la izquierda (escritorio, x 80–1220 e y 720–1000; móvil, y 1280–1600 sobre la franja de 330 px de la
+# interfaz): el objetivo queda arriba (y a la derecha en escritorio) y la zona del rótulo, en penumbra desenfocada.
+# Escala: 1 unidad = 100 mm; columna de PVC Ø160 mm de 0,4 a 1,9 m con 24 bolsillos (6 × 4); depósito Ø520 × 380 mm
+# (60 L); barras LED de 1,4 m.
+# @hero sys_fruit_strawberry sys_leaf_strawberry_mid
+T0 = 0.0
+MOBILE = 0
+DUR = 6.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+# Salida hacia el cierre: cuando el rótulo ya se fue (5,35 s) toda la luz, también la barra de cultivo, baja
+# cerca de 1,5 EV, para que el fundido al cierre no caiga de golpe y el fantasma del cultivo no quede brillante
+# donde llega la tarjeta de marca.
+_out = 1 - 0.65*ease(clamp((clk-5.35)/0.65, 0, 1))
+LAMP = 1.0*_out
+# @use scenes/hero/_systems/tower.pipe
+_e = ease(u)
+_az = lerp(18.00, 32.00, _e)
+TURN = _az - 30
+KEY = 0.6*_out
+FILL = 0.5*_out
+RIM = 0.85*_out
+GLOW = 0.7*_out
+# @use scenes/hero/_stage.pipe
+# Objetivo del plano: fresas delanteras entre los niveles 3 y 4 de la columna.
+_tx = 0.25
+_ty = -0.90
+_tz = 12.00
+def _at(a, r, h) = (_tx+r*sin(radians(_az+a)), _ty-r*cos(radians(_az+a)), _tz+h)
+# Contraluz cálido que atraviesa las hojas, un recorte menta por el otro lado y un relleno suave desde la cámara.
+light("area", at=_at(160,4.5,2.6), look=(_tx,_ty,_tz), power=330*_out, size=(2,2), color="#ffd9a0")
+light("area", at=_at(-140,4.5,0.8), look=(_tx,_ty,_tz), power=260*_out, size=(1.5,3), color="#8dffb0")
+light("area", at=_at(-35,8,4), look=(_tx,_ty,_tz), power=330*_out, size=(4,4), color="#f4fbf6")
+# Desplazamiento del punto de mira (lateral _s y vertical _h) que deja el objetivo arriba a la derecha en
+# escritorio y en el tercio alto en móvil; el foco sigue al objetivo.
+_el = radians(lerp(6.00, 3.00, _e))
+_d = lerp((8.40 if MOBILE else 10.00), (7.22 if MOBILE else 8.60), _e)
+_s = lerp((0.00 if MOBILE else -1.34), (0.00 if MOBILE else -1.15), _e)
+_h = lerp((-1.09 if MOBILE else -0.51), (-0.93 if MOBILE else -0.44), _e)
+_lx = _tx + _s*cos(radians(_az))
+_ly = _ty + _s*sin(radians(_az))
+_lz = _tz + _h
+camera((_lx+_d*sin(radians(_az))*cos(_el), _ly-_d*cos(radians(_az))*cos(_el), _lz+_d*sin(_el)), (_lx,_ly,_lz), fov=40 if MOBILE else 28, aperture=0.14, focus=_d)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=144, fps=24, tonemap="aces", bloom=0.3, bounces=8, exposure=0)

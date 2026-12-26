@@ -1,0 +1,43 @@
+# Maceta con goteo (SP-POT), apertura de 7 s: el sistema y su tomatera salen de la penumbra con la luz que sube; la
+# cámara rodea el conjunto con un acercamiento lento y, de 5,0 s a 6,4 s, baja hacia el depósito, donde vive la sonda
+# de pH: motiva el paso a la toma submarina del pH. Los últimos 0,6 s quedan casi quietos para el fundido.
+# Rótulo del título a la izquierda (escritorio, x 112–880) y arriba (móvil, y 150–560): el sistema no los pisa;
+# en móvil el techo de la estructura y la barra de cultivo quedan siempre por debajo de y 600, también en el
+# acercamiento final, que allí es más corto.
+# Escala: 1 unidad = 100 mm; maceta Ø320 × 300 mm (18 L) sobre depósito de 500 × 380 × 300 mm (40 L); estructura de
+# 1,9 m; barra LED de 450 mm a 1,7 m.
+# @hero sys_leaf_tomato:140 sys_terracotta_pp sys_hdpe_black sys_fruit_tomato_red:60
+T0 = 0.0
+MOBILE = 0
+DUR = 7.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+# Encendido sin destellos: los recortes ya dibujan la silueta; principal, relleno y halo suben en 2,5 s y la
+# barra de cultivo se enciende de 0,4 s a 2,0 s.
+_on = ease(clamp(clk/2.5, 0, 1))
+LAMP = lerp(0.12, 1.1, ease(clamp((clk-0.4)/1.6, 0, 1)))
+KEY = lerp(0.2, 1, _on)
+FILL = lerp(0.3, 1, _on)
+GLOW = lerp(0.45, 1, _on)
+# @use scenes/hero/_systems/pot.pipe
+# Arco completo con velocidad nula al principio y al final (_e) y deriva final hacia el depósito (_w).
+_e = ease(u)
+_w = ease(clamp((u-0.720)/0.200, 0, 1))
+_az = lerp(18.00, 40.00, _e)
+TURN = _az - 30
+# Final: la luz de sujeto sube al doble en el último 1,5 s y levanta la base oscura antes del agua
+# clara de la toma del pH.
+SUBJ = 1 + ease(clamp((clk-5.5)/1.5, 0, 1))
+# @use scenes/hero/_stage.pipe
+# Encuadre resuelto por proyección de la malla: distancia, desplazamiento lateral y altura de mira en tres apoyos
+# (inicio, fin del arco y depósito), con valores propios de móvil.
+_el = radians(lerp(lerp(5.00, 7.00, _e), 4.00, _w))
+_d = lerp(lerp((69.11 if MOBILE else 46.94), (67.93 if MOBILE else 44.26), _e), (60.46 if MOBILE else 31.87), _w)
+_s = lerp(lerp((-0.07 if MOBILE else -10.21), (-0.05 if MOBILE else -9.84), _e), (-0.39 if MOBILE else -6.17), _w)
+_tz = lerp(lerp((13.78 if MOBILE else 9.52), (13.48 if MOBILE else 9.20), _e), (12.03 if MOBILE else 4.06), _w)
+_sx = _s*cos(radians(_az))
+_sy = _s*sin(radians(_az))
+camera((_d*sin(radians(_az))*cos(_el)+_sx, -_d*cos(radians(_az))*cos(_el)+_sy, _tz+_d*sin(_el)), (_sx,_sy,_tz), fov=38 if MOBILE else 30, aperture=0.03, focus=_d)
+# Acento bajo y frontal sobre el depósito: define sus aristas y la tapa donde entra la sonda de pH.
+light("area", at=_sp(6,17,5), look=(0,-0.5,1.8), power=900*KEY, size=(6,3), color="#fff4e2")
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=168, fps=24, tonemap="aces", bloom=0.3, bounces=8, exposure=0)

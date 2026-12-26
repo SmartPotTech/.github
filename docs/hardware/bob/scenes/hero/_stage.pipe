@@ -1,0 +1,42 @@
+# Estudio oscuro común a los cuatro sistemas: suelo brillante y curva de fondo mate del mismo color, unidos sin
+# arista; luz principal, relleno frío, recortes de color en cada silueta y un halo verde de marca detrás del producto.
+# Escala: 1 unidad = 100 mm; los sistemas miden entre 16,4 y 20,8 unidades de alto.
+KEY = 1  # @param
+FILL = 1  # @param
+RIM = 1  # @param
+GLOW = 1  # @param
+# Factor de la luz de sujeto (la apertura de la maceta la sube al final).
+SUBJ = 1  # @param
+# Giro del estudio en grados: las luces acompañan a la cámara (que queda en el ángulo 30 del estudio).
+TURN = 0  # @param
+# Ángulo del estudio donde cae el centro del halo; 210 queda justo detrás del producto visto desde la cámara.
+HALO_AZ = 210  # @param
+HALO_Z = 15  # @param
+def _sp(az, r, z) = (r*sin(radians(az+TURN)), -r*cos(radians(az+TURN)), z)
+# Suelo y curva: el disco termina en r = 40 justo donde empieza la curva, con la misma tangente, el mismo color y los
+# vértices alineados (60 lados y pasos de 6°): el paso del suelo a la pared no deja línea ni arista. El suelo es
+# brillante junto al producto y devuelve un reflejo legible de su base (con un suelo mate entero el reflejo se volvía
+# una mancha borrosa); a partir de unas 9 unidades se vuelve mate (mapa de rugosidad de make_hero_parts.py), para que
+# las barras de LED, que miran hacia abajo, no se reflejen como una mancha clara lejos del sistema, abajo del cuadro
+# vertical. La pared, mate, no refleja las luces del estudio.
+_t = 0.05
+sys_floor = cyl(40,0.2,segs=60,z0=-0.2) | rot(0,0,TURN) | mat("floor", color="#0e1c17", roughness=0.16, rough_tex="@build/systems/tex/floor_rough.png", tscale=80)
+_prof = [(40,0),(43,0.05),(46,0.35),(49,1.1),(51.5,2.4),(53.5,4.3),(55,7),(55.9,11),(56.3,17),(56.4,26),(56.4,60)]
+# Fondo curvo solo detrás del producto: los rayos que salen hacia la cámara no rebotan y el cuadro rinde más.
+sys_cyc = sheet([[_sp(180+a, r, z-_t/2) for (r,z) in _prof] for a in range(-102,103,6)], t=_t) | smooth(angle=60) | mat("cyc", color="#0e1c17", roughness=0.85)
+# Luz principal cálida a la izquierda, relleno frío tenue a la derecha.
+light("area", at=_sp(-42,27,27), look=(0,0,9), power=10500*KEY, size=(8,8), color="#f4fbf6")
+light("area", at=_sp(62,30,9), look=(0,0,9), power=3200*FILL, size=(6,12), color="#cfe6ff")
+# Luz de sujeto: baja y frontal, levanta follaje y estructura sin lavar el fondo.
+light("area", at=_sp(-12,15,13), look=(0,0,11), power=1600*KEY*SUBJ, size=(3,6), color="#fff4e2")
+# Recortes: agua (azul) a la derecha, hoja (menta) a la izquierda y una barra cenital por detrás. Los dos laterales son
+# focos con el haz cerrado sobre el sistema: una caja de luz ahí se reflejaba en el suelo brillante como una mancha
+# de color delante del producto (sobre todo en vertical, que ve más suelo). En vertical el foco menta apunta más
+# alto y más cerrado: el haz que pasaba junto al sistema caía en el suelo, abajo del cuadro, como una mancha verde.
+light("spot", at=_sp(128,18,21), look=(0,0,10), power=11000*RIM, angle=44, blend=0.5, color="#63c8ff")
+light("spot", at=_sp(-124,17,27), look=(0,0,19 if MOBILE else 13), power=9000*RIM, angle=38 if MOBILE else 44, blend=0.5, color="#5dffbe")
+light("area", at=_sp(180,8,29), look=(0,0,9), power=2600*RIM, size=(12,2), color="#dff8ec")
+# Halo verde de marca: una caja de luz ancha sobre la parte alta del fondo, detrás del producto; la base de la curva
+# recibe poca luz y el paso del suelo a la pared se queda en un degradado suave.
+light("area", at=_sp(HALO_AZ,30,30), look=_sp(HALO_AZ,56,HALO_Z), power=30000*GLOW, size=(16,6), color="#0f9a66")
+world(top="#0a2119", horizon="#06281C", bottom="#020806", strength=0.25)

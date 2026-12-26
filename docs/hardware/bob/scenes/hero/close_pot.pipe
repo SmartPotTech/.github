@@ -1,0 +1,31 @@
+# Maceta con goteo (SP-POT), cierre de 6 s: el sistema completo, encendido y en calma, se asienta con un arco corto
+# que frena hasta detenerse a los 5,1 s; el último segundo queda quieto para la tarjeta de marca.
+# Tarjeta de marca a la derecha en escritorio (x desde 1018) y arriba en móvil (y 190–720): el sistema ocupa la mitad
+# izquierda (escritorio) o la zona baja (móvil, por encima de la franja de 330 px de la interfaz).
+# Escala: 1 unidad = 100 mm; maceta Ø320 × 300 mm (18 L) sobre depósito de 500 × 380 × 300 mm (40 L); estructura de
+# 1,9 m; barra LED de 450 mm a 1,7 m.
+# @hero sys_leaf_tomato:120 sys_terracotta_pp sys_hdpe_black sys_fruit_tomato_red:40
+T0 = 0.0
+MOBILE = 0
+DUR = 6.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+LAMP = 1.1
+# @use scenes/hero/_systems/pot.pipe
+# Arco que frena: velocidad nula al principio y al llegar (85 % del plano); después, quieto.
+_k = ease(clamp(u/0.85, 0, 1))
+_az = lerp(50.00, 38.00, _k)
+TURN = _az - 30
+GLOW = 1.0
+# @use scenes/hero/_stage.pipe
+# Encuadre resuelto por proyección de la malla al principio y al final del arco, con valores propios de móvil.
+_el = radians(lerp(8.00, 6.00, _k))
+_d = lerp((73.50 if MOBILE else 48.39), (69.46 if MOBILE else 46.41), _k)
+_s = lerp((0.12 if MOBILE else 10.47), (-0.10 if MOBILE else 10.02), _k)
+_tz = lerp((15.24 if MOBILE else 9.34), (14.59 if MOBILE else 9.45), _k)
+_sx = _s*cos(radians(_az))
+_sy = _s*sin(radians(_az))
+camera((_d*sin(radians(_az))*cos(_el)+_sx, -_d*cos(radians(_az))*cos(_el)+_sy, _tz+_d*sin(_el)), (_sx,_sy,_tz), fov=38 if MOBILE else 30, aperture=0.03, focus=_d)
+# Acento bajo y frontal: define el depósito y la base del sistema en el plano final.
+light("area", at=_sp(6,17,5), look=(0,0,2), power=700*KEY, size=(6,3), color="#fff4e2")
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=144, fps=24, tonemap="aces", bloom=0.3, bounces=8, exposure=0)

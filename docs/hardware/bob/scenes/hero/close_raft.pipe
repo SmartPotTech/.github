@@ -1,0 +1,31 @@
+# Balsa DWC (SP-RFT), cierre de 6 s: el sistema completo, encendido y en calma, se asienta con un arco corto que frena
+# hasta detenerse a los 5,1 s; el último segundo queda quieto para la tarjeta de marca.
+# Tarjeta de marca a la derecha en escritorio (x desde 1018) y arriba en móvil (y 190–720): el sistema ocupa la mitad
+# izquierda (escritorio) o la zona baja (móvil, por encima de la franja de 330 px de la interfaz).
+# Escala: 1 unidad = 100 mm; tanque de 1000 × 600 × 260 mm (115 L) sobre mesa de 700 mm; balsa de 960 × 560 × 30 mm
+# con 15 plantas; panel LED a 1,38 m.
+# @hero sys_leaf_lettuce_mid sys_hdpe_black sys_alu_raw
+T0 = 0.0
+MOBILE = 0
+DUR = 6.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+LAMP = 1.1
+# @use scenes/hero/_systems/raft.pipe
+# Arco que frena: velocidad nula al principio y al llegar (85 % del plano); después, quieto.
+_k = ease(clamp(u/0.85, 0, 1))
+_az = lerp(20.00, 8.00, _k)
+TURN = _az - 30
+GLOW = 1.0
+# @use scenes/hero/_stage.pipe
+# Encuadre resuelto por proyección de la malla al principio y al final del arco, con valores propios de móvil.
+_el = radians(lerp(16.00, 13.00, _k))
+_d = lerp((64.41 if MOBILE else 41.86), (59.66 if MOBILE else 39.24), _k)
+_s = lerp((0.26 if MOBILE else 8.97), (0.25 if MOBILE else 8.29), _k)
+_tz = lerp((13.36 if MOBILE else 7.72), (12.60 if MOBILE else 7.81), _k)
+_sx = _s*cos(radians(_az))
+_sy = _s*sin(radians(_az))
+camera((_d*sin(radians(_az))*cos(_el)+_sx, -_d*cos(radians(_az))*cos(_el)+_sy, _tz+_d*sin(_el)), (_sx,_sy,_tz), fov=38 if MOBILE else 30, aperture=0.03, focus=_d)
+# Acento bajo y frontal: define el depósito y la base del sistema en el plano final.
+light("area", at=_sp(6,17,12), look=(0,0,8.5), power=700*KEY, size=(6,3), color="#fff4e2")
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=144, fps=24, tonemap="aces", bloom=0.3, bounces=8, exposure=0)
