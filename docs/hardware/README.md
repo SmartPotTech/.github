@@ -32,6 +32,7 @@ Every system carries the same sensors and actuators as the firmware and the API:
 | [`web/`](web) | Assets for the web app and the admin panel (see below) |
 | [`models/`](models) | Blender scenes (`.blend`) of every system, with one collection per layer |
 | [`blender/`](blender) | The generator: every part, dimension and material comes from [`smartpot_hw/spec.py`](blender/smartpot_hw/spec.py) |
+| [`bob/`](bob) | Ray-traced macro and interior shots and the extended films, made with Bob: [production plan](bob/PRODUCTION_PLAN.md), [shot bible](bob/SHOT_BIBLE.md), [film script](bob/SCRIPT_ES_EN.md), [tower render runbook](bob/TOWER_RENDER_RUNBOOK.md) and [render backend evaluation](bob/GPU_EVALUATION.md) |
 
 ## Drawings
 
@@ -46,6 +47,8 @@ Sheets follow ISO 5456-2 (first angle), with dimensions in millimetres and gener
 | `SmartPot_<code>_assembly_<format>_{es,en}.mp4` | Technical sequence: frame, reservoir, growing module, plumbing, net cups, electronics, wiring and crop, with one numbered caption per step. The key frames of the desktop version make up page 2 of each drawing |
 | `SmartPot_<code>_ad_<format>_{es,en}.mp4` | 54-second commercial in six acts: the system, sensor macro shots, the ESP32 control unit, data travelling over MQTT with TLS 1.3, the actuators at work with the water flowing, and the crop growing, closing on the end card |
 | `SmartPot_<code>_<CROP>_turntable_<format>.mp4` | 360° turntable for galleries |
+| `SmartPot_<code>_film_<format>_{es,en}.mp4` | Extended film (113–136 s) made with Bob: every sensor and actuator from the inside, in seven acts, with WebVTT subtitles (`.vtt`) that add the narration. See [`bob/SCRIPT_ES_EN.md`](bob/SCRIPT_ES_EN.md) |
+| `SmartPot_macro_<id>_<format>.mp4` | One macro shot without captions (6–9 s), for galleries and the shot explorer |
 
 `<format>` is `desktop` (1920×1080) or `mobile` (1080×1920).
 
@@ -130,6 +133,7 @@ Todos los sistemas llevan los mismos sensores y actuadores que el firmware y la 
 | [`web/`](web) | Recursos para la aplicación web y el panel de administración (ver abajo) |
 | [`models/`](models) | Escenas de Blender (`.blend`) de cada sistema, con una colección por capa |
 | [`blender/`](blender) | El generador: cada pieza, medida y material sale de [`smartpot_hw/spec.py`](blender/smartpot_hw/spec.py) |
+| [`bob/`](bob) | Tomas macro e interiores con trazado de rayos y las películas extendidas, hechas con Bob: [plan de producción](bob/PRODUCTION_PLAN.md), [biblia de planos](bob/SHOT_BIBLE.md), [guion](bob/SCRIPT_ES_EN.md), [runbook de render en la torre](bob/TOWER_RENDER_RUNBOOK.md) y [evaluación del motor de render](bob/GPU_EVALUATION.md) |
 
 ## Planos
 
@@ -144,6 +148,8 @@ Las láminas siguen la ISO 5456-2 (primer diedro), con cotas en milímetros y to
 | `SmartPot_<código>_assembly_<formato>_{es,en}.mp4` | Secuencia técnica: estructura, depósito, módulo de cultivo, hidráulica, canastillas, electrónica, cableado y cultivo, con un subtítulo numerado por paso. Los cuadros clave de la versión de escritorio forman la hoja 2 de cada lámina |
 | `SmartPot_<código>_ad_<formato>_{es,en}.mp4` | Comercial de 54 segundos en seis actos: el sistema, tomas macro de los sensores, la unidad de control con el ESP32, los datos viajando por MQTT con TLS 1.3, los actuadores trabajando con el agua en movimiento y el cultivo creciendo, con cierre de marca |
 | `SmartPot_<código>_<CULTIVO>_turntable_<formato>.mp4` | Giro de 360° para galerías |
+| `SmartPot_<código>_film_<formato>_{es,en}.mp4` | Película extendida (113–136 s) hecha con Bob: cada sensor y actuador por dentro, en siete actos, con subtítulos WebVTT (`.vtt`) que añaden la narración. Ver [`bob/SCRIPT_ES_EN.md`](bob/SCRIPT_ES_EN.md) |
+| `SmartPot_macro_<id>_<formato>.mp4` | Una toma macro sin rótulos (6–9 s), para galerías y el explorador de tomas |
 
 `<formato>` es `desktop` (1920×1080) o `mobile` (1080×1920).
 
