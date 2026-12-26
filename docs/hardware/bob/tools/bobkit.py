@@ -3,6 +3,7 @@
 Usage (from docs/hardware):
   python bob/tools/bobkit.py check [ids...] [--workers 8]       geometry, warnings, duration and visibility
   python bob/tools/bobkit.py preview ph tds [--at 0.2,0.6,0.95] [--format mobile] [--width 960] [--spp 12] [--threads 4]
+                                                               [--device gpu]
   python bob/tools/bobkit.py render ph [--format desktop] [--spp 16] [--shard 1/2] [--threads 8]    frames, resumable
   python bob/tools/bobkit.py encode ph [--format desktop]      frames to videos/SmartPot_macro_*.mp4
   python bob/tools/bobkit.py still ph [--at 0.6] [--spp 96]    high-definition still in renders
@@ -20,7 +21,8 @@ them (doubled faces, for instance) is reported.
 render: frames go to build/bob/frames/<shot>_<format>/f_0001.png ...; a frame counts only when its PNG is complete
 (IEND chunk), so a run can stop at any moment and the next one redoes only what is missing or truncated. One Bob
 process uses every core; in render, preview and still, --threads N (or BOB_THREADS) appends render(threads=N) to
-the compiled scene, which Bob merges into the scene's own render() call.
+the compiled scene, which Bob merges into the scene's own render() call. --device gpu renders with bob-gpu (BOB_GPU,
+default "bob-gpu"), the same Bob version on an NVIDIA card; it gives the same pictures (bob/GPU_EVALUATION.md).
 
 Videos: h264_nvenc when ffmpeg and the GPU allow it (checked once per run with a tiny encode), libx264 otherwise;
 SMARTPOT_ENCODER=nvenc|x264 forces one.
@@ -47,6 +49,9 @@ from shots import FPS, HERO_SECONDS, SHOTS, SIZES  # noqa: E402
 from shots import spp as shot_spp  # noqa: E402
 
 BOB = os.environ.get("BOB", "bob")
+# El mismo Bob en la tarjeta gráfica: misma versión, mismas escenas y mismas imágenes que en la CPU.
+BOB_GPU = os.environ.get("BOB_GPU", "bob-gpu")
+DEVICES = ("cpu", "gpu")
 CHUNK = 12
 MIN_PIXELS = 300  # píxeles del protagonista en el momento central, a un cuarto del tamaño final
 MOMENTS = (0.1, 0.5, 0.92)
@@ -137,12 +142,13 @@ def scene_path(shot):
     raise SystemExit("unknown scene: " + shot)
 
 
-def run_bob(args, timeout=None):
+def run_bob(args, timeout=None, device="cpu"):
     # Prioridad baja: un render largo no debe frenar el resto del equipo.
     low = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
     try:
         res = subprocess.run(
-            [BOB, "eval", *args],
+            # --gpu: si no hay tarjeta, bob-gpu falla en vez de renderizar en la CPU sin avisar.
+            [BOB_GPU, "eval", "--gpu", *args] if device == "gpu" else [BOB, "eval", *args],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -323,7 +329,7 @@ def report(job, data):
     return int(bool(problems))
 
 
-def preview(shot, fmt, moments, width, spp, threads=None):
+def preview(shot, fmt, moments, width, spp, threads=None, device="cpu"):
     """Hoja con varios momentos de una toma, para revisarla de un vistazo."""
     w, h = SIZES[fmt]
     size = (width, round(width * h / w)) if w > h else (round(width * w / h), width)
@@ -347,7 +353,8 @@ def preview(shot, fmt, moments, width, spp, threads=None):
                 "--render",
                 out,
                 src,
-            ]
+            ],
+            device=device,
         )
         print("PREVIEW", shot, fmt, "at", at, "{:.1f}s".format(time.time() - t0), flush=True)
         files.append(out)
@@ -416,7 +423,7 @@ def clean_stale(folder, hours=12):
             shutil.rmtree(path, ignore_errors=True)
 
 
-def render_chunk(shot, fmt, start, count, spp=None, size=None, threads=None):
+def render_chunk(shot, fmt, start, count, spp=None, size=None, threads=None, device="cpu"):
     """Renderiza los cuadros start+1 … start+count con Bob y los deja en su sitio de forma atómica."""
     out = frames_dir(shot, fmt)
     os.makedirs(out, exist_ok=True)
@@ -443,7 +450,8 @@ def render_chunk(shot, fmt, start, count, spp=None, size=None, threads=None):
                 "--render",
                 os.path.join(tmp, "c.png"),
                 src,
-            ]
+            ],
+            device=device,
         )
         for k, target in enumerate(names):
             made = os.path.join(tmp, "c_{:04d}.png".format(k))
@@ -455,13 +463,13 @@ def render_chunk(shot, fmt, start, count, spp=None, size=None, threads=None):
     return names
 
 
-def render(shot, fmt, spp=None, shard=(1, 1), size=None, threads=None):
+def render(shot, fmt, spp=None, shard=(1, 1), size=None, threads=None, device="cpu"):
     """Cuadros de una toma por bloques; los completos no se repiten y los truncados se rehacen."""
     clean_stale(frames_dir(shot, fmt))
     total = total_frames(shot)
     t0, done = time.time(), 0
     for start, count in pending_chunks(shot, fmt, shard):
-        render_chunk(shot, fmt, start, count, spp, size, threads)
+        render_chunk(shot, fmt, start, count, spp, size, threads, device)
         done += count
         rate = (time.time() - t0) / done
         print("RENDERED", shot, fmt, "{}/{}".format(start + count, total), "{:.1f}s/frame".format(rate), flush=True)
@@ -528,7 +536,7 @@ def encode(shot, fmt):
     print("ENCODED", out, name, flush=True)
 
 
-def still(shot, fmt, at, spp, threads=None):
+def still(shot, fmt, at, spp, threads=None, device="cpu"):
     """Imagen fija a 2560 px en el lado largo."""
     w, h = SIZES[fmt]
     size = (w * 4 // 3, h * 4 // 3)
@@ -536,7 +544,9 @@ def still(shot, fmt, at, spp, threads=None):
     os.makedirs(folder, exist_ok=True)
     png = os.path.join(folder, "{}_{}.png".format(shot, fmt))
     args = ["-q", *scene_args(shot, fmt, at * duration(shot)), "--frames", "1", "--spp", str(spp)]
-    run_bob([*args, "--size", "{}x{}".format(*size), "--render", png, compiled(scene_path(shot), threads)])
+    run_bob(
+        [*args, "--size", "{}x{}".format(*size), "--render", png, compiled(scene_path(shot), threads)], device=device
+    )
     to_jpg(png, os.path.join(ROOT, "renders", "SmartPot_macro_{}_{}.jpg".format(shot, fmt)))
 
 
@@ -571,6 +581,7 @@ def main():
     ap.add_argument("--shard", default="1/1", help="Share of the blocks this process renders, e.g. 1/2")
     ap.add_argument("--workers", type=int, default=None, help="Parallel evaluations in check (default: half the cores)")
     ap.add_argument("--threads", type=int, default=None, help="Threads of each Bob render (default: all cores)")
+    ap.add_argument("--device", choices=DEVICES, default="cpu", help="cpu (bob) or gpu (bob-gpu)")
     args = ap.parse_args()
     threads = args.threads or int(os.environ.get("BOB_THREADS", "0") or 0) or None
     if args.command == "check":
@@ -583,14 +594,14 @@ def main():
         for shot in args.ids or list(SHOTS):
             if args.command == "preview":
                 moments = [float(v) for v in (args.at or "0.1,0.5,0.92").split(",")]
-                preview(shot, fmt, moments, args.width, args.spp or 12, threads)
+                preview(shot, fmt, moments, args.width, args.spp or 12, threads, args.device)
             elif args.command == "render":
-                render(shot, fmt, args.spp, shard, threads=threads)
+                render(shot, fmt, args.spp, shard, threads=threads, device=args.device)
             elif args.command == "encode":
                 encode(shot, fmt)
             else:
                 at = float(args.at) if args.at else SHOTS.get(shot, {}).get("poster", 0.6)
-                still(shot, fmt, at, args.spp or 96, threads)
+                still(shot, fmt, at, args.spp or 96, threads, args.device)
 
 
 if __name__ == "__main__":

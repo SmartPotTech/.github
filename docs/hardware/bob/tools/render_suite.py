@@ -2,7 +2,8 @@
 
 Usage (from docs/hardware):
   python bob/tools/render_suite.py doctor                      tools, fonts, textures, scenes, meshes, disk and RAM
-  python bob/tools/render_suite.py bench [--quick]             seconds per frame: light, medium, heavy macro and a hero
+  python bob/tools/render_suite.py bench [--quick]             seconds per frame: light, medium, heavy macros and heroes
+  python bob/tools/render_suite.py all --backend bob-gpu       the same on the graphics card and the CPU at once
   python bob/tools/render_suite.py all --dry-run               missing frames, hours per stage, films and disk needed
   python bob/tools/render_suite.py all                         everything, in the recommended order (resumes by itself)
   python bob/tools/render_suite.py macros,heroes --only ph,tds,open_pot --formats desktop
@@ -18,16 +19,26 @@ over a common build folder.
 
 Lanes (--workers N, default 1): a lane is one Bob process working on a block of 12 frames; with N lanes each process
 gets cores/N threads, the blocks of every selected shot are shared out and a macro is encoded as soon as its last
-block lands. Measured on a 20-thread laptop with open_pot (hero scene, 245k triangles, 4 frames): 2 lanes were 1.6x
-faster at 480x270 and 4 spp, but only 1.17x at 960x540 and 8 spp, because each frame spends about 2 s on one core
-(scene evaluation and BVH) while the rest scales with pixels x samples; at 1920x1080 and 16 spp that share drops under
-5 %, so 2 lanes would save 1-3 % for twice the RAM. Keep 1 lane for the final renders. Before each block a lane waits
-while free RAM is below --min-free-gb (one Bob process needs about 0.2-0.5 GB).
+block lands. Each frame spends part of its time on one core (scene evaluation and BVH: 0.3-6 s in most shots, 18 s in
+film) while the rest scales with pixels x samples; at 1920x1080 that one-core share is 13 % of the CPU time of the
+whole suite (37 % in film), so 2 CPU lanes would save at most about 10 % for twice the RAM. Keep 1 CPU lane for the
+final renders. Before each block a lane waits while free RAM is below --min-free-gb (one Bob process needs 0.2-3.6 GB;
+the system scenes of the raft and the NFT are the largest).
 
-Backends (--backend): bob (default and the only supported one) or blender-optix. The Blender + OptiX bridge was
-measured against Bob and rejected (bob/GPU_EVALUATION.md): it changes glass and water, and saves at most about 15 %
-on the tower because most of each frame is CPU work. The hook stays for a future bridge: it imports optix_bridge.py
-from this folder and calls, for every block of frames and for every still:
+Backends (--backend):
+  bob          Bob on the CPU (default): --workers lanes of cores/N threads each.
+  bob-gpu      bob-gpu, the same Bob version on an NVIDIA card, which gives the same pictures as the CPU with the same
+               seed (bob/GPU_EVALUATION.md). --gpu-lanes card lanes (default 2) and --workers CPU lanes (default 1;
+               0 = card only) share the blocks. A card lane evaluates the scene of the next frame on one core while
+               the card traces the current one, so with a fast card a single lane leaves the card idle about half of
+               the time; a second lane fills it and a third adds nothing. The queue is sorted by how much the card
+               saves (measured rates): the card takes blocks from the start, the CPU first renders the shots in
+               shots.CPU_ONLY and then takes blocks from the end, so both finish together. A CPU lane leaves one core
+               per card lane free. bench measures both devices (and how long the card is busy per frame) and dry-run
+               prints the hours for CPU only, card only and both.
+  blender-optix  a hook for a bridge to Blender + OptiX, measured and rejected: it changes glass and water and saves at
+               most about 15 % on the tower. It imports optix_bridge.py from this folder and calls, for every block of
+               frames and for every still:
 
     optix_bridge.render_chunk(shot, fmt, first_frame, count, out_dir, spp, size) -> list of written PNG paths
 
@@ -47,6 +58,7 @@ history. Encoder of the videos: see bobkit.py (NVENC when available, libx264 oth
 """
 
 import argparse
+import collections
 import datetime
 import glob
 import json
@@ -58,7 +70,6 @@ import subprocess
 import sys
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -76,7 +87,7 @@ from bobkit import (  # noqa: E402
     missing_frames,
     total_frames,
 )
-from shots import ALL, FORMATS, FPS, HEROES, LANGS, SHOTS, SIZES, film_seconds, sequence  # noqa: E402
+from shots import ALL, FORMATS, FPS, HEROES, LANGS, SHOTS, SIZES, film_seconds, gpu_ok, sequence  # noqa: E402
 from shots import spp as shot_spp  # noqa: E402
 
 CODES = {"pot": "SP-POT", "nft": "SP-NFT", "tower": "SP-TWR", "raft": "SP-RFT"}
@@ -87,10 +98,17 @@ QUICK_FILE = os.path.join(BUILD, "bench_quick.json")
 STATUS_FILE = os.path.join(BUILD, "logs", "suite_status.json")
 BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
 WEB = os.path.normpath(os.path.join(ROOT, "..", "..", "..", "SmartPot-Web"))
-BENCH = ("lcd", "ph", "bubbles", "open_pot")  # ligera, media, pesada y una de sistema completo
+# Ligera, media, pesadas de agua, la de escena más lenta (film) y dos de sistema (la más liviana y la más pesada).
+BENCH = ("lcd", "ph", "bubbles", "cascade", "film", "open_pot", "grow_raft")
+BOB_BACKENDS = ("bob", "bob-gpu")
 STILL_SPP = 96
-# Supuestos sin bench a tamaño final: segundos por cuadro a 1080p y 16 spp con un solo carril.
-ASSUMED = {"macro": 20.0, "hero": 45.0}
+# Supuestos sin bench a tamaño final: segundos por cuadro a 1080p en la CPU de la torre con un carril, proyectados desde
+# las 31 escenas medidas en el portátil (bob/GPU_EVALUATION.md).
+ASSUMED = {"macro": 38.0, "hero": 30.0}
+# Sin bench de la tarjeta: cuántas veces más rápida que la CPU y qué parte del cuadro la tarjeta trabaja (el resto es la
+# escena en un núcleo). Proyección para la RTX 5060 frente al i7-9700KF; en el portátil con una T1200 se midió 0,3-1,7.
+ASSUMED_GPU_SPEEDUP = 4.8
+ASSUMED_CARD_BUSY = 0.55
 PNG_MB = 1.4  # tamaño típico de un cuadro final si aún no hay cuadros ni previews para medirlo
 SEGMENT_MB_S = 6.0  # MB por segundo de los tramos con rótulo casi sin pérdida (x264 crf 8, 4:4:4)
 # Texturas que genera make_electronics.py; el resto sale de make_textures.py
@@ -140,6 +158,7 @@ def update_status(args, stage, state, pending=None, started=None):
             "command": " ".join(sys.argv[1:]),
             "backend": args.backend,
             "workers": args.workers,
+            "gpu_lanes": args.gpu_lanes if args.backend == "bob-gpu" else 0,
         }
     )
     # doctor y bench van aparte: "complete" y "pending" hablan solo de las etapas de render.
@@ -202,6 +221,45 @@ def lane_threads(workers):
     return None if workers <= 1 else max(1, (os.cpu_count() or 2) // workers)
 
 
+def lanes_of(args):
+    """Carriles como (dispositivo, hilos). Con bob-gpu, cada carril de la tarjeta deja un núcleo para su escena."""
+    if args.backend != "bob-gpu":
+        return [("cpu", lane_threads(args.workers))] * max(1, args.workers)
+    gpu = [("gpu", None)] * max(1, args.gpu_lanes)
+    if args.workers <= 0:
+        return gpu
+    threads = max(1, ((os.cpu_count() or 2) - len(gpu)) // args.workers)
+    return gpu + [("cpu", threads)] * args.workers
+
+
+def device_of(args, shot, lane_device):
+    """Dispositivo de un bloque: la tarjeta solo para las tomas que reproduce igual que la CPU."""
+    return "gpu" if lane_device == "gpu" and args.backend == "bob-gpu" and gpu_ok(shot) else "cpu"
+
+
+class Blocks:
+    """Cola de bloques: la tarjeta toma del principio; la CPU primero lo que solo ella puede hacer y luego del final."""
+
+    def __init__(self, jobs, card, cpu_lanes, gain=None):
+        # Primero lo que más ahorra la tarjeta; el orden del plan se mantiene entre tomas iguales.
+        ordered = sorted(jobs, key=lambda j: -gain(j[0])) if card and gain else jobs
+        self.card = collections.deque(j for j in ordered if card and gpu_ok(j[0]))
+        self.cpu = collections.deque(j for j in ordered if not (card and gpu_ok(j[0])))
+        self.cpu_lanes = cpu_lanes
+        self.lock = threading.Lock()
+
+    def take(self, device):
+        with self.lock:
+            if device == "gpu":
+                if self.card:
+                    return self.card.popleft()
+                # Sin carriles de CPU, el carril de la tarjeta hace también las tomas que solo van en la CPU.
+                return self.cpu.popleft() if self.cpu and not self.cpu_lanes else None
+            if self.cpu:
+                return self.cpu.popleft()
+            return self.card.pop() if self.card else None
+
+
 def optix():
     """Puente opcional de Blender con OptiX (optix_bridge.py junto a este archivo)."""
     try:
@@ -261,10 +319,10 @@ def still_jpg(shot, fmt):
     return os.path.join(ROOT, "renders", "SmartPot_macro_{}_{}.jpg".format(shot, fmt))
 
 
-def render_block(args, shot, fmt, start, count, threads):
+def render_block(args, shot, fmt, start, count, threads, device="cpu"):
     """Un bloque de cuadros con el motor elegido; solo cuenta si todos los PNG quedaron completos."""
-    if args.backend == "bob":
-        bobkit.render_chunk(shot, fmt, start, count, args.spp, None, threads)
+    if args.backend in BOB_BACKENDS:
+        bobkit.render_chunk(shot, fmt, start, count, args.spp, None, threads, device)
     else:
         os.makedirs(frames_dir(shot, fmt), exist_ok=True)
         spp = args.spp or shot_spp(shot)
@@ -288,15 +346,16 @@ def finish(stage, shot, fmt, args):
 def frames_stage(stage, args):
     """Cuadros de las tomas repartidos en carriles; cada macro se codifica en cuanto llega su último bloque."""
     pairs = [(shot, fmt) for fmt in args.formats for shot in shots_of(stage, args)]
-    threads = lane_threads(args.workers)
+    lanes = lanes_of(args)
     failed, jobs, left, bad = [], [], {}, set()
     for shot, fmt in pairs:
         if args.fresh:
             shutil.rmtree(frames_dir(shot, fmt), ignore_errors=True)
         try:
-            if args.backend == "bob":
-                # Escena compilada antes de abrir los carriles: ningún hilo escribe el mismo archivo a la vez.
-                bobkit.compiled(bobkit.scene_path(shot), threads)
+            if args.backend in BOB_BACKENDS:
+                # Escenas compiladas antes de abrir los carriles: ningún hilo escribe el mismo archivo a la vez.
+                for threads in {t for _, t in lanes} | {None}:
+                    bobkit.compiled(bobkit.scene_path(shot), threads)
             chunks = bobkit.pending_chunks(shot, fmt, args.shard)
         except SystemExit as exc:
             log("ERROR", shot, fmt, str(exc)[:600])
@@ -308,12 +367,15 @@ def frames_stage(stage, args):
         if chunks:
             log("START", shot, fmt, "{} blocks, {} frames".format(len(chunks), sum(c for _, c in chunks)))
 
-    def lane(job):
+    def block(job, lane_device, lane_threads_):
         shot, fmt, start, count = job
+        device = device_of(args, shot, lane_device)
+        # Un carril de la tarjeta que hace una toma solo de CPU usa todos los núcleos.
+        threads = lane_threads_ if lane_device == "cpu" else None
         name = "{} {} frames {}-{}".format(shot, fmt, start + 1, start + count)
         wait_for_ram(args.min_free_gb, name)
         t0 = time.time()
-        ok = attempt(name, lambda: render_block(args, shot, fmt, start, count, threads), args.retries)
+        ok = attempt(name, lambda: render_block(args, shot, fmt, start, count, threads, device), args.retries)
         with _lock:
             left[(shot, fmt)] -= 1
             if not ok:
@@ -322,21 +384,45 @@ def frames_stage(stage, args):
             last = left[(shot, fmt)] == 0 and (shot, fmt) not in bad
         if ok:
             rate = (time.time() - t0) / count
-            log("RENDERED", shot, fmt, "{}/{}".format(start + count, total_frames(shot)), "{:.1f}s/frame".format(rate))
+            log(
+                "RENDERED",
+                shot,
+                fmt,
+                "{}/{}".format(start + count, total_frames(shot)),
+                "{:.1f}s/frame".format(rate),
+                device,
+            )
         if last and not finish(stage, shot, fmt, args):
             with _lock:
                 failed.append("{} {} encode".format(shot, fmt))
 
-    pool = ThreadPoolExecutor(max(1, args.workers))
+    rates, _ = load_rates()
+    cpu_lanes = sum(1 for d, _ in lanes if d == "cpu")
+    queue = Blocks(jobs, args.backend == "bob-gpu", cpu_lanes, lambda shot: card_gain(rates, shot, args))
+
+    def lane(device, threads):
+        try:
+            while not STOP.is_set():
+                job = queue.take(device)
+                if job is None:
+                    return
+                block(job, device, threads)
+        except Exception as exc:
+            log("ERROR", "lane", device, "stopped:", str(exc)[:600])
+            with _lock:
+                failed.append("{} lane: {}".format(device, str(exc).splitlines()[0] if str(exc) else exc))
+
+    workers = [threading.Thread(target=lane, args=spec, daemon=True) for spec in lanes]
+    for worker in workers:
+        worker.start()
     try:
-        for future in [pool.submit(lane, job) for job in jobs]:
-            future.result()
+        while any(w.is_alive() for w in workers):
+            for worker in workers:
+                worker.join(0.5)
     except KeyboardInterrupt:
-        # Ctrl+C también llega a los procesos de Bob; los bloques en cola se cancelan y nada queda a medias.
+        # Ctrl+C también llega a los procesos de Bob; ningún carril toma otro bloque y nada queda a medias.
         STOP.set()
-        pool.shutdown(wait=False, cancel_futures=True)
         raise
-    pool.shutdown()
     # Tomas que ya tenían todos sus cuadros (o que terminó otra máquina con --shard): falta solo el video.
     for shot, fmt in pairs:
         if (shot, fmt) not in bad and not finish(stage, shot, fmt, args):
@@ -348,8 +434,8 @@ def frames_stage(stage, args):
 
 def still_job(args, shot, fmt):
     at = SHOTS.get(shot, {}).get("poster", 0.6)
-    if args.backend == "bob":
-        return bobkit.still(shot, fmt, at, STILL_SPP)
+    if args.backend in BOB_BACKENDS:
+        return bobkit.still(shot, fmt, at, STILL_SPP, device=device_of(args, shot, "gpu"))
     w, h = SIZES[fmt]
     frame = min(total_frames(shot), round(at * duration(shot) * FPS) + 1)
     folder = os.path.join(BUILD, "stills", "optix_{}_{}".format(shot, fmt))
@@ -534,10 +620,12 @@ def plan(args, stages):
     """Lo que falta por etapa: [(etapa, horas, GB, líneas, pendientes)]."""
     rates, source = load_rates()
     frame_mb = png_mb()
+    mode = "both" if args.backend == "bob-gpu" else "cpu"
     out = []
     for stage in stages:
-        hours, gb, lines, pending = 0.0, 0.0, [], []
+        hours, gb, lines, pending, items = 0.0, 0.0, [], [], None
         if stage in ("macros", "heroes"):
+            items = []
             for fmt in args.formats:
                 for shot in shots_of(stage, args):
                     try:
@@ -547,7 +635,8 @@ def plan(args, stages):
                         pending.append("{} {}".format(shot, fmt))
                         continue
                     h = n * rates(shot) / 3600
-                    hours, gb = hours + h, gb + n * frame_mb / 1000
+                    items.append((shot, n, 1.0))
+                    gb += n * frame_mb / 1000
                     if n:
                         pending.append("{} {}".format(shot, fmt))
                     scene = glob.glob(os.path.join(BOB_DIR, "scenes", "*", shot + ".pipe"))
@@ -556,13 +645,15 @@ def plan(args, stages):
                             shot, fmt, n, total_frames(shot), h, "" if scene else "  (no scene yet)"
                         )
                     )
+            hours = device_hours(items, rates, mode, args)
             if stage == "macros":
                 # Clips de la web: unos 4 MB por segundo de video a 1080p.
                 gb += sum(SHOTS[s]["seconds"] for s in shots_of(stage, args)) * len(args.formats) * 0.004
         elif stage == "stills":
             todo = [(s, f) for f in args.formats for s in shots_of(stage, args) if not os.path.exists(still_jpg(s, f))]
             # 2560 px y 96 spp: 16/9 de los píxeles y 6 veces las muestras de un cuadro (el arranque no cambia).
-            hours = sum(rates(s) * 16 / 9 * STILL_SPP / SHOTS.get(s, {}).get("spp", 16) for s, _ in todo) / 3600
+            items = [(s, 1, 16 / 9 * STILL_SPP / shot_spp(s)) for s, _ in todo]
+            hours = device_hours(items, rates, mode, args)
             gb = len(todo) * 0.03
             pending = ["still {} {}".format(s, f) for s, f in todo]
             every = len(shots_of(stage, args)) * len(args.formats)
@@ -598,31 +689,90 @@ def plan(args, stages):
         else:
             hours = 1 / 60
             lines.append("probes what exists and writes web/catalog.json")
-        out.append((stage, hours, gb, lines, pending))
+        out.append((stage, hours, gb, lines, pending, items))
     return out, source, frame_mb
 
 
+def card_frame(rates, shot, args):
+    """Segundos de la tarjeta por cuadro con --gpu-lanes carriles: la escena de uno se solapa con el trazado de otro
+    hasta que la tarjeta no para."""
+    return max(rates(shot, "gpu") / max(1, args.gpu_lanes), rates(shot, "busy"))
+
+
+def card_gain(rates, shot, args):
+    """Cuánto ahorra la tarjeta en una toma: segundos de CPU por segundo de tarjeta."""
+    return rates(shot, "cpu") / max(card_frame(rates, shot, args), 1e-6)
+
+
+def device_hours(items, rates, mode, args):
+    """Horas de [(toma, cuadros, factor)] en la CPU, en la tarjeta o en las dos a la vez, como reparte Blocks."""
+    if mode == "cpu":
+        return sum(n * k * rates(s, "cpu") for s, n, k in items) / 3600
+    cores = os.cpu_count() or 2
+    # El carril de CPU pierde un núcleo por cada carril de la tarjeta.
+    slow = cores / max(1, cores - max(1, args.gpu_lanes))
+    only = sum(n * k * rates(s, "cpu") for s, n, k in items if not gpu_ok(s))
+    shared = sorted((it for it in items if gpu_ok(it[0])), key=lambda it: -card_gain(rates, it[0], args))
+    card = [it[1] * it[2] * card_frame(rates, it[0], args) for it in shared]
+    if mode == "gpu" or args.workers <= 0:
+        # Sin carril de CPU, las tomas que solo van en la CPU pasan por un carril de la tarjeta con todos los núcleos.
+        return (only + sum(card)) / 3600
+    cpu = [it[1] * it[2] * rates(it[0], "cpu") * slow for it in shared]
+    # La tarjeta toma del principio y la CPU, tras lo suyo, del final, hasta que las dos acaban a la vez.
+    card_t, cpu_t = 0.0, only * slow + sum(cpu)
+    for g, c in zip(card, cpu):
+        if card_t + g <= cpu_t - c:
+            card_t, cpu_t = card_t + g, cpu_t - c
+            continue
+        share = min(1.0, max(0.0, (cpu_t - card_t) / (g + c)))
+        return max(card_t + share * g, cpu_t - share * c) / 3600
+    return max(card_t, cpu_t) / 3600
+
+
 def load_rates():
-    """Segundos por cuadro de cada toma: bench a tamaño final o los supuestos documentados."""
+    """Segundos por cuadro de cada toma y dispositivo: bench a tamaño final o los supuestos documentados."""
     bench = read_json(RATE_FILE)
-    measured = (bench or {}).get("rates", {}) if bench and not bench.get("quick") else {}
-    macros = [v for k, v in measured.items() if k in SHOTS]
-    heroes = [v for k, v in measured.items() if k not in SHOTS]
-    macro = sum(macros) / len(macros) if macros else ASSUMED["macro"]
-    hero = sum(heroes) / len(heroes) if heroes else ASSUMED["hero"]
-    if measured:
-        source = "measured on {} ({})".format(bench.get("host", "?"), bench.get("date", "?"))
+    good = bench if bench and not bench.get("quick") else {}
+    measured = {"cpu": good.get("rates", {}), "gpu": good.get("gpu_rates", {}), "busy": good.get("gpu_busy", {})}
+
+    def mean(device, hero):
+        values = [v for k, v in measured[device].items() if (k not in SHOTS) == hero]
+        return sum(values) / len(values) if values else None
+
+    pairs = [(g, measured["cpu"][k]) for k, g in measured["gpu"].items() if k in measured["cpu"]]
+    ratio = sum(g for g, _ in pairs) / sum(c for _, c in pairs) if pairs else 1 / ASSUMED_GPU_SPEEDUP
+    busy_pairs = [(b, measured["gpu"][k]) for k, b in measured["busy"].items() if k in measured["gpu"]]
+    busy = sum(b for b, _ in busy_pairs) / sum(g for _, g in busy_pairs) if busy_pairs else ASSUMED_CARD_BUSY
+
+    def rate(shot, device="cpu"):
+        """device: "cpu", "gpu" (segundos por cuadro con un carril) o "busy" (de ellos, los que trabaja la tarjeta)."""
+        hero = shot not in SHOTS
+        cpu = measured["cpu"].get(shot) or mean("cpu", hero) or ASSUMED["hero" if hero else "macro"]
+        if device == "cpu":
+            return cpu
+        # Toma sin medida en la tarjeta: la proporción media medida entre tarjeta y CPU.
+        gpu = measured["gpu"].get(shot) or cpu * ratio
+        return gpu if device == "gpu" else measured["busy"].get(shot) or gpu * busy
+
+    if measured["cpu"]:
+        source = "measured on {} ({})".format(good.get("host", "?"), good.get("date", "?"))
     else:
-        source = "assumed {:g} s/frame per macro and {:g} per hero; run bench on the render machine".format(
+        source = "assumed {:g} s/frame per macro and {:g} per hero (tower projection); run bench on it".format(
             ASSUMED["macro"], ASSUMED["hero"]
         )
-    return (lambda shot: measured.get(shot) or (macro if shot in SHOTS else hero)), source
+    if pairs:
+        source += "; card {:.1f}x the CPU and busy {:.0f} % of its frame, measured".format(1 / ratio, busy * 100)
+    else:
+        source += "; card assumed {:g}x the CPU and busy {:.0f} % of its frame, run bench --backend bob-gpu".format(
+            ASSUMED_GPU_SPEEDUP, ASSUMED_CARD_BUSY * 100
+        )
+    return rate, source
 
 
 def dry_run(stages, args):
     rows, source, frame_mb = plan(args, stages)
     total_h = total_gb = 0.0
-    for stage, hours, gb, lines, pending in rows:
+    for stage, hours, gb, lines, pending, _items in rows:
         print("== {} - {:.1f} h, {:.1f} GB, {} pending".format(stage, hours, gb, len(pending)))
         for line in lines:
             print("   " + line)
@@ -630,11 +780,22 @@ def dry_run(stages, args):
     free = shutil.disk_usage(ROOT).free / 1e9
     print("RATES", source)
     print("FRAME {:.2f} MB per PNG".format(frame_mb))
+    lanes = (
+        "1 lane"
+        if args.backend != "bob-gpu"
+        else "{} card lane(s) and {} CPU lane(s)".format(args.gpu_lanes, args.workers)
+    )
     print(
-        "TOTAL {:.1f} h with 1 lane, {:.1f} GB needed, {:.0f} GB free{}".format(
-            total_h, total_gb, free, "" if free > total_gb * 1.2 else " - NOT ENOUGH DISK"
+        "TOTAL {:.1f} h with {}, {:.1f} GB needed, {:.0f} GB free{}".format(
+            total_h, lanes, total_gb, free, "" if free > total_gb * 1.2 else " - NOT ENOUGH DISK"
         )
     )
+    if args.backend == "bob-gpu":
+        rates, _ = load_rates()
+        rest = sum(h for _, h, _, _, _, items in rows if items is None)
+        for label, mode in (("CPU only", "cpu"), ("card only", "gpu"), ("card + CPU", "both")):
+            frames = sum(device_hours(items, rates, mode, args) for _, _, _, _, _, items in rows if items is not None)
+            print("COMPARE {:10} {:.1f} h".format(label, frames + rest))
     return []
 
 
@@ -661,6 +822,22 @@ def doctor(args):
             not wanted or wanted in first, "{} is {}, expected {}".format(name, first, wanted), fix
         ):
             log("TOOL", name, "-", first[:100])
+    if args.backend == "bob-gpu":
+        fix = (
+            "copy bob-gpu-windows-x86_64.exe of Bob 1.2.1 next to bob.exe as bob-gpu.exe (SHA-256 f94214af...f468, "
+            "see the runbook), or set BOB_GPU to its full path"
+        )
+        first = version([bobkit.BOB_GPU, "version"])
+        if need(first, "bob-gpu does not run", fix) and need(
+            "1.2.1" in first, "bob-gpu is {}, expected 1.2.1 (the same version as bob)".format(first), fix
+        ):
+            log("TOOL", "bob-gpu", "-", first[:100])
+            listed = subprocess.run(
+                [bobkit.BOB_GPU, "devices"], capture_output=True, text=True, encoding="utf-8", errors="replace"
+            ).stdout
+            card = next((line.strip() for line in listed.splitlines() if "used by --gpu" in line), None)
+            if need(card, "bob-gpu finds no graphics card", "install the current NVIDIA driver; bob-gpu devices"):
+                log("CARD", card)
     if shutil.which("ffmpeg"):
         name = bobkit.encoder()
         log("ENCODER", "h264_nvenc" if name == "nvenc" else "libx264 (NVENC unavailable: videos encode on the CPU)")
@@ -748,7 +925,7 @@ def doctor(args):
         )
     stages = [s for s in STAGES if s in ("macros", "heroes", "stills", "films", "scroll", "models")]
     rows, _source, frame_mb = plan(args, stages)
-    needed = sum(gb for _, _, gb, _, _ in rows)
+    needed = sum(row[2] for row in rows)
     free = shutil.disk_usage(ROOT).free / 1e9
     log("DISK {:.0f} GB free, {:.1f} GB needed ({:.2f} MB per frame)".format(free, needed, frame_mb))
     need(
@@ -768,26 +945,73 @@ def doctor(args):
     return failed
 
 
+RENDER_LINE = re.compile(r"^render backend=gpu .*?\bspp=(\d+)", re.M)
+TIMING = re.compile(r"\b(as|trace|finish)=([\d.]+)(ms|s)\b")
+
+
+def card_busy(report, spp):
+    """Segundos que la tarjeta trabaja en un cuadro, de la línea render de bob-gpu. Con shutter traza en pasadas de
+    pocas muestras (la línea muestra una), cada una con su estructura de aceleración."""
+    match = RENDER_LINE.search(report)
+    if not match:
+        return None
+    line = report[match.start() :].split("\n", 1)[0]
+    parts = {k: float(v) / (1000 if unit == "ms" else 1) for k, v, unit in TIMING.findall(line)}
+    passes = max(1, spp // max(1, int(match.group(1))))
+    one = parts.get("trace", 0.0) + parts.get("finish", 0.0) + (parts.get("as", 0.0) if passes > 1 else 0.0)
+    return round(passes * one, 2)
+
+
+def bench_bob(shot, size, spp, device, folder):
+    """Segundos por cuadro de un bloque de producción: uno y dos cuadros separan el arranque del proceso. En la tarjeta,
+    también los segundos que ella trabaja por cuadro (el resto es la escena en un núcleo)."""
+    middle = total_frames(shot) // 2
+    walls, busy = [], None
+    for frames in (1, 2):
+        start = time.time()
+        # Sin -q en la tarjeta: la línea render trae los tiempos de la tarjeta.
+        quiet = [] if device == "gpu" and frames == 1 else ["-q"]
+        report = bobkit.run_bob(
+            [*quiet, *bobkit.scene_args(shot, "desktop", (middle - 1) / FPS), "--frames", str(frames)]
+            + ["--fps", str(FPS), "--spp", str(spp), "--size", "{}x{}".format(*size)]
+            + ["--render", os.path.join(folder, "{}_{}.png".format(shot, device))]
+            + [bobkit.compiled(bobkit.scene_path(shot))],
+            device=device,
+        )
+        walls.append(time.time() - start)
+        if quiet == []:
+            busy = card_busy(report, spp)
+    per = max(walls[1] - walls[0], 0.01)
+    startup = max(walls[0] - per, 0.0)
+    # Un bloque reparte el arranque (proceso, mallas y, en la tarjeta, sus programas) entre sus 12 cuadros.
+    return round(per + startup / bobkit.CHUNK, 2), startup, busy
+
+
 def bench(args):
-    """Un cuadro a mitad de toma de una macro ligera, una media, una pesada y una de sistema completo."""
+    """Un cuadro a mitad de toma de macros ligeras, medias y pesadas y de dos escenas de sistema; con bob-gpu, en los
+    dos dispositivos."""
     folder = os.path.join(BUILD, "bench")
     os.makedirs(folder, exist_ok=True)
-    rates = {}
+    devices = ("cpu", "gpu") if args.backend == "bob-gpu" else ("cpu",)
+    rates = {device: {} for device in devices}
+    busy = {}
     size = (480, 270) if args.quick else SIZES["desktop"]
     for shot in args.only or BENCH:
         spp = 4 if args.quick else args.spp or shot_spp(shot)
-        middle = total_frames(shot) // 2
-        start = time.time()
-        if args.backend == "bob":
-            bobkit.run_bob(
-                ["-q", *bobkit.scene_args(shot, "desktop", (middle - 1) / FPS), "--frames", "1", "--spp", str(spp)]
-                + ["--size", "{}x{}".format(*size), "--render", os.path.join(folder, shot + ".png")]
-                + [bobkit.compiled(bobkit.scene_path(shot))]
-            )
-        else:
-            optix().render_chunk(shot, "desktop", middle, 1, folder, spp, size)
-        rates[shot] = round(time.time() - start, 2)
-        log("BENCH", shot, "{}x{} {} spp".format(*size, spp), rates[shot], "s/frame")
+        for device in devices:
+            if device == "gpu" and not gpu_ok(shot):
+                continue
+            if args.backend in BOB_BACKENDS:
+                rates[device][shot], startup, card = bench_bob(shot, size, spp, device, folder)
+                note = "(process start {:.1f} s, shared by a block of {})".format(startup, bobkit.CHUNK)
+                if card is not None:
+                    busy[shot] = min(card, rates[device][shot])
+                    note += ", card busy {:.1f} s of it".format(busy[shot])
+            else:
+                start = time.time()
+                optix().render_chunk(shot, "desktop", total_frames(shot) // 2, 1, folder, spp, size)
+                rates[device][shot], note = round(time.time() - start, 2), ""
+            log("BENCH", shot, device, "{}x{} {} spp".format(*size, spp), rates[device][shot], "s/frame", note)
     data = {
         "quick": args.quick,
         "backend": args.backend,
@@ -795,7 +1019,9 @@ def bench(args):
         "host": platform.node(),
         "threads": os.cpu_count(),
         "date": now(),
-        "rates": rates,
+        "rates": rates["cpu"],
+        "gpu_rates": rates.get("gpu", {}),
+        "gpu_busy": busy,
     }
     write_json(QUICK_FILE if args.quick else RATE_FILE, data)
     log("BENCH saved to", QUICK_FILE if args.quick else RATE_FILE)
@@ -829,8 +1055,16 @@ def main():
     ap.add_argument("--langs", default="", help="es,en")
     ap.add_argument("--spp", type=int, default=None, help="Samples per pixel; each shot has its own default")
     ap.add_argument("--shard", default="1/1", help="Share of the frame blocks for this machine, e.g. 1/2")
-    ap.add_argument("--workers", type=int, default=1, help="Render lanes (Bob processes at once); 1 is best at 1080p")
-    ap.add_argument("--backend", choices=("bob", "blender-optix"), default="bob")
+    ap.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="CPU render lanes (Bob processes at once; 1 is best at 1080p, 0 = card only)",
+    )
+    ap.add_argument("--backend", choices=("bob", "bob-gpu", "blender-optix"), default="bob")
+    ap.add_argument(
+        "--gpu-lanes", type=int, default=2, help="With bob-gpu: lanes on the graphics card (2 keep a fast card busy)"
+    )
     ap.add_argument("--min-free-gb", type=float, default=3.0, help="A lane waits while free RAM is below this")
     ap.add_argument("--retries", type=int, default=2)
     ap.add_argument("--quick", action="store_true", help="bench at 480x270 and 4 spp (tests the code path)")
@@ -856,7 +1090,8 @@ def main():
             return dry_run(stages, args)
         if args.backend == "blender-optix" and set(stages) & {"macros", "heroes", "stills"}:
             optix()
-        log("SUITE", " ".join(stages), "backend", args.backend, "lanes", args.workers, "encoder", bobkit.encoder())
+        lanes = " ".join(device + ("" if t is None else ":{}t".format(t)) for device, t in lanes_of(args))
+        log("SUITE", " ".join(stages), "backend", args.backend, "lanes", lanes, "encoder", bobkit.encoder())
         failed = []
         for stage in stages:
             start = time.time()

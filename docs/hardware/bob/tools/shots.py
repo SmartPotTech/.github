@@ -265,6 +265,8 @@ HERO_SECONDS = {"open": 7, "grow": 6, "close": 6}
 # Muestras por píxel de las tomas de sistema que no usan 16. grow_nft: el fondo muy desenfocado (apertura 0,2)
 # deja manchas del eliminador de ruido a 16 spp.
 HERO_SPP = {"grow_nft": 24}
+# Escenas que bob-gpu no reproduce igual que la CPU (bob/GPU_EVALUATION.md): solo las renderiza la CPU.
+CPU_ONLY = frozenset()
 DELIVERY = {"pot": "drip", "nft": "film", "tower": "cascade", "raft": "bubbles"}
 GROW = {
     "es": ("Crece en su punto", "Agua, nutrientes y luz cuando hacen falta"),
@@ -335,6 +337,11 @@ def sequence(key):
     # Cinco actos: sentir, decidir, agua y química, aire y luz, crecer.
     order = [DELIVERY[key] if s == "delivery" else s for _act, shots in ACTS for s in shots]
     return ["open_" + key, *[s for s in order if key in SHOTS[s]["systems"]], "grow_" + key, "close_" + key]
+
+
+def gpu_ok(shot):
+    """Si la tarjeta gráfica puede renderizar la toma: da la misma imagen que la CPU con la misma semilla."""
+    return shot not in CPU_ONLY
 
 
 def spp(shot):
