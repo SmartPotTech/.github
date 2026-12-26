@@ -1,0 +1,67 @@
+Error: Deadlock reached.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ mcpCacheAt = [t1 |-> 0, t2 |-> 0]
+/\ mcpTokenOwner = [t1 |-> "u1", t2 |-> "u2"]
+/\ connLockHolder = [u1 |-> "NONE", u2 |-> "NONE"]
+/\ virtualCrops = [u1 |-> 0, u2 |-> 0]
+/\ mcpCacheValid = [t1 |-> "NONE", t2 |-> "NONE"]
+/\ badJwtAccepted = FALSE
+/\ workerCropStep = [w1 |-> "IDLE", w2 |-> "IDLE"]
+/\ mode = "MCP"
+/\ dbRevokedJti = {}
+/\ validJwtRejected = FALSE
+/\ revokedMcpAccepted = FALSE
+/\ dbUserVer = [u1 |-> 0, u2 |-> 0]
+/\ cacheRevokedJti = {}
+/\ workerCropUser = [w1 |-> "u1", w2 |-> "u1"]
+/\ clock = 0
+/\ resetPresent = [r1 |-> TRUE]
+/\ deviceKeyLeaked = FALSE
+/\ cacheUserVer = [u1 |-> -2, u2 |-> -2]
+/\ readScopeMutated = FALSE
+/\ userAlive = [u1 |-> TRUE, u2 |-> TRUE]
+/\ issuedJwts = {}
+/\ mcpTokenActive = [t1 |-> TRUE, t2 |-> TRUE]
+/\ cropLockHolder = [u1 |-> "NONE", u2 |-> "NONE"]
+/\ resetConsumedCount = [r1 |-> 0]
+/\ totalCrops = [u1 |-> 0, u2 |-> 0]
+/\ workerConnStep = [w1 |-> "IDLE", w2 |-> "IDLE"]
+/\ mcpTokenScope = [t1 |-> "READ", t2 |-> "CONTROL"]
+/\ workerConnUser = [w1 |-> "u1", w2 |-> "u1"]
+/\ activeConns = [u1 |-> 0, u2 |-> 0]
+
+State 2: <DeleteAccount("u1") line 201, col 5 to line 214, col 86 of module AuthSessionMcpAndQuotas>
+/\ mcpCacheAt = [t1 |-> 0, t2 |-> 0]
+/\ mcpTokenOwner = [t1 |-> "u1", t2 |-> "u2"]
+/\ connLockHolder = [u1 |-> "NONE", u2 |-> "NONE"]
+/\ virtualCrops = [u1 |-> 0, u2 |-> 0]
+/\ mcpCacheValid = [t1 |-> "NONE", t2 |-> "NONE"]
+/\ badJwtAccepted = FALSE
+/\ workerCropStep = [w1 |-> "IDLE", w2 |-> "IDLE"]
+/\ mode = "MCP"
+/\ dbRevokedJti = {}
+/\ validJwtRejected = FALSE
+/\ revokedMcpAccepted = FALSE
+/\ dbUserVer = [u1 |-> -1, u2 |-> 0]
+/\ cacheRevokedJti = {}
+/\ workerCropUser = [w1 |-> "u1", w2 |-> "u1"]
+/\ clock = 0
+/\ resetPresent = [r1 |-> TRUE]
+/\ deviceKeyLeaked = FALSE
+/\ cacheUserVer = [u1 |-> -1, u2 |-> -2]
+/\ readScopeMutated = FALSE
+/\ userAlive = [u1 |-> FALSE, u2 |-> TRUE]
+/\ issuedJwts = {}
+/\ mcpTokenActive = [t1 |-> FALSE, t2 |-> TRUE]
+/\ cropLockHolder = [u1 |-> "NONE", u2 |-> "NONE"]
+/\ resetConsumedCount = [r1 |-> 0]
+/\ totalCrops = [u1 |-> 0, u2 |-> 0]
+/\ workerConnStep = [w1 |-> "IDLE", w2 |-> "IDLE"]
+/\ mcpTokenScope = [t1 |-> "READ", t2 |-> "CONTROL"]
+/\ workerConnUser = [w1 |-> "u1", w2 |-> "u1"]
+/\ activeConns = [u1 |-> 0, u2 |-> 0]
+
+31 states generated, 21 distinct states found, 13 states left on queue.
+The depth of the complete state graph search is 3.
+Finished in 02s at (2026-12-26 02:07:20)
