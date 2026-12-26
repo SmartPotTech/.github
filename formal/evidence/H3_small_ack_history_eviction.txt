@@ -1,0 +1,175 @@
+Error: Invariant NoDuplicateActivationBeyondDedup is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ dbCmdStatus = <<"NONE", "NONE">>
+/\ dbCmdDur = <<0, 0>>
+/\ dbCmdAct = <<"pump", "pump">>
+/\ nextCmd = 1
+/\ ackHist = <<>>
+/\ clock = 0
+/\ execCount = <<0, 0>>
+/\ dbCmdRefTime = <<-1, -1>>
+/\ dbActActive = [pump |-> FALSE, fan |-> FALSE]
+/\ brokerOnline = TRUE
+/\ brokerAcks = <<>>
+/\ offlineSince = -1
+/\ brokerCmds = {}
+/\ hwUntil = [pump |-> -1, fan |-> -1]
+/\ hwOnSince = [pump |-> -1, fan |-> -1]
+/\ hwOn = [pump |-> FALSE, fan |-> FALSE]
+/\ dbActUntil = [pump |-> -1, fan |-> -1]
+/\ watchdogTripped = FALSE
+/\ dbCmdAction = <<"ACTIVATE", "ACTIVATE">>
+
+State 2: <UserRequestCommand("pump","ACTIVATE",0) line 154, col 5 to line 170, col 82 of module CyberPhysicalCommandLoop>
+/\ dbCmdStatus = <<"PENDING", "NONE">>
+/\ dbCmdDur = <<0, 0>>
+/\ dbCmdAct = <<"pump", "pump">>
+/\ nextCmd = 2
+/\ ackHist = <<>>
+/\ clock = 0
+/\ execCount = <<0, 0>>
+/\ dbCmdRefTime = <<0, -1>>
+/\ dbActActive = [pump |-> FALSE, fan |-> FALSE]
+/\ brokerOnline = TRUE
+/\ brokerAcks = <<>>
+/\ offlineSince = -1
+/\ brokerCmds = {}
+/\ hwUntil = [pump |-> -1, fan |-> -1]
+/\ hwOnSince = [pump |-> -1, fan |-> -1]
+/\ hwOn = [pump |-> FALSE, fan |-> FALSE]
+/\ dbActUntil = [pump |-> -1, fan |-> -1]
+/\ watchdogTripped = FALSE
+/\ dbCmdAction = <<"ACTIVATE", "ACTIVATE">>
+
+State 3: <UserRequestCommand("fan","ACTIVATE",0) line 154, col 5 to line 170, col 82 of module CyberPhysicalCommandLoop>
+/\ dbCmdStatus = <<"PENDING", "PENDING">>
+/\ dbCmdDur = <<0, 0>>
+/\ dbCmdAct = <<"pump", "fan">>
+/\ nextCmd = 3
+/\ ackHist = <<>>
+/\ clock = 0
+/\ execCount = <<0, 0>>
+/\ dbCmdRefTime = <<0, 0>>
+/\ dbActActive = [pump |-> FALSE, fan |-> FALSE]
+/\ brokerOnline = TRUE
+/\ brokerAcks = <<>>
+/\ offlineSince = -1
+/\ brokerCmds = {}
+/\ hwUntil = [pump |-> -1, fan |-> -1]
+/\ hwOnSince = [pump |-> -1, fan |-> -1]
+/\ hwOn = [pump |-> FALSE, fan |-> FALSE]
+/\ dbActUntil = [pump |-> -1, fan |-> -1]
+/\ watchdogTripped = FALSE
+/\ dbCmdAction = <<"ACTIVATE", "ACTIVATE">>
+
+State 4: <DispatchPublishOk(1) line 193, col 5 to line 200, col 82 of module CyberPhysicalCommandLoop>
+/\ dbCmdStatus = <<"SENT", "PENDING">>
+/\ dbCmdDur = <<0, 0>>
+/\ dbCmdAct = <<"pump", "fan">>
+/\ nextCmd = 3
+/\ ackHist = <<>>
+/\ clock = 0
+/\ execCount = <<0, 0>>
+/\ dbCmdRefTime = <<0, 0>>
+/\ dbActActive = [pump |-> FALSE, fan |-> FALSE]
+/\ brokerOnline = TRUE
+/\ brokerAcks = <<>>
+/\ offlineSince = -1
+/\ brokerCmds = {1}
+/\ hwUntil = [pump |-> -1, fan |-> -1]
+/\ hwOnSince = [pump |-> -1, fan |-> -1]
+/\ hwOn = [pump |-> FALSE, fan |-> FALSE]
+/\ dbActUntil = [pump |-> -1, fan |-> -1]
+/\ watchdogTripped = FALSE
+/\ dbCmdAction = <<"ACTIVATE", "ACTIVATE">>
+
+State 5: <DispatchPublishOk(2) line 193, col 5 to line 200, col 82 of module CyberPhysicalCommandLoop>
+/\ dbCmdStatus = <<"SENT", "SENT">>
+/\ dbCmdDur = <<0, 0>>
+/\ dbCmdAct = <<"pump", "fan">>
+/\ nextCmd = 3
+/\ ackHist = <<>>
+/\ clock = 0
+/\ execCount = <<0, 0>>
+/\ dbCmdRefTime = <<0, 0>>
+/\ dbActActive = [pump |-> FALSE, fan |-> FALSE]
+/\ brokerOnline = TRUE
+/\ brokerAcks = <<>>
+/\ offlineSince = -1
+/\ brokerCmds = {1, 2}
+/\ hwUntil = [pump |-> -1, fan |-> -1]
+/\ hwOnSince = [pump |-> -1, fan |-> -1]
+/\ hwOn = [pump |-> FALSE, fan |-> FALSE]
+/\ dbActUntil = [pump |-> -1, fan |-> -1]
+/\ watchdogTripped = FALSE
+/\ dbCmdAction = <<"ACTIVATE", "ACTIVATE">>
+
+State 6: <DeviceDuplicateQoS1(1) line 301, col 5 to line 328, col 64 of module CyberPhysicalCommandLoop>
+/\ dbCmdStatus = <<"SENT", "SENT">>
+/\ dbCmdDur = <<0, 0>>
+/\ dbCmdAct = <<"pump", "fan">>
+/\ nextCmd = 3
+/\ ackHist = <<[id |-> 1, status |-> "EXECUTED"]>>
+/\ clock = 0
+/\ execCount = <<1, 0>>
+/\ dbCmdRefTime = <<0, 0>>
+/\ dbActActive = [pump |-> FALSE, fan |-> FALSE]
+/\ brokerOnline = TRUE
+/\ brokerAcks = <<[id |-> 1, status |-> "EXECUTED"]>>
+/\ offlineSince = -1
+/\ brokerCmds = {1, 2}
+/\ hwUntil = [pump |-> 3, fan |-> -1]
+/\ hwOnSince = [pump |-> 0, fan |-> -1]
+/\ hwOn = [pump |-> TRUE, fan |-> FALSE]
+/\ dbActUntil = [pump |-> -1, fan |-> -1]
+/\ watchdogTripped = FALSE
+/\ dbCmdAction = <<"ACTIVATE", "ACTIVATE">>
+
+State 7: <DeviceDeliverCommand(2) line 267, col 5 to line 297, col 64 of module CyberPhysicalCommandLoop>
+/\ dbCmdStatus = <<"SENT", "SENT">>
+/\ dbCmdDur = <<0, 0>>
+/\ dbCmdAct = <<"pump", "fan">>
+/\ nextCmd = 3
+/\ ackHist = <<[id |-> 2, status |-> "EXECUTED"]>>
+/\ clock = 0
+/\ execCount = <<1, 1>>
+/\ dbCmdRefTime = <<0, 0>>
+/\ dbActActive = [pump |-> FALSE, fan |-> FALSE]
+/\ brokerOnline = TRUE
+/\ brokerAcks = <<[id |-> 1, status |-> "EXECUTED"], [id |-> 2, status |-> "EXECUTED"]>>
+/\ offlineSince = -1
+/\ brokerCmds = {1}
+/\ hwUntil = [pump |-> 3, fan |-> -1]
+/\ hwOnSince = [pump |-> 0, fan |-> -1]
+/\ hwOn = [pump |-> TRUE, fan |-> TRUE]
+/\ dbActUntil = [pump |-> -1, fan |-> -1]
+/\ watchdogTripped = FALSE
+/\ dbCmdAction = <<"ACTIVATE", "ACTIVATE">>
+
+State 8: <DeviceDeliverCommand(1) line 267, col 5 to line 297, col 64 of module CyberPhysicalCommandLoop>
+/\ dbCmdStatus = <<"SENT", "SENT">>
+/\ dbCmdDur = <<0, 0>>
+/\ dbCmdAct = <<"pump", "fan">>
+/\ nextCmd = 3
+/\ ackHist = <<[id |-> 1, status |-> "EXECUTED"]>>
+/\ clock = 0
+/\ execCount = <<2, 1>>
+/\ dbCmdRefTime = <<0, 0>>
+/\ dbActActive = [pump |-> FALSE, fan |-> FALSE]
+/\ brokerOnline = TRUE
+/\ brokerAcks = << [id |-> 1, status |-> "EXECUTED"],
+   [id |-> 2, status |-> "EXECUTED"],
+   [id |-> 1, status |-> "EXECUTED"] >>
+/\ offlineSince = -1
+/\ brokerCmds = {}
+/\ hwUntil = [pump |-> 3, fan |-> -1]
+/\ hwOnSince = [pump |-> 0, fan |-> -1]
+/\ hwOn = [pump |-> TRUE, fan |-> TRUE]
+/\ dbActUntil = [pump |-> -1, fan |-> -1]
+/\ watchdogTripped = FALSE
+/\ dbCmdAction = <<"ACTIVATE", "ACTIVATE">>
+
+5065 states generated, 2953 distinct states found, 1867 states left on queue.
+The depth of the complete state graph search is 8.
+Finished in 03s at (2026-12-26 02:07:14)

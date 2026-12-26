@@ -1,0 +1,117 @@
+Error: Invariant NoRevokedKeyCachedAfterRotationOrDeletion is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ workerCrop = [w1 |-> "c1"]
+/\ workerDbOk = [w1 |-> FALSE]
+/\ retainedPending = TRUE
+/\ capsStale = FALSE
+/\ workerClient = [w1 |-> "real"]
+/\ workerGen = [w1 |-> 0]
+/\ cropAlive = [c1 |-> TRUE, c2 |-> TRUE]
+/\ workerKey = [w1 |-> "k1"]
+/\ sessionAcl = ( <<"c1", "real">> :> "c1" @@
+  <<"c1", "sim">> :> "c1" @@
+  <<"c2", "real">> :> "c2" @@
+  <<"c2", "sim">> :> "c2" )
+/\ replayedRetained = FALSE
+/\ dbKey = [c1 |-> "k1", c2 |-> "k1"]
+/\ workerState = [w1 |-> "IDLE"]
+/\ gatewayState = "RUNNING"
+/\ sessionKey = ( <<"c1", "real">> :> "NONE" @@
+  <<"c1", "sim">> :> "NONE" @@
+  <<"c2", "real">> :> "NONE" @@
+  <<"c2", "sim">> :> "NONE" )
+/\ capsDeclared = FALSE
+/\ cacheGen = [c1 |-> 0, c2 |-> 0]
+/\ evictPending = {}
+/\ deviceOnline = FALSE
+/\ cacheKey = [c1 |-> "NONE", c2 |-> "NONE"]
+/\ shardQueue = 0
+
+State 2: <AuthnStartDbLookup("w1","c1","real","k1") line 105, col 5 to line 117, col 63 of module MqttAuthnKeyRotationAndEviction>
+/\ workerCrop = [w1 |-> "c1"]
+/\ workerDbOk = [w1 |-> TRUE]
+/\ retainedPending = TRUE
+/\ capsStale = FALSE
+/\ workerClient = [w1 |-> "real"]
+/\ workerGen = [w1 |-> 0]
+/\ cropAlive = [c1 |-> TRUE, c2 |-> TRUE]
+/\ workerKey = [w1 |-> "k1"]
+/\ sessionAcl = ( <<"c1", "real">> :> "c1" @@
+  <<"c1", "sim">> :> "c1" @@
+  <<"c2", "real">> :> "c2" @@
+  <<"c2", "sim">> :> "c2" )
+/\ replayedRetained = FALSE
+/\ dbKey = [c1 |-> "k1", c2 |-> "k1"]
+/\ workerState = [w1 |-> "READ_DB"]
+/\ gatewayState = "RUNNING"
+/\ sessionKey = ( <<"c1", "real">> :> "NONE" @@
+  <<"c1", "sim">> :> "NONE" @@
+  <<"c2", "real">> :> "NONE" @@
+  <<"c2", "sim">> :> "NONE" )
+/\ capsDeclared = FALSE
+/\ cacheGen = [c1 |-> 0, c2 |-> 0]
+/\ evictPending = {}
+/\ deviceOnline = FALSE
+/\ cacheKey = [c1 |-> "NONE", c2 |-> "NONE"]
+/\ shardQueue = 0
+
+State 3: <RotateDeviceKey line 147, col 5 to line 158, col 45 of module MqttAuthnKeyRotationAndEviction>
+/\ workerCrop = [w1 |-> "c1"]
+/\ workerDbOk = [w1 |-> TRUE]
+/\ retainedPending = TRUE
+/\ capsStale = FALSE
+/\ workerClient = [w1 |-> "real"]
+/\ workerGen = [w1 |-> 0]
+/\ cropAlive = [c1 |-> TRUE, c2 |-> TRUE]
+/\ workerKey = [w1 |-> "k1"]
+/\ sessionAcl = ( <<"c1", "real">> :> "c1" @@
+  <<"c1", "sim">> :> "c1" @@
+  <<"c2", "real">> :> "c2" @@
+  <<"c2", "sim">> :> "c2" )
+/\ replayedRetained = FALSE
+/\ dbKey = [c1 |-> "k2", c2 |-> "k1"]
+/\ workerState = [w1 |-> "READ_DB"]
+/\ gatewayState = "RUNNING"
+/\ sessionKey = ( <<"c1", "real">> :> "NONE" @@
+  <<"c1", "sim">> :> "NONE" @@
+  <<"c2", "real">> :> "NONE" @@
+  <<"c2", "sim">> :> "NONE" )
+/\ capsDeclared = FALSE
+/\ cacheGen = [c1 |-> 1, c2 |-> 0]
+/\ evictPending = {"c1"}
+/\ deviceOnline = FALSE
+/\ cacheKey = [c1 |-> "NONE", c2 |-> "NONE"]
+/\ shardQueue = 0
+
+State 4: <AuthnFinishNoFence("w1") line 10, col 5 to line 25, col 45 of module MqttAuthnKeyRotationAndEviction_Mut_NoGenFence>
+/\ workerCrop = [w1 |-> "c1"]
+/\ workerDbOk = [w1 |-> TRUE]
+/\ retainedPending = TRUE
+/\ capsStale = FALSE
+/\ workerClient = [w1 |-> "real"]
+/\ workerGen = [w1 |-> 0]
+/\ cropAlive = [c1 |-> TRUE, c2 |-> TRUE]
+/\ workerKey = [w1 |-> "k1"]
+/\ sessionAcl = ( <<"c1", "real">> :> "c1" @@
+  <<"c1", "sim">> :> "c1" @@
+  <<"c2", "real">> :> "c2" @@
+  <<"c2", "sim">> :> "c2" )
+/\ replayedRetained = FALSE
+/\ dbKey = [c1 |-> "k2", c2 |-> "k1"]
+/\ workerState = [w1 |-> "IDLE"]
+/\ gatewayState = "RUNNING"
+/\ sessionKey = ( <<"c1", "real">> :> "k1" @@
+  <<"c1", "sim">> :> "NONE" @@
+  <<"c2", "real">> :> "NONE" @@
+  <<"c2", "sim">> :> "NONE" )
+/\ capsDeclared = FALSE
+/\ cacheGen = [c1 |-> 1, c2 |-> 0]
+/\ evictPending = {"c1"}
+/\ deviceOnline = FALSE
+/\ cacheKey = [c1 |-> "k1", c2 |-> "NONE"]
+/\ shardQueue = 0
+
+36 states generated, 30 distinct states found, 19 states left on queue.
+The depth of the complete state graph search is 4.
+Finished in 02s at (2026-12-26 02:07:17)

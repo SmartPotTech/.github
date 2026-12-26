@@ -1,0 +1,34 @@
+Error: Deadlock reached.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ sseInMap = FALSE
+/\ cbLastFailAt = -1
+/\ wSfState = [w1 |-> "IDLE", w2 |-> "IDLE"]
+/\ zeroPhDosed = FALSE
+/\ batchDropped = 0
+/\ cbHalfOpenBusy = FALSE
+/\ mode = "BREAKER_SF"
+/\ dbHealthy = TRUE
+/\ cbGen = 0
+/\ cbState = "CLOSED"
+/\ clock = 0
+/\ sseSubState = "NONE"
+/\ staleSuccessClosedOpen = FALSE
+/\ sseDoubleClose = FALSE
+/\ wCbGen = [w1 |-> 0, w2 |-> 0]
+/\ sfInFlight = FALSE
+/\ nightUvActivated = FALSE
+/\ wCbState = [w1 |-> "IDLE", w2 |-> "IDLE"]
+/\ dbChemDoses = 0
+/\ batchQueued = 0
+/\ cacheChemDoses = 0
+/\ luaBaselinePh = "ABSENT"
+/\ sseStreamsClosed = FALSE
+/\ luaMissingCorrupted = FALSE
+/\ chemicalDosesExecuted = 0
+/\ cbFailures = 0
+/\ valkeyUp = TRUE
+
+3 states generated, 3 distinct states found, 2 states left on queue.
+The depth of the complete state graph search is 1.
+Finished in 02s at (2026-12-26 02:07:27)

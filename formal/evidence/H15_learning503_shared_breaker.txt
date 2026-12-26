@@ -1,0 +1,113 @@
+Error: Invariant Learning503NeverTripsInferenceBreaker is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ activeCorruptedOnFail = FALSE
+/\ activeTrusted = [TOMATO |-> TRUE, LETTUCE |-> FALSE]
+/\ diskBundleVer = [TOMATO |-> 1, LETTUCE |-> 0]
+/\ diskManifestSigner = [TOMATO |-> "TRUSTED", LETTUCE |-> "NONE"]
+/\ piiExposed = FALSE
+/\ erasedCrops = {}
+/\ trainerWriteState = "IDLE"
+/\ reloadRequested = FALSE
+/\ mismatchLoaded = FALSE
+/\ stagedVer = [TOMATO |-> 0, LETTUCE |-> 0]
+/\ reloadState = "IDLE"
+/\ diskBundleChecksOk = [TOMATO |-> TRUE, LETTUCE |-> TRUE]
+/\ trainerStoredCrops = {"real1"}
+/\ inferenceBreakerOpen = FALSE
+/\ diskManifestVer = [TOMATO |-> 1, LETTUCE |-> 0]
+/\ stagedOk = [TOMATO |-> TRUE, LETTUCE |-> TRUE]
+/\ trainerDown = FALSE
+/\ realCropsPresent = {"real1"}
+/\ corruptInjected = FALSE
+/\ activeVer = [TOMATO |-> 1, LETTUCE |-> 0]
+/\ trustedKeyConfigured = TRUE
+/\ virtualCropsPresent = {"virt1"}
+/\ learningFailures = 0
+/\ partialReloadObserved = FALSE
+/\ virtualTrained = FALSE
+
+State 2: <ToggleTrainerDown line 255, col 5 to line 262, col 59 of module SignedModelHotReload>
+/\ activeCorruptedOnFail = FALSE
+/\ activeTrusted = [TOMATO |-> TRUE, LETTUCE |-> FALSE]
+/\ diskBundleVer = [TOMATO |-> 1, LETTUCE |-> 0]
+/\ diskManifestSigner = [TOMATO |-> "TRUSTED", LETTUCE |-> "NONE"]
+/\ piiExposed = FALSE
+/\ erasedCrops = {}
+/\ trainerWriteState = "IDLE"
+/\ reloadRequested = FALSE
+/\ mismatchLoaded = FALSE
+/\ stagedVer = [TOMATO |-> 0, LETTUCE |-> 0]
+/\ reloadState = "IDLE"
+/\ diskBundleChecksOk = [TOMATO |-> TRUE, LETTUCE |-> TRUE]
+/\ trainerStoredCrops = {"real1"}
+/\ inferenceBreakerOpen = FALSE
+/\ diskManifestVer = [TOMATO |-> 1, LETTUCE |-> 0]
+/\ stagedOk = [TOMATO |-> TRUE, LETTUCE |-> TRUE]
+/\ trainerDown = TRUE
+/\ realCropsPresent = {"real1"}
+/\ corruptInjected = FALSE
+/\ activeVer = [TOMATO |-> 1, LETTUCE |-> 0]
+/\ trustedKeyConfigured = TRUE
+/\ virtualCropsPresent = {"virt1"}
+/\ learningFailures = 0
+/\ partialReloadObserved = FALSE
+/\ virtualTrained = FALSE
+
+State 3: <ApiLearningTripsInferenceBreaker line 9, col 5 to line 18, col 32 of module SignedModelHotReload_Mut_SharedInferenceBreaker>
+/\ activeCorruptedOnFail = FALSE
+/\ activeTrusted = [TOMATO |-> TRUE, LETTUCE |-> FALSE]
+/\ diskBundleVer = [TOMATO |-> 1, LETTUCE |-> 0]
+/\ diskManifestSigner = [TOMATO |-> "TRUSTED", LETTUCE |-> "NONE"]
+/\ piiExposed = FALSE
+/\ erasedCrops = {}
+/\ trainerWriteState = "IDLE"
+/\ reloadRequested = FALSE
+/\ mismatchLoaded = FALSE
+/\ stagedVer = [TOMATO |-> 0, LETTUCE |-> 0]
+/\ reloadState = "IDLE"
+/\ diskBundleChecksOk = [TOMATO |-> TRUE, LETTUCE |-> TRUE]
+/\ trainerStoredCrops = {"real1"}
+/\ inferenceBreakerOpen = FALSE
+/\ diskManifestVer = [TOMATO |-> 1, LETTUCE |-> 0]
+/\ stagedOk = [TOMATO |-> TRUE, LETTUCE |-> TRUE]
+/\ trainerDown = TRUE
+/\ realCropsPresent = {"real1"}
+/\ corruptInjected = FALSE
+/\ activeVer = [TOMATO |-> 1, LETTUCE |-> 0]
+/\ trustedKeyConfigured = TRUE
+/\ virtualCropsPresent = {"virt1"}
+/\ learningFailures = 1
+/\ partialReloadObserved = FALSE
+/\ virtualTrained = FALSE
+
+State 4: <ApiLearningTripsInferenceBreaker line 9, col 5 to line 18, col 32 of module SignedModelHotReload_Mut_SharedInferenceBreaker>
+/\ activeCorruptedOnFail = FALSE
+/\ activeTrusted = [TOMATO |-> TRUE, LETTUCE |-> FALSE]
+/\ diskBundleVer = [TOMATO |-> 1, LETTUCE |-> 0]
+/\ diskManifestSigner = [TOMATO |-> "TRUSTED", LETTUCE |-> "NONE"]
+/\ piiExposed = FALSE
+/\ erasedCrops = {}
+/\ trainerWriteState = "IDLE"
+/\ reloadRequested = FALSE
+/\ mismatchLoaded = FALSE
+/\ stagedVer = [TOMATO |-> 0, LETTUCE |-> 0]
+/\ reloadState = "IDLE"
+/\ diskBundleChecksOk = [TOMATO |-> TRUE, LETTUCE |-> TRUE]
+/\ trainerStoredCrops = {"real1"}
+/\ inferenceBreakerOpen = TRUE
+/\ diskManifestVer = [TOMATO |-> 1, LETTUCE |-> 0]
+/\ stagedOk = [TOMATO |-> TRUE, LETTUCE |-> TRUE]
+/\ trainerDown = TRUE
+/\ realCropsPresent = {"real1"}
+/\ corruptInjected = FALSE
+/\ activeVer = [TOMATO |-> 1, LETTUCE |-> 0]
+/\ trustedKeyConfigured = TRUE
+/\ virtualCropsPresent = {"virt1"}
+/\ learningFailures = 2
+/\ partialReloadObserved = FALSE
+/\ virtualTrained = FALSE
+
+8 states generated, 5 distinct states found, 1 states left on queue.
+The depth of the complete state graph search is 4.
+Finished in 05s at (2026-12-26 02:07:35)
