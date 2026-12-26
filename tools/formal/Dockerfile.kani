@@ -1,0 +1,20 @@
+# Imagen reproducible para ejecutar pruebas simbólicas de Kani sobre Rust en Linux
+# (evita bloqueos de Smart App Control en Windows y mantiene el mismo entorno que CI).
+FROM rust:slim
+
+ARG KANI_VERSION=0.69.0
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        gcc \
+        git \
+        libc6-dev \
+        pkg-config \
+        libssl-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && cargo install --locked kani-verifier --version "${KANI_VERSION}" \
+    && cargo kani setup
+
+WORKDIR /work
+ENTRYPOINT ["cargo", "kani"]

@@ -1,0 +1,18 @@
+{
+  "schema": "smartpot.formal-toolchain/1",
+  "java_min_version": 17,
+  "artifacts": {
+    "tla2tools.jar": {
+      "release": "v1.8.0",
+      "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar",
+      "size_bytes": 4515175,
+      "sha256": "9b36e67cd0e1200c7c9cb7cb33ee3b23ace9df55d15e90a9a939f04a5a771ea1"
+    },
+    "CommunityModules-deps.jar": {
+      "release": "202612160103",
+      "url": "https://github.com/tlaplus/CommunityModules/releases/download/202612160103/CommunityModules-deps.jar",
+      "size_bytes": 4930784,
+      "sha256": "60d010f11a2711cd9848d52add7cee0493e235e6b67f00b078c594626cf48eb8"
+    }
+  }
+}
