@@ -48,8 +48,9 @@ def _streak(i,r) = tube([_pt(i,_q(i)), _pt(i,_q(i)-0.035)], r=[r*(0.12+0.88*(1-_
 photon_sun = join([_streak(i,0.42) for i in range(NP) if i%3 != 0 and _fade(i) > 0.02] + [icosphere(0.01,1, at=(0,0,-0.8))]) | mat("photon_sun", color="#F2B632", emissive="#F2B632", emission=6)
 photon_white = join([_streak(i,0.34) for i in range(NP) if i%3 == 0 and _fade(i) > 0.02] + [icosphere(0.01,1, at=(0,0,-0.8))]) | mat("photon_white", color="#fff6e6", emissive="#fff1d8", emission=6)
 # Sin cono sólido: el haz lo cuentan los fotones, el polvo encendido y el charco cálido que la lámpara deja sobre el módulo.
-# --- Entorno: al fondo, el follaje desenfocado del cultivo que esta lámpara ilumina (nada de negro plano).
-backdrop = box(1400,2,1400) | move(0,520,100) | mat("backdrop", color="#ffffff", texture="@tex/foliage.png", tscale=1400, emissive="#ffffff", emission=0.42)
+# --- Entorno: al fondo, el follaje desenfocado del cultivo que esta lámpara ilumina (nada de negro plano). Al entrar desde
+# «soil» y «tds» brilla el doble y baja a su nivel hacia 1,5 s, para que el fundido no se abra casi en negro.
+backdrop = box(1400,2,1400) | move(0,520,100) | mat("backdrop", color="#ffffff", texture="@tex/foliage.png", tscale=1400, emissive="#ffffff", emission=0.42 + 0.43*(1 - _sm(clk/1.5)))
 # --- Consecuencia: la lectura viaja por SDA (ráfagas) y SCL (reloj) hacia la tira de pines, en leaf-500.
 _SDA = resample([(0.95,0.8),(1.4,1.7),(2.54,2.8),(2.54,4.9)], 30)
 _SCL = resample([(0.0,1.2),(0.0,2.6),(0.0,4.9)], 30)
@@ -64,4 +65,5 @@ light("area", at=(14,2,5), look=(0,0,0.5), power=700, size=(1.5,8), color="#8fd4
 light("area", at=(-12,-10,3), look=(0,0,0.5), power=260, size=(4,4), color="#9ff0cf")
 world(top="#0B3D2B", horizon="#082f21", bottom="#06281C", strength=0.55)
 camera(_cp, _ct, fov=40 if MOBILE else 28, aperture=0.008*_fd, focus=_fd)
-render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=168, fps=24, tonemap="aces", bloom=0.3, bounces=6, exposure=0)
+# Entrada desde «soil» y «tds»: además del fondo más brillante, la exposición arranca 0,8 EV arriba y vuelve a 0 hacia 1,5 s.
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=168, fps=24, tonemap="aces", bloom=0.3, bounces=6, exposure=0.8*(1-_sm(clk/1.5)))

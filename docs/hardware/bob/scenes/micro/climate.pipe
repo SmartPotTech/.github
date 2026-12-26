@@ -104,4 +104,6 @@ light("area", at=(0.0,2.3,0.22), look=(0,2.5,1.5), power=30, size=(2.6,1.0), col
 light("area", at=(0.0,-6.0,-3.2), look=(0,0,0.4), power=700, size=(7.0,2.0), color="#e3f4ea")
 _fd = _dist(_cp, _ct)
 camera(_cp, _ct, fov=40 if MOBILE else 28, aperture=0.004*_fd+0.0015, focus=_fd)
-render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=192, fps=24, tonemap="aces", bloom=0.3, bounces=7, exposure=0)
+# Entrada desde «light»: la exposición arranca abajo (1,5 EV en escritorio, 1,7 en móvil) y vuelve a 0 al final de la
+# espera sobre el abrigo (1,6 s), así el fundido no se lava a blanco. Desde ahí la toma es la de siempre.
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=192, fps=24, tonemap="aces", bloom=0.3, bounces=7, exposure=-(1.7 if MOBILE else 1.5)*(1-_sm(clk/1.6)))
