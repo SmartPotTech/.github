@@ -12,8 +12,11 @@ LANGS = ("es", "en")
 SOIL = ("pot", "tower")
 
 
-def _shot(kind, seconds, title, text, systems=ALL, part=None, channel=None, spp=16, poster=0.6, narration=None):
+def _shot(
+    kind, seconds, title, text, systems=ALL, part=None, channel=None, fields=None, spp=16, poster=0.6, narration=None
+):
     # narration es opcional: {"es": "...", "en": "..."}; si existe, los subtítulos del comercial la añaden al rótulo.
+    # fields: campos de telemetría que muestra la línea técnica del rótulo; por defecto, solo channel.
     return {
         "kind": kind,
         "seconds": seconds,
@@ -22,6 +25,7 @@ def _shot(kind, seconds, title, text, systems=ALL, part=None, channel=None, spp=
         "systems": systems,
         "part": part,
         "channel": channel,
+        "fields": fields or ((channel,) if channel else ()),
         "spp": spp,
         "poster": poster,
         "narration": narration,
@@ -81,6 +85,7 @@ SHOTS = {
         ("Temperatura, humedad y presión", "Temperature, humidity, pressure"),
         ("Un chip bajo el abrigo ventilado", "One chip inside the ventilated shield"),
         channel="temperature",
+        fields=("temperature", "humidity", "atmosphere"),
         narration={
             "es": "Dentro del abrigo ventilado, un solo chip lee temperatura, humedad y presión.",
             "en": "Inside the vented shield, a single chip reads temperature, humidity and pressure.",
@@ -286,6 +291,16 @@ ACTS = (
     ("water", ("pump", "valve", "delivery", "phdoser", "nutrient")),
     ("air", ("growlight", "fan", "humidifier")),
 )
+# Nombre de cada acto: lo usan la marca de capítulo del comercial (make_film.py) y los documentos (make_docs.py).
+ACT_NAMES = {
+    "open": {"es": "Apertura", "en": "Opening"},
+    "sense": {"es": "Sentir", "en": "Sense"},
+    "decide": {"es": "Decidir", "en": "Decide"},
+    "water": {"es": "Agua y química", "en": "Water and chemistry"},
+    "air": {"es": "Aire y luz", "en": "Air and light"},
+    "grow": {"es": "Crecer", "en": "Grow"},
+    "close": {"es": "Cierre", "en": "Closing"},
+}
 
 
 def act_of(shot):
