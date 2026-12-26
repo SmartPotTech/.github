@@ -17,10 +17,15 @@ II Decide, III Water and chemistry, IV Air and light) also carries a chapter mar
 The overlays are drawn here with Pillow and streamed to ffmpeg frame by frame. Before rendering, every caption is
 measured with the real fonts: a title must fit in 2 lines and a text in 3 on mobile (2 on desktop), the caption, the
 opening and the closing card must stay inside the areas the shots keep clear, or the run stops naming the shot.
+Under every caption, act mark and card the picture is measured in a few frames of its window (the frames actually
+used): when the body text (leaf-100) would fall under 4.5:1, a second soft veil in ink, with the same feathered shape
+as the card's own shade, is added just strong enough to reach it. Dark shots stay untouched.
 
 --draft writes a quarter-size cut to build/bob/drafts to check the edit; there, a shot without final frames uses its
 latest preview (bobkit.py preview) as a held picture, or a dark card with its id when it has no preview yet.
---list prints the timeline (start, end and caption window of every shot) as JSON and checks the captions.
+--list prints the timeline (start, end and caption window of every shot) as JSON with the body-text contrast of every
+cue (before and after the veil, and its strength) and checks the captions; it fails when a cue cannot reach 4.5:1
+even with the strongest veil.
 """
 
 import argparse
@@ -33,7 +38,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -67,6 +72,12 @@ TAG_WORDS = {
     "act": {"es": "Acto", "en": "Act"},
 }
 MOTION = "lower-third-2"  # cambia si cambia el movimiento: obliga a rehacer los tramos guardados
+# Sombra adaptativa: el texto de cuerpo (leaf-100) debe llegar a 4,5:1 sobre el fondo real de cada rótulo.
+SHADE = "#17261F"  # ink de la paleta: color de la sombra adaptativa
+CONTRAST = 4.5
+VEIL_MAX, VEIL_STEP = 232, 4  # fuerza máxima (0–255) y paso: más fuerte ya taparía la toma
+SAMPLES = 5  # cuadros por rótulo en que se mide el fondo
+SHARE = 0.95  # se mide el píxel claro del 95 %: un brillo suelto no oscurece todo el rótulo
 
 
 def bezier(x1, y1, x2, y2):
@@ -174,18 +185,21 @@ def rgba(color, alpha=1.0):
 class Element:
     """Una capa de un rótulo y su movimiento: retraso y duración de entrada, desplazamiento y forma de aparecer."""
 
-    def __init__(self, img, x, y, delay=0.0, dur=0.4, dx=0, dy=0, reveal=None, away=(0, 0)):
+    def __init__(self, img, x, y, delay=0.0, dur=0.4, dx=0, dy=0, reveal=None, away=(0, 0), role=None, veil=None):
         self.img, self.x, self.y = img, x, y
         self.delay, self.dur, self.dx, self.dy = delay, dur, dx, dy
         self.reveal = reveal  # None, "down" (barra que se dibuja), "right" o "center" (filete)
         self.away = away  # deriva al salir
+        self.role = role  # "veil" (sombra) o "text" (letras): lo usa la medida de contraste
+        self.veil = veil  # forma de una sombra (caja, difuminado), para repetirla con otra fuerza
 
 
 class Card:
     """Conjunto de capas con su ventana: empieza a entrar en start y termina de salir en end (None: se queda)."""
 
-    def __init__(self, start, end, out, elements):
+    def __init__(self, start, end, out, elements, kind="caption"):
         self.start, self.end, self.out, self.elements = start, end, out, elements
+        self.kind = kind  # caption, act, opening o closing
 
 
 def ink(parts, blur, shadow=0.5):
@@ -228,16 +242,26 @@ def solid(box, color, radius=0):
     return out, round(x0), round(y0)
 
 
-def scrim(size, box, strength, blur):
-    """Sombra suave bajo el texto: legible sobre agua clara sin tapar la imagen; se difumina a un cuarto de tamaño."""
+def quarter_veil(size, box, strength, blur):
+    """Alfa de una sombra a un cuarto de tamaño: rectángulo difuminado, sin bordes duros."""
     w, h = size
     shade = Image.new("L", (w // 4, h // 4), 0)
     ImageDraw.Draw(shade).rectangle([v / 4 for v in box], fill=strength)
-    shade = shade.filter(ImageFilter.GaussianBlur(blur / 4)).resize((w, h), Image.BILINEAR)
+    return shade.filter(ImageFilter.GaussianBlur(blur / 4))
+
+
+def scrim(size, box, strength, blur, color=INK):
+    """Sombra suave bajo el texto: legible sobre agua clara sin tapar la imagen; se difumina a un cuarto de tamaño."""
+    shade = quarter_veil(size, box, strength, blur).resize(size, Image.BILINEAR)
     left, top, right, bottom = shade.getbbox() or (0, 0, 1, 1)
-    out = Image.new("RGBA", (right - left, bottom - top), rgba(INK, 0))
+    out = Image.new("RGBA", (right - left, bottom - top), rgba(color, 0))
     out.putalpha(shade.crop((left, top, right, bottom)))
     return out, left, top
+
+
+def veil(size, box, strength, blur, color=INK, **motion):
+    """Capa de sombra que recuerda su forma: la sombra adaptativa repite la misma con la fuerza que haga falta."""
+    return Element(*scrim(size, box, strength, blur, color), role="veil", veil=(box, blur), **motion)
 
 
 def logo(size):
@@ -339,15 +363,15 @@ def caption_card(title, text, fmt, tag):
     left, top, right, bottom = lay["box"]
     h = size[1]
     # En vertical la sombra no baja a la franja de los controles: allí la imagen queda tal cual.
-    shade = scrim(size, (0, top - 46, right + 70, h if wide else bottom + 26), 182, 80 if wide else 90)
+    shade = veil(size, (0, top - 46, right + 70, h if wide else bottom + 26), 182, 80 if wide else 90, dur=0.45)
     bar = solid((x - 32, top + 2, x - 32 + (4 if wide else 5), bottom - 4), LEAF, 2)
     head = [(x, b, t, lay["big"], PAPER, 1.0, 0) for t, b in zip(lay["head"], lay["head_base"])]
     body = [(x, b, t, lay["small"], MINT, 1.0, 0) for t, b in zip(lay["body"], lay["body_base"])]
-    out = [Element(*shade, dur=0.45), Element(*bar, dur=0.42, reveal="down")]
+    out = [shade, Element(*bar, dur=0.42, reveal="down")]
     if lay["tag"]:
-        out.append(Element(*ink(lay["tag"], 5), delay=0.06, dur=0.38, dx=-14, away=(-8, 0)))
-    out.append(Element(*ink(head, 9 if wide else 10), delay=0.12, dur=0.42, dx=-20, away=(-10, 0)))
-    out.append(Element(*ink(body, 6), delay=0.2, dur=0.42, dx=-20, away=(-10, 0)))
+        out.append(Element(*ink(lay["tag"], 5), delay=0.06, dur=0.38, dx=-14, away=(-8, 0), role="text"))
+    out.append(Element(*ink(head, 9 if wide else 10), delay=0.12, dur=0.42, dx=-20, away=(-10, 0), role="text"))
+    out.append(Element(*ink(body, 6), delay=0.2, dur=0.42, dx=-20, away=(-10, 0), role="text"))
     return out
 
 
@@ -430,12 +454,11 @@ def act_card(act, lang, fmt):
     """Marca de capítulo arriba a la izquierda, unos 2 s tras el fundido que abre el acto."""
     lay = act_layout(act, lang, fmt)
     left, top, right, bottom = lay["box"]
-    shade = scrim(SIZES[fmt], (0, top - 60, right + 90, bottom + 50), 130, 64)
     return [
-        Element(*shade, dur=0.4),
-        Element(*ink([lay["label"]], 5), dur=0.38, dx=-10, away=(-8, 0)),
+        veil(SIZES[fmt], (0, top - 60, right + 90, bottom + 50), 130, 64, dur=0.4),
+        Element(*ink([lay["label"]], 5), dur=0.38, dx=-10, away=(-8, 0), role="text"),
         Element(*solid(lay["rule"], LEAF, 1), delay=0.08, dur=0.36, reveal="right"),
-        Element(*ink([lay["name"]], 7), delay=0.14, dur=0.4, dx=-14, away=(-8, 0)),
+        Element(*ink([lay["name"]], 7), delay=0.14, dur=0.4, dx=-14, away=(-8, 0), role="text"),
     ]
 
 
@@ -491,19 +514,18 @@ def opening_card(key, lang, fmt):
     lay = opening_layout(key, lang, fmt)
     x, y0, mark = lay["x"], lay["y0"], lay["mark"]
     left, top, right, bottom = lay["box"]
-    shade = scrim(size, (0, top - 70, right + 90, bottom + 60), 150, 90)
     brand = ink([(x + mark + 20, y0 + mark // 2 + cap(lay["brand"]) // 2, "SmartPot", lay["brand"], PAPER, 1.0, 0)], 6)
     name = ink([(x, b, t, lay["big"], PAPER, 1.0, 0) for t, b in zip(lay["lines"], lay["name_base"])], 12)
     rule = solid((x, lay["rule_y"], x + 56, lay["rule_y"] + 3), LEAF, 1)
     crops = ink([(x, lay["crops_base"], lay["crops"], lay["small"], MINT, 1.0, 0)], 6)
     return [
-        Element(*shade, dur=0.6),
+        veil(size, (0, top - 70, right + 90, bottom + 60), 150, 90, dur=0.6),
         Element(logo(mark), x, y0, dur=0.5, dy=10),
-        Element(*brand, delay=0.06, dur=0.5, dx=-12, away=(-8, 0)),
-        Element(*ink(lay["tag"], 5), delay=0.2, dur=0.4, dx=-14, away=(-8, 0)),
-        Element(*name, delay=0.26, dur=0.5, dx=-20, away=(-10, 0)),
+        Element(*brand, delay=0.06, dur=0.5, dx=-12, away=(-8, 0), role="text"),
+        Element(*ink(lay["tag"], 5), delay=0.2, dur=0.4, dx=-14, away=(-8, 0), role="text"),
+        Element(*name, delay=0.26, dur=0.5, dx=-20, away=(-10, 0), role="text"),
         Element(*rule, delay=0.4, dur=0.4, reveal="right"),
-        Element(*crops, delay=0.46, dur=0.45, dx=-14, away=(-8, 0)),
+        Element(*crops, delay=0.46, dur=0.45, dx=-14, away=(-8, 0), role="text"),
     ]
 
 
@@ -572,18 +594,17 @@ def closing_card(lang, fmt):
     wide, mark = lay["wide"], lay["mark"]
     left, top, right, bottom = lay["box"]
     tagline, address = CLOSING[lang]
-    shade = scrim(size, (left - 80, top - 60, right + 80, bottom + 60), 110, 90)
     brand = ink([(*lay["brand_xy"], "SmartPot", lay["brand"], PAPER, 1.0, 0)], 12)
     line = ink([(*lay["line_xy"], tagline, lay["line"], PAPER, 1.0, 0)], 8)
     url = ink([(*lay["url_xy"], address, lay["url"], LEAF, 1.0, lay["track"])], 6)
     slide = {"dx": -16} if wide else {"dy": 14}
     return [
-        Element(*shade, dur=0.6),
+        veil(size, (left - 80, top - 60, right + 80, bottom + 60), 110, 90, dur=0.6),
         Element(logo(mark), lay["x"], lay["y0"], dur=0.55, dy=14),
-        Element(*brand, delay=0.08, dur=0.55, **slide),
-        Element(*line, delay=0.24, dur=0.5, dy=12),
+        Element(*brand, delay=0.08, dur=0.55, role="text", **slide),
+        Element(*line, delay=0.24, dur=0.5, dy=12, role="text"),
         Element(*solid(lay["rule"], LEAF, 1), delay=0.38, dur=0.4, reveal="right" if wide else "center"),
-        Element(*url, delay=0.46, dur=0.45, dy=10),
+        Element(*url, delay=0.46, dur=0.45, dy=10, role="text"),
     ]
 
 
@@ -640,15 +661,125 @@ def cards(shot, lang, fmt, seconds):
     start, end = caption_window(shot, seconds)
     kind, _, key = shot.partition("_")
     if kind == "open":
-        main = opening_card(key, lang, fmt)
+        main, name = opening_card(key, lang, fmt), "opening"
     elif kind == "close":
-        main = closing_card(lang, fmt)
+        main, name = closing_card(lang, fmt), "closing"
     else:
-        main = caption_card(*caption_text(shot, lang), fmt, caption_tag(shot, lang))
-    out = [Card(start, end, CAPTION_OUT, main)]
+        main, name = caption_card(*caption_text(shot, lang), fmt, caption_tag(shot, lang)), "caption"
+    out = [Card(start, end, CAPTION_OUT, main, name)]
     if shot in act_openers():
-        out.append(Card(FADE, FADE + ACT_SECONDS, ACT_OUT, act_card(act_openers()[shot], lang, fmt)))
+        out.append(Card(FADE, FADE + ACT_SECONDS, ACT_OUT, act_card(act_openers()[shot], lang, fmt), "act"))
     return out
+
+
+def linear(v):
+    """Valor sRGB (0–1) a luz lineal."""
+    return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+
+def luminance(color):
+    """Luminancia relativa de un color, como la define WCAG."""
+    r, g, b = (linear(c / 255) for c in ImageColor.getrgb(color)[:3])
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+LINEAR = [round(255 * linear(v / 255)) for v in range(256)]
+BODY = luminance(MINT)  # el texto de cuerpo, el más pequeño de cada rótulo
+
+
+def ratio(level):
+    """Contraste del texto de cuerpo sobre un fondo de nivel 0–255; se toma el borde claro del nivel (prudente)."""
+    return (BODY + 0.05) / ((level + 0.5) / 255 + 0.05)
+
+
+BRIGHTEST = max(v for v in range(256) if ratio(v) >= CONTRAST)  # nivel de fondo más claro que aún cumple
+
+
+def coverage(elements, fmt):
+    """Alfa conjunto, a un cuarto de tamaño, de unas capas en reposo compuestas una sobre otra."""
+    w, h = SIZES[fmt]
+    out = Image.new("L", (w // 4, h // 4), 0)
+    for e in elements:
+        layer = Image.new("L", out.size, 0)
+        layer.paste(e.img.getchannel("A").reduce(4), (e.x // 4, e.y // 4))
+        out = ImageChops.invert(ImageChops.multiply(ImageChops.invert(out), ImageChops.invert(layer)))
+    return out
+
+
+def level(back, base, extra, strength, under):
+    """Nivel de luminancia (0–255) del fondo bajo el texto con las sombras puestas, en el percentil SHARE."""
+    # Las sombras se componen en sRGB y en el mismo orden que el overlay de ffmpeg (la del rótulo y encima la
+    # adaptativa); la luminancia se mide en luz lineal.
+    mixed = Image.composite(Image.new("RGB", back.size, INK), back, base)
+    if strength:
+        more = extra.point(lambda v: v * strength // 255)
+        mixed = Image.composite(Image.new("RGB", back.size, SHADE), mixed, more)
+    lit = Image.merge("RGB", [c.point(LINEAR) for c in mixed.split()]).convert("L", (0.2126, 0.7152, 0.0722, 0))
+    hist = lit.histogram(under)
+    total, seen = sum(hist), 0
+    for v, n in enumerate(hist):
+        seen += n
+        if seen >= total * SHARE:
+            return v
+    return 0
+
+
+@functools.lru_cache(maxsize=48)
+def thumb(path, fmt):
+    """Fondo a un cuarto de tamaño para medirlo (un preview se escala al cuadro final, como en el montaje)."""
+    w, h = SIZES[fmt]
+    return Image.open(path).convert("RGB").resize((w // 4, h // 4), Image.BOX)
+
+
+def strongest(probe, steps):
+    """Paso de sombra más bajo con el que un trozo de fondo cumple (el último si ni el máximo basta)."""
+    lo, hi = 0, len(steps) - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if level(*probe[:3], steps[mid], probe[3]) <= BRIGHTEST:
+            hi = mid
+        else:
+            lo = mid + 1
+    return steps[lo]
+
+
+def adapt(deck, fmt, seconds, frames):
+    """Sombra adaptativa: mide el fondo bajo cada línea de texto de cada rótulo (línea técnica, título y texto) en
+    unos cuadros de su ventana y, si el texto de cuerpo no llegara a 4,5:1, repite la sombra del rótulo en ink con la
+    fuerza justa para llegar (misma forma difuminada, sin caja visible). Sobre fondos oscuros no añade nada.
+    Devuelve [(rótulo, contraste antes, contraste después, fuerza)], con el peor contraste de sus líneas.
+    """
+    size = SIZES[fmt]
+    steps = list(range(0, VEIL_MAX + 1, VEIL_STEP))
+    report = []
+    for card in deck:
+        veils = [e for e in card.elements if e.role == "veil"]
+        texts = [e for e in card.elements if e.role == "text"]
+        if not veils or not texts:
+            continue
+        shape, blur = veils[0].veil
+        base, extra = coverage(veils, fmt), quarter_veil(size, shape, 255, blur)
+        end = card.end - card.out if card.end is not None else seconds
+        start = min(card.start + 0.5, end)
+        picks = {min(len(frames) - 1, round((start + (end - start) * n / (SAMPLES - 1)) * FPS)) for n in range(SAMPLES)}
+        backs = [thumb(frames[k], fmt) for k in sorted(picks)]
+        # Cada capa de texto se mide aparte: una línea pequeña sobre un brillo no se esconde tras el título.
+        probes = []
+        for text in texts:
+            under = coverage([text], fmt).point(lambda v: 255 if v > 40 else 0)
+            box = under.getbbox()
+            if box:
+                probes += [(b.crop(box), base.crop(box), extra.crop(box), under.crop(box)) for b in backs]
+        if not probes:
+            continue
+        need = max(strongest(p, steps) for p in probes)
+        before = min(ratio(level(*p[:3], 0, p[3])) for p in probes)
+        after = min(ratio(level(*p[:3], need, p[3])) for p in probes)
+        if need:
+            at = max(n for n, e in enumerate(card.elements) if e.role == "veil") + 1
+            card.elements.insert(at, veil(size, shape, need, blur, SHADE, delay=veils[0].delay, dur=veils[0].dur))
+        report.append((card.kind, before, after, need))
+    return report
 
 
 def state(element, card, t):
@@ -769,19 +900,35 @@ def placeholder(shot, fmt):
     return out
 
 
+def backdrop(shot, fmt, draft=True):
+    """Cuadros de fondo de una toma: ("frames", finales) si están completos; si no, en borrador, ("preview", [su
+    último preview]) o ("placeholder", [tarjeta oscura])."""
+    frames = [frame_path(shot, fmt, k + 1) for k in range(round(duration(shot) * FPS))]
+    missing = [p for p in frames if not good_png(p)]
+    if not missing:
+        return "frames", frames
+    if not draft:
+        raise SystemExit("{} {}: {} of {} frames missing".format(shot, fmt, len(missing), len(frames)))
+    preview = preview_of(shot, fmt)
+    return ("preview", [preview]) if preview else ("placeholder", [placeholder(shot, fmt)])
+
+
 def segment(shot, lang, fmt, draft=False):
     """Toma con su rótulo, casi sin pérdida; se rehace solo si cambió algún cuadro, el rótulo o su movimiento."""
     stem = os.path.join(FILM, "{}_{}_{}{}".format(shot, fmt, lang, "_draft" if draft else ""))
     seconds = duration(shot)
     count = round(seconds * FPS)
-    frames = [frame_path(shot, fmt, k + 1) for k in range(count)]
-    missing = [p for p in frames if not good_png(p)]
-    held = (preview_of(shot, fmt) or placeholder(shot, fmt)) if draft and missing else None
-    if missing and not held:
-        raise SystemExit("{} {}: {} of {} frames missing".format(shot, fmt, len(missing), len(frames)))
-    if held:
-        frames = [held]
+    source, frames = backdrop(shot, fmt, draft)
+    held = frames[0] if source != "frames" else None
     deck = cards(shot, lang, fmt, seconds)
+    # La sombra adaptativa sale de los cuadros que se usan de verdad y entra en la huella de las capas.
+    for kind, _before, after, _strength in adapt(deck, fmt, seconds, frames):
+        if after < CONTRAST:
+            print(
+                "CONTRAST {} {} {} {}: {:.2f}:1 with the strongest veil".format(shot, fmt, lang, kind, after),
+                file=sys.stderr,
+                flush=True,
+            )
     mark = signature(deck, seconds)
     png, out, sig = stem + ".png", stem + ".mp4", stem + ".sig"
     if os.path.exists(out) and os.path.exists(sig):
@@ -894,7 +1041,28 @@ def film(key, lang, fmt, draft=False):
     print("FILM", out, "{:.2f}s {:.1f} MB".format(total, os.path.getsize(out) / 1e6), flush=True)
 
 
-def listing(keys):
+def legibility(keys):
+    """Contraste del texto de cuerpo de cada rótulo, por toma, formato e idioma, sobre los cuadros que usaría el
+    borrador: {toma: {formato: {"source", idioma: {rótulo: [antes, después, fuerza de la sombra]}}}}, y la lista de
+    los que no llegan a 4,5:1 ni con la sombra más fuerte."""
+    data, problems = {}, []
+    for fmt in ("desktop", "mobile"):
+        for shot in dict.fromkeys(s for k in keys for s in sequence(k)):
+            seconds = duration(shot)
+            source, frames = backdrop(shot, fmt)
+            entry = data.setdefault(shot, {}).setdefault(fmt, {"source": source})
+            for lang in ("es", "en"):
+                found = adapt(cards(shot, lang, fmt, seconds), fmt, seconds, frames)
+                entry[lang] = {kind: [round(a, 2), round(b, 2), s] for kind, a, b, s in found}
+                problems += [
+                    "{} {} ({}, {}): {:.2f}:1 even with the strongest veil".format(shot, kind, fmt, lang, b)
+                    for kind, _a, b, _s in found
+                    if b < CONTRAST
+                ]
+    return data, problems
+
+
+def listing(keys, contrast=None):
     data = {}
     for key in keys:
         shots = []
@@ -902,6 +1070,8 @@ def listing(keys):
             a, b = caption_window(shot, end - start)
             window = [round(start + a, 3), round(film_seconds(key) if b is None else start + b, 3)]
             shots.append({"shot": shot, "start": start, "end": end, "caption": window})
+            if contrast:
+                shots[-1]["contrast"] = contrast.get(shot, {})
         data[key] = {"seconds": film_seconds(key), "fade": FADE, "shots": shots}
     return data
 
@@ -918,11 +1088,14 @@ def main():
     formats = ("desktop", "mobile") if args.format == "both" else (args.format,)
     langs = ("es", "en") if args.lang == "both" else (args.lang,)
     if args.list:
-        print(json.dumps(listing(keys), indent=1))
+        contrast, dim = legibility(keys)
+        print(json.dumps(listing(keys, contrast), indent=1))
         problems = check_captions(keys, ("desktop", "mobile"), ("es", "en"))
         for p in problems:
             print("CAPTION", p, file=sys.stderr)
-        raise SystemExit(1 if problems else 0)
+        for p in dim:
+            print("CONTRAST", p, file=sys.stderr)
+        raise SystemExit(1 if problems or dim else 0)
     for fmt in formats:
         for lang in langs:
             for key in keys:
