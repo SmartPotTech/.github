@@ -1,0 +1,110 @@
+# Dentro del canal NFT, a ras del agua: la lámina de solución pasa bajo la cámara, corre por el fondo y se mete bajo
+# la alfombra de raíces; las raíces beben de la lámina mientras su parte de arriba respira el aire del canal.
+# @hero nutrient_film
+# Escala: 1 unidad = 10 mm. Tubo de Ø110 mm; lámina de 4 mm (3 a 5 mm) y 40 mm de ancho; canastillas cada 220 mm.
+# El frente avanza a unos 150 mm/s, lo que da 1,5 L/min en la lámina (el caudal de diseño es de 1 a 2 L/min).
+T0 = 0.0
+MOBILE = 0
+DUR = 8.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _ss(a, b, x) = clamp((x-a)/(b-a), 0, 1)**2*(3-2*clamp((x-a)/(b-a), 0, 1))
+# El frente acaba de pasar bajo la cámara y se adelanta por el canal.
+FRONT = 3.0 + 15.0*max(0.0, clk - 0.4)
+FLOW_T = clk
+RIP = 1.8
+# Las cáusticas corren con el agua, algo más despacio que las estrías de la superficie.
+CAUS = 2.2*clk
+# Ventana más baja que en el corte general: el borde queda a 4 mm sobre la lámina y la cámara ve su cara verde.
+ZC = -4.5
+PVC = "#6b7c75"
+# @use parts/actuators/water_fx.pipe
+# @use parts/actuators/nft_channel.pipe
+
+# --- Raíces: cada canastilla deja caer una cortina densa de raíces blancas y finas, de grosor variado (0,2 a 0,8 mm),
+# que se abre al bajar, toca el fondo y se aplasta corriente abajo en una alfombra; la parte tendida ondea con la
+# corriente. Cada raíz echa raicillas laterales y una pelusa de pelos radicales. La alfombra queda de 3 a 5 mm: la
+# lámina corre por debajo y entre sus hebras, y la capa de arriba queda mojada al aire, como en todo NFT.
+# La primera planta, la que la cámara sobrevuela, deja menos raíces y una alfombra más baja para no tapar el plano.
+def _fz(y) = -sqrt(max(0.0, RI*RI - y*y)) + 0.06
+def _r0(i) = 1.3*sqrt(rand(i, 1))
+def _y0(i) = _r0(i)*sin(6.283*rand(i, 2))
+def _x0(c, i) = c + _r0(i)*cos(6.283*rand(i, 2))
+# Deriva lenta y suave de cada raíz al bajar (sin quiebres) y apertura de la cortina hacia el fondo.
+def _sy(i, k) = clamp(_y0(i)*(1 + 0.1*k) + 0.3*rand(i, 6)*sin(0.9*k + 6.283*rand(i, 5)), -1.9, 1.9)
+def _sx(c, i, k) = _x0(c, i) + 0.25*k*rand(i, 7) + 0.2*rand(i, 8)*sin(0.8*k + 6.283*rand(i, 9))
+_hz = [0.6, -0.6, -1.8, -2.9, -3.8]
+# Tramo tendido: ocho pasos cortos corriente abajo que serpentean y ondean con la corriente.
+def _ly(i, j) = clamp(_sy(i, 4)*(1 + 0.12*j) + (0.2 + 0.25*rand(i, 31))*sin(1.1*j + 6.283*rand(i, 32)) + 0.12*sin(2.6*j + 6.283*rand(i, 36)) + 0.05*j*sin(2.4*clk - 0.9*j + 6.283*rand(i, 33))/4, -1.5, 1.5)
+def _lx(c, i, j) = _sx(c, i, 4) + 0.5 + (0.8 + 0.6*rand(i, 34))*(j + 1)*(0.6 if c < 1 else 1.0) + 0.15*sin(1.7*j + 6.283*rand(i, 37))
+def _rpath(c, i) = spline([(_sx(c, i, k), _sy(i, k), _hz[k]) for k in range(5)] + [(_lx(c, i, j), _ly(i, j), _fz(_ly(i, j)) + (0.2 if c < 1 else 0.38)*rand(i, 35)**1.2*clamp(0.3 + 0.2*j, 0, 1) + 0.04*rand(i, 38)*sin(1.9*j + 6.283*rand(i, 39)) + 0.02*sin(3*clk + j + i)) for j in range(8)], 6)
+def _rr(i) = 0.01 + 0.03*rand(i, 41)**2
+def _root(c, i) = tube(_rpath(c, i), r=[_rr(i)*(1 - 0.6*k/71) for k in range(72)], segs=6)
+# Raicillas laterales: cinco por raíz, cortas y más finas que su madre, que salen en ángulo y se curvan hacia abajo
+# (en el tramo tendido se quedan sobre el fondo).
+def _lp(c, i, j) = follow(_rpath(c, i), 0.14 + 0.16*j + 0.06*rand(i*7 + j, 24))[0]
+def _ld(i, j) = (0.15 + 0.35*rand(i*7 + j, 21), 0.9*(rand(i*7 + j, 22) - 0.5), -0.04 - (0.2 if j < 2 else 0.03)*rand(i*7 + j, 23))
+def _lat(c, i, j) = tube([_lp(c, i, j), (_lp(c, i, j)[0] + 0.5*_ld(i, j)[0], clamp(_lp(c, i, j)[1] + 0.6*_ld(i, j)[1], -1.95, 1.95), _lp(c, i, j)[2] + 0.2*_ld(i, j)[2] + 0.02), (_lp(c, i, j)[0] + _ld(i, j)[0], clamp(_lp(c, i, j)[1] + _ld(i, j)[1], -1.95, 1.95), _lp(c, i, j)[2] + _ld(i, j)[2])], r=[0.6*_rr(i), 0.35*_rr(i), 0.004], segs=4)
+_rc = [0.0, 22.0, 44.0]
+_nr = [64, 150, 96]
+_ri = [(k, i) for k in range(3) for i in range(_nr[k])]
+# Fibras de la alfombra: raíces viejas aplastadas en capas sobre el fondo, desde el pie de cada cortina corriente
+# abajo; las de abajo quedan en la lámina y las de arriba salen al aire. Bajo la primera planta la alfombra es más
+# baja (hasta 1,6 mm) y peinada por la corriente, para no tapar el plano.
+def _mfy(i, q) = clamp(1.45*(2*rand(i, 52) - 1) + 0.14*sin(1.1*q + 6.283*rand(i, 53)) + 0.05*q*(rand(i, 54) - 0.5), -1.6, 1.6)
+def _mfp(c, i, q) = (c - 0.8 + 12.5*rand(i, 51)**0.8 + (0.8 + 0.4*rand(i, 57))*q, _mfy(i, q), _fz(_mfy(i, q)) + 0.03 + (0.13 if c < 1 else 0.36)*rand(i, 55)**(1.3 if c < 1 else 0.8)*(1 - 0.1*q) + 0.012*sin(3*clk + q + i))
+def _mfib(c, i) = tube(spline([_mfp(c, i, q) for q in range(6)], 3), r=0.006 + 0.016*rand(i, 56)**2, segs=4)
+_mf = [(k, i) for k in range(3) for i in range(220 if k < 1 else 170)]
+roots = join(_root(0.0, 0), [_root(_rc[k], 1000*k + i) for (k, i) in _ri if k > 0 or i > 0] + [_lat(_rc[k], 1000*k + i, j) for (k, i) in _ri for j in range(5)] + [_mfib(_rc[k], 1000*k + 600 + i) for (k, i) in _mf]) | smooth(60) | mat("root", color="#f7f3e8", roughness=0.45, clearcoat=0.3, subsurface=0.35, sss_radius=0.05, sss_color="#fff3cf")
+# Pelos radicales: pelusa de hebras de 0,3 a 0,8 mm en la parte baja de cada raíz, en el aire húmedo y en la lámina.
+def _hp(c, i, j) = follow(_rpath(c, i), 0.3 + 0.65*rand(i*13 + j, 81))[0]
+def _hd(i, j) = (0.25 + 0.75*rand(i*13 + j, 82), 2*(rand(i*13 + j, 83) - 0.5), 2*(rand(i*13 + j, 84) - 0.5))
+def _hl(i, j) = (0.03 + 0.05*rand(i*13 + j, 85))/sqrt(_hd(i, j)[0]**2 + _hd(i, j)[1]**2 + _hd(i, j)[2]**2)
+def _hair(c, i, j) = tube([_hp(c, i, j), (_hp(c, i, j)[0] + _hl(i, j)*_hd(i, j)[0], _hp(c, i, j)[1] + _hl(i, j)*_hd(i, j)[1], _hp(c, i, j)[2] + _hl(i, j)*_hd(i, j)[2])], r=[0.004, 0.0015], segs=3)
+root_hairs = join(_hair(0.0, 0, 0), [_hair(_rc[k], 1000*k + i, j) for (k, i) in _ri for j in range(16) if k > 0 or i > 0 or j > 0]) | mat("root_hair", color="#f6f1e2", roughness=0.55, subsurface=0.5, sss_radius=0.02, sss_color="#fff6dc")
+# Cuello de cada planta en la canastilla: base verde de la lechuga entre la arcilla.
+crowns = join(cyl(0.55, 1.2, z0=4.6, segs=32) | move(_rc[0], 0, 0), [cyl(0.55, 1.2, z0=4.6, segs=32) | move(_rc[k], 0, 0) for k in range(1, 3)]) | smooth() | mat("crown", color="#7fb24a", roughness=0.5, subsurface=0.4, sss_radius=0.1, sss_color="#c8f08a")
+# Burbujas de aire atrapadas entre las raíces tendidas, a flor de agua: tiemblan con la corriente sin soltarse.
+def _bq(i) = follow(_rpath(_rc[i % 2], 1000*(i % 2) + 3 + (3*i) % 40), 0.66 + 0.28*rand(i, 71))[0]
+_bwet = [i for i in range(24) if _bq(i)[0] < FRONT - 2.5]
+caught_bubbles = bubble_sub(join(icosphere(0.01, 1) | move(-30, 0, -9), [icosphere(0.05 + 0.07*rand(i, 72), 2) | scale(1, 1, 0.8) | move(_bq(i)[0] + 0.02*sin(9*clk + 3*i), _bq(i)[1], -RI + 0.38 + 0.02*sin(7*clk + i)) for i in _bwet]))
+
+# Burbujitas sueltas que la corriente arrastra a flor de agua (de 4 a 8 cm/s): marcan hacia dónde corre la lámina.
+def _dx(i) = 2.0 + (30*rand(i, 91) + (4 + 4*rand(i, 92))*clk) % 30
+_dlive = [i for i in range(14) if _dx(i) < FRONT - 1.5]
+drift_bubbles = bubble_sub(join(icosphere(0.01, 1) | move(-30, 0, -9), [icosphere(0.035 + 0.05*rand(i, 93), 2) | scale(1.3, 1, 0.75) | move(_dx(i), 1.6*(rand(i, 94) - 0.5), -RI + 0.43) for i in _dlive]))
+
+# --- Caras del corte en verde de marca, como en todas las secciones de la película: listones finos hundidos 0,01 en
+# cada cara para que se fundan con ella. La de abajo mira hacia arriba (borde del canal) y la de arriba hacia abajo.
+def _cy(z, r) = sqrt(max(0.0, r*r - z*z))
+channel_cut = join(box(199.9, _cy(ZC, 5.5) - _cy(ZC, RI) - 0.02, 0.03) | move(30, -(_cy(ZC, 5.5) + _cy(ZC, RI))/2, ZC + 0.006), [box(199.9, _cy(ZT, 5.5) - _cy(ZT, RI) - 0.02, 0.03) | move(30, -(_cy(ZT, 5.5) + _cy(ZT, RI))/2, ZT - 0.006)]) | mat("cut_leaf", color="#067A52", roughness=0.55, emissive="#00B074", emission=0.22)
+# Fondo del canal iluminado: un tapón que brilla frío a 900 mm, como la luz al final del tubo; se ve en la lámina
+# como una franja de reflejos rota por las estrías. Llega hasta dentro de la pared y no ocupa la ventana.
+channel_glow = cyl(RI + 0.12, 0.3, axis="x", segs=96) | move(90, 0, 0) | cut(_cutbox) | mat("channel_glow", color="#d6f2ff", emissive="#cfeeff", emission=4.0)
+
+# --- Entorno: fuera de la ventana del canal, un fondo de estudio con el degradado de marca y algo de bruma.
+backdrop = water_backdrop(box(280, 0.2, 140) | move(40, -32, 0), 280, 1.3)
+
+# --- Luz: contraluz frío bajo cerca del fondo del canal (sus reflejos son las estrías brillantes de la lámina), recorte
+# cálido de foco estrecho que entra por la ventana por detrás de la segunda cortina, relleno frío suave y luz por cada canastilla.
+light("area", at=(86, -1.0, -3.7), look=(10, -0.5, -4.9), power=5000, size=(4, 1.2), color="#cfeeff")
+light("spot", at=(30, -11, 7), look=(22, 0, -2.0), power=9000, angle=16, radius=1.2, blend=0.6, color="#ffcf94")
+light("area", at=(-10, -18, 2), look=(12, 0, -3.5), power=1500, size=(10, 6), color="#dff4ff")
+light("area", at=[(c, 0, 9.0) for c in (0.0, 22.0, 44.0)], dir=(0, 0, -1), power=420, size=(4, 4), color="#fff0d8")
+world(top="#0f4a37", horizon="#0B3D2B", bottom="#06281C", strength=0.4, fog=0.004, fog_color="#0B3D2B")
+
+# --- Cámara: a 7 mm del agua dentro del canal, sobre la alfombra de la primera planta; el frente se adelanta y la
+# cámara avanza despacio hacia la segunda cortina, que baja del techo y se tiende en la lámina.
+_k = _ss(0, 1, u)
+_camD = [(2.5, -0.9, -4.26), (5.0, -0.9, -4.28), (8.0, -0.85, -4.30), (11.0, -0.8, -4.31), (13.0, -0.75, -4.32)]
+_lookD = [(26.0, -0.2, -4.0), (27.0, -0.2, -3.95), (28.0, -0.15, -3.9), (29.0, -0.1, -3.85), (30.0, -0.1, -3.8)]
+_camM = [(2.0, -0.9, -4.24), (4.5, -0.9, -4.26), (7.5, -0.85, -4.28), (10.5, -0.8, -4.29), (12.5, -0.75, -4.30)]
+_lookM = [(26.0, -0.2, -3.2), (27.0, -0.2, -3.15), (28.0, -0.15, -3.1), (29.0, -0.1, -3.05), (30.0, -0.1, -3.0)]
+_cam = follow(_camM if MOBILE else _camD, _k)[0]
+_look = follow(_lookM if MOBILE else _lookD, _k)[0]
+# El foco va a la segunda cortina, donde la lámina se mete bajo las raíces.
+_fd = sqrt((_cam[0] - 21.0)**2 + (_cam[1] + 0.8)**2 + (_cam[2] + 4.3)**2)
+camera(_cam, _look, fov=44 if MOBILE else 34, aperture=0.03, focus=_fd)
+# Exposición: +0,8 EV para empalmar con la válvula; en el último 30 % baja 0,25 EV con calma y llega al tono de la
+# toma siguiente (phdoser).
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=192, fps=24, tonemap="aces", bloom=0.3, bounces=5, exposure=0.8 - 0.25*_ss(0.7, 1.0, u))

@@ -1,0 +1,198 @@
+# Dentro de la torre: el agua sube por el tubo central, rebosa arriba y baja pegada a la pared interior; en cada
+# bolsillo resbala sobre la boca, cae en cortina hasta el bolsillo de dos niveles más abajo y salpica sus raíces.
+# @hero water_falls
+# Escala: 1 unidad = 10 mm. Columna de Ø160 mm; 6 niveles cada 210 mm con 4 bolsillos de Ø63 mm (24 plantas).
+# Bomba de 800 L/h con 1,6 m de altura. Cámara lenta: la caída va unas 29 veces más despacio que en la realidad.
+T0 = 0.0
+MOBILE = 0
+DUR = 8.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _ss(a, b, x) = clamp((x-a)/(b-a), 0, 1)**2*(3-2*clamp((x-a)/(b-a), 0, 1))
+# @use parts/actuators/water_fx.pipe
+# @use parts/actuators/tower_column.pipe
+
+# --- Agua que sube por el tubo central (mitad en corte) y asoma arriba como una cúpula que rebosa.
+ZR = TOP - 3.5
+# Reloj del agua: la toma abre con el tubo ya lleno y la cúpula rebosando (1,3 s de agua antes del primer cuadro).
+CW = clk + 1.3
+LEV = lerp(ZR - 9.0, ZR + 0.25, _ss(0.0, 1.2, CW))
+_riser_w = cyl(0.79, LEV + 6, z0=-6, segs=48) | cut(box(4, 4, 200) | move(0, -2.0, 50)) | add(sphere(0.79, segs=48) | scale(1, 1, 0.45) | move(0, 0, LEV) | cut(box(4, 4, 4) | move(0, -2.0, LEV)))
+_dome = _ss(0.9, 1.6, CW)
+_dome_g = sphere(1.0, segs=48) | scale(1.05 + 0.25*_dome, 1.05 + 0.25*_dome, 0.3 + 0.4*_dome) | move(0, 0, ZR + 0.05)
+# Película que rebosa por fuera del tubo: baja pegada a su mitad trasera, ondula y termina en un borde rasgado.
+def _shz(n) = ZR + 0.15 - 3.2*_ss(1.0, 2.2, CW)*(n/15)
+def _shr(a, z) = 1.1 + 0.03*sin(5*a + 1.7*z + 8*clk)
+_sheath = sheet([[(_shr(a, _shz(n))*cos(a), _shr(a, _shz(n))*sin(a), _shz(n) - (n/15)**4*1.1*rand(int(40*a), 94)) for a in linspace(radians(6), radians(174), 29)] for n in range(16)], t=0.035)
+
+# --- Hilos de la pared: el agua sale del rebose en chorros cortos que cruzan hacia la pared y, al tocarla, baja
+# pegada a ella en hilos que se ensanchan y adelgazan con las ondas; cada hilo tiene su frente, que cae con la
+# gravedad (G, a cámara lenta) y se afina en la punta. La pared queda mojada y brilla con vetas de agua.
+G = 34.0
+ZW = ZR - 3.2
+def _ta(i) = 1.2 + 0.5*rand(i, 1)
+def _az(i) = radians(18 + 150*(i + 0.5*rand(i, 2))/9)
+def _zf(i) = ZR - 0.5*G*max(0.0, CW - _ta(i))**2
+def _rad(i, z) = 1.0 + (RI - 0.25 - 1.0)*_ss(ZR + 0.3, ZW, z)
+def _sxy(i, z) = (_rad(i, z)*cos(_az(i)), _rad(i, z)*sin(_az(i)))
+def _zs(i) = [ZR + 0.3 - (ZR + 0.3 - max(_zf(i), ZW - 0.4))*(k/23) for k in range(24)]
+# Cada chorro es un hilo fino y claro que cruza hacia la pared: se estrangula en cuentas (gotas en formación) que
+# corren hacia afuera y se afina al llegar.
+def _spq(i, n) = n/23
+def _spill(i) = tube([(_sxy(i, _zs(i)[n])[0], _sxy(i, _zs(i)[n])[1], _zs(i)[n] + 0.06*sin(5*_spq(i, n) - 9*clk + i)) for n in range(24)], r=[(0.06 - 0.025*_spq(i, n))*(1 + 0.35*sin(14*_spq(i, n) - 24*clk + 2*i))*(0.6 + 0.4*_ss(_zf(i) - 0.2, _zf(i) + 0.8, _zs(i)[n])) for n in range(24)], segs=10)
+def _ww(i) = 0.1 + 0.05*rand(i, 4)
+def _wn(i, z) = (0.45 + 0.55*_ss(_zf(i) - 0.3, _zf(i) + 2.5, z))*(1 + 0.15*sin(0.4*z + 2*clk + 5*i))*_ss(ZW + 0.6, ZW - 1.4, z)
+def _wz(i) = [ZW + 0.5 - (ZW + 0.5 - max(_zf(i), 2.0))*(k/63)**1.1 for k in range(64)]
+def _wr(i, z, c) = RI - 0.06
+def _wrow(i, z) = [(_wr(i, z, c)*cos(_az(i) + (0.004 + _ww(i)*_wn(i, z))*(c/4 - 1)), _wr(i, z, c)*sin(_az(i) + (0.004 + _ww(i)*_wn(i, z))*(c/4 - 1)), z) for c in range(9)]
+# Hilo de la lámina sobre la pared: tubo medio hundido que se ensancha y adelgaza con las ondas.
+def _wsheet(i) = tube([(_wr(i, z, 4)*cos(_az(i)), _wr(i, z, 4)*sin(_az(i)), z) for z in _wz(i)], r=[(0.13 + 0.04*sin(1.3*z + 9*clk + i) + 0.03*sin(0.45*z + 4*clk + 3*i))*_wn(i, z) + 0.02 for z in _wz(i)], segs=12)
+_live = [i for i in range(9) if _zf(i) < ZR - 0.6]
+_wet = [i for i in range(9) if _zf(i) < ZW - 0.8]
+
+# --- Cortinas: en cada bolsillo el agua resbala sobre la boca y cae desde su borde (a 46,8 mm del eje). Arriba es
+# una lámina fina, clara y rizada de 15 mm que se estrecha al caer (cuello); hacia la mitad de la caída se rasga en 3 a 6
+# hebras que siguen cayendo, ondulan y se rompen en gotas antes de llegar al bolsillo de dos niveles más abajo. Los
+# bordes de la lámina se engrosan en un cordón que recoge los brillos.
+_cv = [(j, k) for (j, k) in _vis if j >= 2 and sin(_pa(j, k)) > 0.1]
+def _t0(j) = 1.6 + sqrt(2*max(0.0, ZR - _tiers[j] - 4.0)/G) + 0.25
+def _ctop(j) = _tiers[j] + 0.9
+def _cland(j) = _tiers[j - 2] + 1.0
+def _ctear(j) = _ctop(j) - 0.42*(_ctop(j) - _cland(j))
+def _czf(j) = _ctop(j) - 0.5*G*max(0.0, CW - _t0(j))**2
+def _cbot(j) = max(_czf(j), _ctear(j))
+def _crr(j, z) = 4.68 + 0.25*(_ctop(j) - z)/42.0
+def _cxy(j, k, r, o) = (r*cos(_pa(j, k)) - o*sin(_pa(j, k)), r*sin(_pa(j, k)) + o*cos(_pa(j, k)))
+def _cw(j, z) = (0.75 - 0.42*clamp((_ctop(j) - z)/(_ctop(j) - _ctear(j)), 0, 1)**1.5 + 0.03*sin(0.35*z + 3*clk + j))*(0.5 + 0.5*_ss(_czf(j) - 0.2, _czf(j) + 2.0, z))
+def _cr(j, z, c) = _crr(j, z) + 0.06*sin(0.7*z + 6*clk + 0.25*c + j) + 0.02*sin(1.9*z - 9*clk + 0.4*c + 3*j)
+def _czs(j) = [_ctop(j) - (_ctop(j) - _cbot(j))*(n/59) for n in range(60)]
+# Borde rasgado: cuando el frente ya pasó el cuello, la lámina termina en lóbulos suaves que se continúan en las hebras.
+def _cze(j, n, z, c) = z - (n/59)**4*0.5*(1 - cos(6.283*c/8))*(1 if _czf(j) < _ctear(j) else 0)
+def _cpt(j, k, n, z, c) = (_cxy(j, k, _cr(j, z, c), (c/4 - 1)*_cw(j, z))[0], _cxy(j, k, _cr(j, z, c), (c/4 - 1)*_cw(j, z))[1], _cze(j, n, z, c))
+def _sheet(j, k) = sheet([[_cpt(j, k, n, _czs(j)[n], c) for c in range(9)] for n in range(60)], t=0.03)
+def _bead(j, k, s) = tube([(_cxy(j, k, _cr(j, z, 4 + 4*s), s*_cw(j, z))[0], _cxy(j, k, _cr(j, z, 4 + 4*s), s*_cw(j, z))[1], z) for z in _czs(j)], r=0.035, segs=8)
+_cl = [(j, k) for (j, k) in _cv if _ctop(j) - _cbot(j) > 0.3]
+# Hebras: nacen en el borde rasgado, se separan un poco al caer, se estrangulan y se ensanchan (gotas en formación)
+# y terminan a distintas alturas; de cada punta se sueltan gotas que siguen cayendo hasta el bolsillo.
+def _ns(j, k) = 3 + int(4*rand(10*j + k, 91))
+def _hid(j, k, m) = 100*j + 10*k + m
+def _so(j, k, m) = ((m + 0.5)/_ns(j, k)*2 - 1)*0.33 + 0.06*(rand(_hid(j, k, m), 92) - 0.5)
+def _se(j, k, m) = _cland(j) + 0.5 + (_ctear(j) - _cland(j))*(0.15 + 0.35*rand(_hid(j, k, m), 95))
+def _sbot(j, k, m) = max(_czf(j), _se(j, k, m))
+def _szs(j, k, m) = [_ctear(j) + 0.6 - (_ctear(j) + 0.6 - _sbot(j, k, m))*(n/29) for n in range(30)]
+def _hof(j, k, m, z) = _so(j, k, m)*(1 + 0.6*(_ctear(j) - z)/(_ctear(j) - _cland(j))) + 0.05*sin(0.9*z + 5*clk + 3*m)
+def _hr(j, k, m, z) = (0.045 + 0.02*rand(_hid(j, k, m), 96))*(1 + 0.35*sin(2.1*z + 13*clk + 2*m))*(0.55 + 0.45*_ss(_sbot(j, k, m) - 0.1, _sbot(j, k, m) + 1.2, z))
+def _hpt(j, k, m, z) = (_cxy(j, k, _crr(j, z), _hof(j, k, m, z))[0], _cxy(j, k, _crr(j, z), _hof(j, k, m, z))[1], z)
+def _strand(j, k, m) = tube([_hpt(j, k, m, z) for z in _szs(j, k, m)], r=[_hr(j, k, m, z) for z in _szs(j, k, m)], segs=8)
+_sl = [(j, k, m) for (j, k) in _cv for m in range(_ns(j, k)) if _czf(j) < _ctear(j) + 0.2]
+def _dq2(j, k, m, q) = (CW*(0.9 + 0.4*rand(_hid(j, k, m), 97)) + 0.25*q + rand(_hid(j, k, m) + 7*q, 98)) % 1
+def _dz2(j, k, m, q) = _se(j, k, m) - (_se(j, k, m) - _cland(j))*_dq2(j, k, m, q)**1.6
+_dl = [(j, k, m, q) for (j, k, m) in _sl for q in range(4) if _czf(j) < _se(j, k, m) - 0.5 and _dz2(j, k, m, q) > _czf(j)]
+# Centro de la cortina a la altura z (de ahí salta la corona al llegar al bolsillo de abajo).
+def _cp(j, k, m, z) = (_crr(j, z)*cos(_pa(j, k)), _crr(j, z)*sin(_pa(j, k)), z)
+# Las cortinas, sus cordones y sus hebras: agua casi sin tinte; se leen por los brillos del borde y por la luz que
+# tuercen desde atrás.
+water_falls_curtains = join(icosphere(0.01, 1) | move(0, 4, -20), [_sheet(j, k) for (j, k) in _cl] + [_bead(j, k, s) for (j, k) in _cl for s in (-1, 1)] + [_strand(j, k, m) for (j, k, m) in _sl]) | smooth(40) | mat("curtain_water", color="#f4fdff", transmission=1, ior=1.33, roughness=0.0, depth=2.5, clearcoat=1)
+# Toda el agua pegada al tubo y a la pared en una sola pieza: columna del tubo, cúpula de rebose, chorros e hilos. Agua
+# clara: se lee por sus destellos y por lo que tuerce detrás, contra el PVC oscuro y mojado; el tono frío lo pone el
+# resplandor water-500 que sube desde abajo.
+water_falls = join(_riser_w, ([_dome_g, _sheath] if CW > 0.9 else []) + [_spill(i) for i in _live] + [_wsheet(i) for i in _wet]) | smooth(40) | mat("tower_water", color="#f4fdff", transmission=0.97, ior=1.33, roughness=0.0, depth=2.5, clearcoat=1)
+
+# --- Raíces: un haz denso cuelga de la boca interior de cada bolsillo del fondo y se abre al bajar.
+def _rp(j, k, i, s) = ((RI - 0.6 - 1.8*s*rand(i, 11) + 0.35*s*sin(7*s + 6.3*rand(i, 16)))*cos(_pa(j, k) + (0.24 + 0.22*s)*(rand(i, 12) - 0.5) + 0.05*s*sin(5*s + 6.3*rand(i, 17))), (RI - 0.6 - 1.8*s*rand(i, 11) + 0.35*s*sin(7*s + 6.3*rand(i, 16)))*sin(_pa(j, k) + (0.24 + 0.22*s)*(rand(i, 12) - 0.5) + 0.05*s*sin(5*s + 6.3*rand(i, 17))), _tiers[j] + 1.2 - (3.0 + 4.0*rand(i, 14))*s + 0.25*sin(9*s + 6.3*rand(i, 15)))
+def _root(j, k, i) = tube(spline([_rp(j, k, i, s) for s in (0.0, 0.15, 0.3, 0.45, 0.6, 0.8, 1.0)], 5), r=[(0.02 + 0.045*rand(i, 18)**2)*(1 - 0.7*n/29) for n in range(30)], segs=6)
+_rk = [(j, k) for (j, k) in _vis if j >= 2 and sin(_pa(j, k)) > 0.1]
+roots = join(_root(_rk[0][0], _rk[0][1], 0), [_root(_rk[n][0], _rk[n][1], 60*n + i) for n in range(len(_rk)) for i in range(54) if n > 0 or i > 0]) | smooth(60) | mat("root", color="#efe3c4", roughness=0.35, clearcoat=0.6, subsurface=0.6, sss_radius=0.05, sss_color="#fff3cf")
+
+# --- Gotas que se sueltan de las láminas y caen por el centro.
+def _dq(i) = (clk*(0.6 + 0.3*rand(i, 31)) + rand(i, 32)) % 1
+def _ds(i) = int(9*rand(i, 36))
+def _dz(i) = ZR - 2.0 - (ZR - 24.0)*_dq(i)**1.5
+def _dr(i) = (0.06 + 0.07*rand(i, 33))*_ss(0, 0.05, _dq(i))*_ss(0.6, 1.2, _zf(_ds(i)) - _dz(i) + 1.0)
+def _drd(i) = RI - 0.6 - 2.2*_dq(i)*rand(i, 35)
+# --- Gotas de las hebras (arriba) y salpicaduras: donde cada cortina golpea el borde del bolsillo de abajo, sobre las
+# raíces, una corona de gotas salta y vuelve a caer.
+def _tl(j) = _t0(j) + sqrt(2*(_ctop(j) - _cland(j))/G)
+def _sq(n, i) = ((CW - _tl(_cv[n][0]))*1.8 + rand(40*n + i, 61)) % 1
+def _sT(n, i) = 0.55*_sq(n, i)
+def _sv(n, i) = (-3.5 + 5.5*rand(40*n + i, 62), -3.0 + 6.0*rand(40*n + i, 63), 4.0 + 5.0*rand(40*n + i, 64))
+def _sp(n, i) = (_cp(_cv[n][0], _cv[n][1], 1, _cland(_cv[n][0]))[0] + (_sv(n, i)[0]*cos(_pa(_cv[n][0], _cv[n][1])) - _sv(n, i)[1]*sin(_pa(_cv[n][0], _cv[n][1])))*_sT(n, i), _cp(_cv[n][0], _cv[n][1], 1, _cland(_cv[n][0]))[1] + (_sv(n, i)[0]*sin(_pa(_cv[n][0], _cv[n][1])) + _sv(n, i)[1]*cos(_pa(_cv[n][0], _cv[n][1])))*_sT(n, i), _cland(_cv[n][0]) + _sv(n, i)[2]*_sT(n, i) - 0.5*G*_sT(n, i)**2)
+def _sr(n, i) = (0.08 + 0.09*rand(40*n + i, 65))*_ss(0, 0.08, _sq(n, i))*(1 - _ss(0.8, 1, _sq(n, i)))
+_spl = [(n, i) for n in range(len(_cv)) for i in range(16) if CW > _tl(_cv[n][0]) + 0.02 and _sr(n, i) > 0.012]
+drops = drop_skin(join(icosphere(0.01, 1) | move(0, 4, -20), [icosphere(_dr(i), 2) | scale(1, 1, 1.3) | move(_drd(i)*cos(_az(_ds(i))), _drd(i)*sin(_az(_ds(i))), _dz(i)) for i in range(60) if _dr(i) > 0.012] + [icosphere(_sr(n, i), 2) | move(_sp(n, i)[0], _sp(n, i)[1], _sp(n, i)[2]) for (n, i) in _spl] + [icosphere(0.05 + 0.04*rand(_hid(j, k, m) + 7*q, 99), 2) | scale(1, 1, 1.35) | move(_hpt(j, k, m, _dz2(j, k, m, q))[0], _hpt(j, k, m, _dz2(j, k, m, q))[1], _dz2(j, k, m, q)) for (j, k, m, q) in _dl]))
+
+# --- Entorno: detrás de la torre, el panel de estudio con el degradado de marca; nunca un fondo negro.
+backdrop = water_backdrop(box(220, 0.2, 240) | move(0, 40, 60), 220, 0.8)
+
+# --- Luz: una lámpara bajo la tapa ilumina el rebose y un contraluz frío entra por la derecha. El foco rasante, el
+# resplandor de abajo, el relleno y las tiras viajan con la cámara (al final del archivo).
+light("area", at=(0, 2.5, TOP - 0.4), dir=(0, 0, -1), power=1200, size=(6, 6), color="#eafcff")
+light("area", at=(34, -16, 92), look=(0, 3, 74), power=8000, size=(6, 20), color="#d6f1ff")
+world(top="#0f4a37", horizon="#0B3D2B", bottom="#06281C", strength=0.45, fog=0.003, fog_color="#0B3D2B")
+
+# --- Cámara: abre cerca del rebose del tubo central y baja con el agua, nivel a nivel, frente a la pared del fondo;
+# termina sobre el bolsillo del nivel 3, donde la cortina del nivel 5 salpica las raíces.
+_k = _ss(0, 1, u)
+MCX = 3.4
+MCY = -21.5
+MCZ = 112.5
+MLX = 2.6
+MLZ = 105.0
+_camD = [(3.6, -13.0, 114.0), (4.0, -13.5, 108.0), (4.2, -14.0, 94.0), (4.4, -14.5, 78.0), (4.5, -14.8, 70.5)]
+_lookD = [(2.2, 4.0, 110.5), (2.8, 4.0, 104.0), (3.2, 4.0, 89.0), (3.6, 4.0, 73.0), (3.8, 4.0, 65.5)]
+# Móvil: baja nivel a nivel. En cada pausa la franja del texto (y 1280-1600) cae sobre la pared oscura y mojada, entre
+# las puntas de las raíces de un nivel y la boca del siguiente; los cambios de nivel son caídas rápidas que acompañan
+# al agua (21 unidades, un nivel), y en las pausas la cámara sigue bajando muy despacio.
+# Cada pausa tiene su ajuste vertical: en el nivel 4 los bolsillos quedan más cerca de la cámara y sus raíces bajan más.
+_mz = -1.0 - 24.5*_ss(0.27, 0.43, u) - 18.5*_ss(0.62, 0.78, u) - 1.0*u
+_camM = [(MCX, MCY, MCZ + _mz), (MCX, MCY, MCZ + _mz - 0.01)]
+_lookM = [(MLX, 4.0, MLZ + _mz), (MLX, 4.0, MLZ + _mz - 0.01)]
+_cam = _camM[0] if MOBILE else follow(_camD, _k)[0]
+_look = _lookM[0] if MOBILE else follow(_lookD, _k)[0]
+_fd = sqrt((_cam[0] - _look[0])**2 + (_cam[1] - _look[1])**2 + (_cam[2] - _look[2])**2)
+camera(_cam, _look, fov=46 if MOBILE else 32, aperture=0.05, focus=_fd - 4.0)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=192, fps=24, tonemap="aces", bloom=0.3, bounces=6, exposure=0)
+
+# Relleno frontal suave que baja con la cámara; la luz que dibuja es rasante: un foco alto dentro de la columna
+# barre la pared del fondo hacia abajo y saca los hilos, las vetas mojadas y los bordes de las cortinas. Desde abajo
+# sube un resplandor frío (water-500) que enciende las gotas y el pie de cada cortina.
+light("area", at=(_cam[0] - 10, _cam[1] - 2, _cam[2] + 12), look=(0, 3, _look[2] - 4), power=900, size=(10, 14), color="#fff1e0")
+light("spot", at=(1.5, 3.0, _cam[2] + 18), look=(2.0, 7.6, _cam[2] - 12), power=60000, angle=50, radius=1.5, blend=0.7, color="#f2fbff")
+# En móvil el resplandor queda más abajo, para que la franja del texto siga oscura.
+light("area", at=(1.0, 1.0, _cam[2] - (36 if MOBILE else 26)), dir=(0, 0, 1), power=9000, size=(8, 8), color="#5fb0e8")
+# Dos tiras altas detrás de la cámara: el agua las refleja como brillos largos en sus bordes. Son luces de área y no
+# piezas emisivas, porque una pieza emisiva usada como lámpara deja sombras escalonadas.
+light("area", at=[(-22, _cam[1] - 14, _cam[2]), (16, _cam[1] - 14, _cam[2])], look=(0, 0, _cam[2] - 6), power=4000, size=(1.5, 40), color="#f4fbff")
+# Panel de estudio detrás de la cámara (fuera de cuadro): las cortinas rizadas y la pared mojada lo reflejan como
+# vetas de brillo suave, así el agua clara se lee por sus reflejos y no por un color propio.
+front_glow = water_backdrop(box(90, 0.2, 70) | move(_cam[0], _cam[1] - 22, _cam[2]), 90, 4.5)
+BL = 1400
+# Contraluz: la luz de afuera entra por cada canastilla y baja por el bolsillo hacia el interior. Cada boca brilla
+# cálida detrás de sus raíces, y el pie de cada cortina (hebras, gotas y corona) pasa justo delante de la boca de
+# su bolsillo de llegada: el agua clara tuerce esa luz y la enciende en sus bordes.
+def _bl(j, k, a) = (pocket_base(j, k)[0] + a*_pdir(j, k)[0], pocket_base(j, k)[1] + a*_pdir(j, k)[1], pocket_base(j, k)[2] + a*_pdir(j, k)[2])
+light("area", at=_bl(1, 0, 9.4), look=_bl(1, 0, 0.0), power=BL, size=1.6, color="#fff1d6")
+light("area", at=_bl(1, 1, 9.4), look=_bl(1, 1, 0.0), power=BL, size=1.6, color="#fff1d6")
+light("area", at=_bl(2, 0, 9.4), look=_bl(2, 0, 0.0), power=BL, size=1.6, color="#fff1d6")
+light("area", at=_bl(2, 1, 9.4), look=_bl(2, 1, 0.0), power=BL, size=1.6, color="#fff1d6")
+light("area", at=_bl(3, 0, 9.4), look=_bl(3, 0, 0.0), power=BL, size=1.6, color="#fff1d6")
+light("area", at=_bl(3, 1, 9.4), look=_bl(3, 1, 0.0), power=BL, size=1.6, color="#fff1d6")
+light("area", at=_bl(4, 0, 9.4), look=_bl(4, 0, 0.0), power=BL, size=1.6, color="#fff1d6")
+light("area", at=_bl(4, 1, 9.4), look=_bl(4, 1, 0.0), power=BL, size=1.6, color="#fff1d6")
+light("area", at=_bl(5, 0, 9.4), look=_bl(5, 0, 0.0), power=BL, size=1.6, color="#fff1d6")
+light("area", at=_bl(5, 1, 9.4), look=_bl(5, 1, 0.0), power=BL, size=1.6, color="#fff1d6")
+CB = 50000
+# Fondo de luz para cada cortina: desde arriba del cuadro, entre la cortina y la pared, un foco estrecho deja un charco
+# de luz alargado en la pared mojada justo detrás de la lámina. La lámina clara se lee contra ese charco: sus ondas lo
+# tuercen y sus bordes lo cortan con líneas finas. Solo se enciende cuando el agua de esa cortina ya pasa por el cuadro.
+def _pn(n) = _cv[min(n, len(_cv) - 1)]
+def _pq(n) = _pa(_pn(n)[0], _pn(n)[1])
+def _pw(n) = (1 if n < len(_cv) and _czf(_pn(n)[0]) < _cam[2] + 2 and _ctop(_pn(n)[0]) > _cam[2] - 3 and _cland(_pn(n)[0]) < _cam[2] - 3 else 0)
+light("spot", at=(6.0*cos(_pq(0)), 6.0*sin(_pq(0)), _cam[2] + 7), look=(7.6*cos(_pq(0)), 7.6*sin(_pq(0)), _cam[2] - 3), power=1 + CB*_pw(0), angle=14, radius=0.4, blend=0.8, color="#eaf7ff")
+light("spot", at=(6.0*cos(_pq(1)), 6.0*sin(_pq(1)), _cam[2] + 7), look=(7.6*cos(_pq(1)), 7.6*sin(_pq(1)), _cam[2] - 3), power=1 + CB*_pw(1), angle=14, radius=0.4, blend=0.8, color="#eaf7ff")
+light("spot", at=(6.0*cos(_pq(2)), 6.0*sin(_pq(2)), _cam[2] + 7), look=(7.6*cos(_pq(2)), 7.6*sin(_pq(2)), _cam[2] - 3), power=1 + CB*_pw(2), angle=14, radius=0.4, blend=0.8, color="#eaf7ff")
+light("spot", at=(6.0*cos(_pq(3)), 6.0*sin(_pq(3)), _cam[2] + 7), look=(7.6*cos(_pq(3)), 7.6*sin(_pq(3)), _cam[2] - 3), power=1 + CB*_pw(3), angle=14, radius=0.4, blend=0.8, color="#eaf7ff")
+light("spot", at=(6.0*cos(_pq(4)), 6.0*sin(_pq(4)), _cam[2] + 7), look=(7.6*cos(_pq(4)), 7.6*sin(_pq(4)), _cam[2] - 3), power=1 + CB*_pw(4), angle=14, radius=0.4, blend=0.8, color="#eaf7ff")
+light("spot", at=(6.0*cos(_pq(5)), 6.0*sin(_pq(5)), _cam[2] + 7), look=(7.6*cos(_pq(5)), 7.6*sin(_pq(5)), _cam[2] - 3), power=1 + CB*_pw(5), angle=14, radius=0.4, blend=0.8, color="#eaf7ff")
+light("spot", at=(6.0*cos(_pq(6)), 6.0*sin(_pq(6)), _cam[2] + 7), look=(7.6*cos(_pq(6)), 7.6*sin(_pq(6)), _cam[2] - 3), power=1 + CB*_pw(6), angle=14, radius=0.4, blend=0.8, color="#eaf7ff")
+light("spot", at=(6.0*cos(_pq(7)), 6.0*sin(_pq(7)), _cam[2] + 7), look=(7.6*cos(_pq(7)), 7.6*sin(_pq(7)), _cam[2] - 3), power=1 + CB*_pw(7), angle=14, radius=0.4, blend=0.8, color="#eaf7ff")

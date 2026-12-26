@@ -1,0 +1,69 @@
+# Electroválvula de 16 mm seccionada: conducto abierto por arriba, placa de asiento con junta tórica, compuerta con
+# sello de EPDM, vástago, armadura, muelle, núcleo fijo y bobina de cobre en corte.
+# Escala: 1 unidad = 4 mm. Conducto interior Ø16 mm (válvulas de 16 mm del montante NFT; la manguera de 13 mm de
+# SP-POT usa la misma válvula con reductor). El agua corre hacia -Y; la compuerta está en y = 0 y sube por +Z.
+LIFT = 0.0  # @param
+GZ = LIFT*1.9
+RIN = 2.0
+ROUT = 2.55
+CUTZ = 1.0
+Y0 = -17.0
+Y1 = 9.0
+
+# Conducto de PVC gris verdoso oscuro, con textura de uso, y la mitad superior quitada entre Y0 e Y1; fuera de ese tramo sigue cerrado. Dentro del cuerpo
+# no hay tubo: el cuerpo tiene su propio paso del mismo diámetro.
+_tube = pipe(ROUT, RIN, 52, segs=96) | rot(90,0,0) | move(0,-14,0)
+conduit = _tube | cut(box(6, Y1-Y0, 4, z0=CUTZ) | move(0,(Y0+Y1)/2,0)) | cut(box(6, 2.7, 6) | move(0,-0.3,0)) | smooth() | mat("pvc_conduit", color="#56695f", roughness=0.45, clearcoat=0.3, rough_var=0.3, wear=0.3, shader="noise", color2="#3d5048", scale=0.5, bump=1)
+# Caras de corte en verde de marca, como en todas las secciones de la película.
+_cw = sqrt(ROUT*ROUT-CUTZ*CUTZ) - sqrt(RIN*RIN-CUTZ*CUTZ)
+_cx = (sqrt(ROUT*ROUT-CUTZ*CUTZ) + sqrt(RIN*RIN-CUTZ*CUTZ))/2
+def _strip(x, ya, yb) = box(_cw-0.02, yb-ya-0.02, 0.03) | move(x, (ya+yb)/2, CUTZ+0.006)
+cut_faces = join(_strip(_cx, Y0, -1.65), [_strip(-_cx, Y0, -1.65), _strip(_cx, 1.05, Y1), _strip(-_cx, 1.05, Y1)]) | mat("cut_leaf", color="#067A52", roughness=0.55)
+# Cuerpo de PA con fibra de vidrio: paso del agua, ranura de la compuerta y boca del bonete. Se quita el cuarto
+# delantero superior (x > 0, z > CUTZ) para ver la compuerta en su ranura.
+_bodyfull = box(5.4, 2.6, 5.6) | bevel(all, 0.35, segs=3) | move(0,-0.3,-0.1) | cut(cyl(RIN, 4, axis="y", segs=96)) | cut(box(3.7, 0.72, 4.9, z0=-1.9) | move(0,-0.44,0)) | cut(cyl(0.34, 2, segs=48) | move(0,-0.38,2.6))
+# La cámara mira desde -X: se quita la mitad x < 0 del cuerpo por encima de CUTZ y la del bonete entero.
+body = _bodyfull | cut(box(4, 4, 6, z0=CUTZ) | move(-2.0,-0.3,0)) | smooth(30) | mat("body_pa", color="#12302a", roughness=0.3, clearcoat=0.6, rough_var=0.25)
+body_cut = join(_bodyfull | intersect(box(0.03, 2.8, 2.2, z0=CUTZ) | move(0.005,-0.3,0)), [_bodyfull | intersect(box(2.8, 2.8, 0.03) | move(-1.4,-0.3,CUTZ+0.006))]) | mat("cut_leaf2", color="#067A52", roughness=0.55)
+# Tuercas de unión entre el cuerpo y el conducto.
+_un = revolve([(ROUT-0.06,-0.4),(2.95,-0.4),(3.05,-0.3),(3.05,0.3),(2.95,0.4),(ROUT-0.06,0.4),(ROUT-0.06,-0.4)], segs=96) | rot(90,0,0)
+unions = join(_un | move(0,-2.0,0), [_un | move(0,1.4,0)]) | cut(box(8, 8, 4, z0=CUTZ)) | smooth(40) | mat("union_pa", color="#0e211b", roughness=0.26, clearcoat=0.7)
+
+# Placa de asiento de acero inoxidable con orificio de Ø11,6 mm y labio de asiento hacia la compuerta.
+seat = revolve([(1.45,-0.30),(RIN+0.08,-0.30),(RIN+0.08,0.0),(1.75,0.0),(1.62,0.10),(1.50,0.10),(1.45,0.04),(1.45,-0.30)], segs=128) | rot(90,0,0) | cut(box(6, 2, 4, z0=CUTZ)) | smooth(40) | mat("seat_steel", color="#a9b6b2", metallic=1, roughness=0.22, aniso=0.6, brush="spun")
+oring = torus(1.56, 0.075, segs=128, rings=20) | rot(90,0,0) | move(0,-0.12,0) | cut(box(6, 2, 4, z0=CUTZ)) | smooth() | mat("oring_epdm", color="#0d1512", roughness=0.5)
+
+# Compuerta: disco de latón con cara de EPDM negro que asienta contra el labio, y tuerca central. El muelle la
+# aprieta contra el asiento; la presión del agua queda del otro lado.
+_disc = revolve([(0,0.16),(1.66,0.16),(1.72,0.22),(1.72,0.52),(1.62,0.60),(0.5,0.60),(0.42,0.72),(0,0.72)], segs=128) | rot(90,0,0)
+gate = _disc | move(0,0.0,GZ) | smooth(40) | mat("gate_brass", color="#c99a45", metallic=1, roughness=0.24, aniso=0.5, brush="spun")
+gate_seal = revolve([(0,0.10),(1.64,0.10),(1.69,0.14),(1.69,0.17),(0,0.17)], segs=128) | rot(90,0,0) | move(0,0.0,GZ) | smooth(40) | mat("seal_epdm", color="#121917", roughness=0.45, clearcoat=0.15)
+gate_nut = polygon(6, 0.30, 0.22) | rot(90,0,0) | bevel(all, 0.04) | move(0,-0.73,GZ) | mat("gate_nut", color="#d5dedc", metallic=1, roughness=0.18)
+# Horquilla que une la compuerta al vástago por el canto superior.
+yoke = box(0.55, 0.5, 0.9) | bevel(all, 0.08) | move(0,-0.38,1.85+GZ) | mat("yoke_steel", color="#8d9c98", metallic=1, roughness=0.3)
+
+# Bonete: vástago cromado, guía de bronce, armadura, muelle y núcleo fijo dentro del tubo guía y la bobina.
+_ch = box(2, 2, 12, z0=0) | move(-1.0,-0.38,0)
+stem = cyl(0.14, 1.65, z0=2.2, segs=48) | move(0,-0.38,GZ) | smooth() | mat("stem_chrome", color="#e8eeee", metallic=1, roughness=0.1)
+guide = revolve([(0.16,0),(0.55,0),(0.62,0.08),(0.62,0.42),(0.55,0.5),(0.16,0.5),(0.16,0)], segs=64) | move(0,-0.38,2.9) | cut(_ch) | smooth(40) | mat("guide_bronze", color="#b5804a", metallic=1, roughness=0.32)
+armature = cyl(0.52, 1.4, z0=3.7, segs=64) | bevel(all, 0.06) | move(0,-0.38,GZ) | cut(_ch) | smooth(40) | mat("armature_steel", color="#7f8c89", metallic=1, roughness=0.42, aniso=0.3)
+core = cyl(0.52, 0.95, z0=7.65, segs=64) | bevel(all, 0.06) | move(0,-0.38,0) | cut(_ch) | smooth(40) | mat("core_steel", color="#5f6e6a", metallic=1, roughness=0.3)
+_sz0 = 5.1 + GZ
+_sh = 7.65 - _sz0
+spring = tube([(0.40*cos(radians(15*k)), -0.38+0.40*sin(radians(15*k)), _sz0+0.06+(_sh-0.12)*k/120) for k in range(121)], r=0.06, segs=12) | smooth() | mat("spring_steel", color="#dfe7e5", metallic=1, roughness=0.18)
+sleeve = pipe(0.66, 0.58, 5.3, segs=64) | move(0,-0.38,6.05) | cut(_ch) | smooth() | mat("sleeve_brass", color="#b9934f", metallic=1, roughness=0.25)
+# Bobina: carrete negro, seis capas de espiras de cobre seccionadas y carcasa de acero.
+_cutb = box(4, 4, 12, z0=2.4) | move(-2.0,-0.38,0)
+bobbin = revolve([(0.70,3.6),(1.65,3.6),(1.65,3.8),(0.82,3.8),(0.82,8.2),(1.65,8.2),(1.65,8.4),(0.70,8.4),(0.70,3.6)], segs=96) | move(0,-0.38,0) | cut(_cutb) | smooth(40) | mat("bobbin_pa", color="#14251f", roughness=0.35, clearcoat=0.5)
+def _turn(rr, z) = tube([(rr*cos(radians(a)), -0.38+rr*sin(radians(a)), z) for a in linspace(-90, 90, 25)], r=0.062, segs=8)
+coil = join(_turn(0.95, 3.92), [_turn(0.95+0.13*j, 3.92+0.13*k+0.06*(j%2)) for j in range(6) for k in range(33) if j > 0 or k > 0]) | smooth() | mat("coil_copper", color="#D9734E", metallic=1, roughness=0.26, edge="#ffb38a")
+can = revolve([(1.78,3.5),(1.98,3.5),(1.98,8.7),(1.78,8.7),(1.78,3.5)], segs=96) | add(revolve([(0.66,8.5),(1.98,8.5),(1.98,8.75),(0.66,8.75),(0.66,8.5)], segs=96)) | move(0,-0.38,0) | cut(_cutb) | smooth(40) | mat("can_steel", color="#2b3a36", metallic=0.9, roughness=0.32, aniso=0.3)
+# Cuello que une la bobina al cuerpo y terminales de conexión de la bobina.
+neck = revolve([(0.62,2.6),(1.55,2.6),(1.62,2.7),(1.62,3.5),(0.62,3.5),(0.62,2.6)], segs=96) | move(0,-0.38,0) | cut(_cutb) | smooth(40) | mat("neck_pa", color="#10241d", roughness=0.3, clearcoat=0.6)
+terminals = join(box(0.08, 0.32, 0.7, z0=8.7) | move(0.75,-0.38,0), [box(0.08, 0.32, 0.7, z0=8.7) | move(1.35,-0.38,0)]) | mat("terminal_brass", color="#d8b064", metallic=1, roughness=0.2)
+# @preview
+LIFT = 0.6
+camera((-7.0,-8.0,6.0), (0,-1,2.6), fov=40)
+light("area", at=(-4,-5,8), look=(0,0,2), power=300, size=(2,5))
+light("area", at=(6,4,6), look=(0,0,2), power=200, size=(1,5), color="#7fd0ff")
+render(size=(900,900), spp=24, ground=false, tonemap="aces", exposure=0)

@@ -1,0 +1,111 @@
+# La válvula se abre: la bobina levanta la compuerta, el agua retenida pasa bajo ella y la cámara acompaña el frente
+# por el conducto hasta verlo entrar en el tubo cerrado.
+# @hero water_flow
+# Escala: 1 unidad = 4 mm. Conducto interior Ø16 mm; la compuerta sube 7,6 mm. Cámara lenta (unas 30 veces).
+T0 = 0.0
+MOBILE = 0
+DUR = 9.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _ss(a, b, x) = clamp((x-a)/(b-a), 0, 1)**2*(3-2*clamp((x-a)/(b-a), 0, 1))
+# La bobina se energiza en 1,7 s: la armadura sube de golpe, frena contra el núcleo y rebota un poco.
+TON = 1.7
+LIFT = (1-(1-clamp((clk-TON)/0.42, 0, 1))**3) - 0.045*sin(pi*clamp((clk-TON-0.42)/0.26, 0, 1))
+FLOW = _ss(TON+0.05, TON+0.55, clk)
+# Avance del frente: arranca con fuerza y se va frenando a medida que llena el conducto.
+_tau = clamp((clk-TON-0.08)/5.9, 0, 1)**1.12
+RUN = 17.2*(1-(1-_tau)**2.4)
+FRONT = -0.78 - RUN
+# @use parts/actuators/water_fx.pipe
+# @use parts/actuators/water_valve_interior.pipe
+
+# --- Agua: secciones del conducto con una superficie ondulada; el frente es una lengua redondeada.
+RW = 2.04
+ZG = -1.72 + GZ
+def _dup(y) = 2.0 + 0.72 - 0.28*FLOW*exp(-(y-0.3)/1.6)
+def _dgap() = clamp(ZG + 2.0, 0.03, 2.4)
+def _ddown(y) = lerp(_dgap(), 1.55, _ss(-0.72, -2.6, y)) + 0.24*FLOW*exp(-((y+1.75)/0.5)**2)
+def _nose(y) = clamp((y-FRONT)/3.2, 0, 1)**0.62
+def _head(y) = 0.2*FLOW*exp(-((y-FRONT-0.95)/0.55)**2)*(1-_ss(5.5, 8.0, clk))
+def _depth(y) = _dup(y) if y > 0.25 else (min(_dup(y), _dgap()) if y > -0.72 else _ddown(y)*_nose(y) + _head(y)*_nose(y))
+# Ondas que viajan aguas abajo; arriba de la compuerta el agua casi no se mueve. Dos ondas largas y bajas dan el
+# cuerpo; encima, rizos capilares de 2 a 4 mm, rápidos y cruzados, que rompen los brillos en chispas finas. Las
+# secciones (200 a lo largo y 49 de lado a lado) muestrean hasta el rizo más corto, sin facetas.
+def _amp(y) = (0.2 if y > 0.25 else FLOW*(1 + 1.6*exp(-((y+1.5)/0.9)**2)))
+def _wv(x, y) = _amp(y)*(0.032*sin(2.6*y + 12*clk + 0.9*x) + 0.018*sin(4.4*x - 9*clk + 1.6*y) + 0.011*sin(7.4*y + 2.6*x + 26*clk) + 0.008*sin(9.0*y - 5.2*x + 33*clk) + 0.006*sin(5.8*x + 8.2*y + 29*clk) + 0.004*sin(12.5*y - 3.1*x + 41*clk) + 0.003*sin(10.5*x + 6.0*y - 37*clk))
+_S = [1 - 2*i/48 for i in range(49)]
+_T = [1 - (1-2*i/48)**4 for i in range(49)]
+def _sec2(y, d, h, a) = [(h*_S[i], y, -2.0 + d + _wv(h*_S[i], y)*_T[i]) for i in range(49)] + [(RW*cos(pi - a + (pi + 2*a)*j/12), y, RW*sin(pi - a + (pi + 2*a)*j/12)) for j in range(1, 12)]
+_open = FLOW > 0.002
+_ya = FRONT if _open else 0.2
+_yd = [_ya + (-0.75 - _ya)*(k/199)**1.3 for k in range(200)] if _open else []
+_yg = [-0.6, -0.4, -0.2, 0.0, 0.2] if _open else [0.2]
+_yu = [0.5 + 11.2*(k/39)**1.3 for k in range(40)]
+_ys = _yd + _yg + _yu
+water_flow = loft([[(0, _ya - 0.04, -1.98)]] + [_sec2(y, max(0.035, _depth(y)), sqrt(max(0.0004, RW*RW - (max(0.035, _depth(y))-2.0)**2)), atan2(max(0.035, _depth(y))-2.0, sqrt(max(0.0004, RW*RW - (max(0.035, _depth(y))-2.0)**2)))) for y in _ys] + [[(0, 11.9, -1.0)]], closed=false) | smooth(70) | mat("flow_water", color="#eefbfd", depth=7.0, transmission=1, ior=1.33, roughness=0.02)
+end_cap = cyl(ROUT, 0.2, axis="y", segs=96) | move(0, 12.05, 0) | mat("cap_pvc", color="#56695f", roughness=0.45, shader="noise", color2="#3d5048", scale=0.5)
+
+# --- Luz en el fondo del conducto, bajo el agua: manchas suaves que corren con la corriente aguas abajo y casi
+# quietas aguas arriba. Es una piel fina pegada a la pared; su dibujo viaja con ella.
+_fsh = cyl(RIN + 0.03, 60, axis="y", segs=128) | cut(cyl(RIN - 0.012, 62, axis="y", segs=128))
+def _fl(p) = p | mat("floor_light", color="#3b4d46", color2="#6fb3c2", shader="wave", scale=2.4, lit=1, roughness=0.5)
+_ydn = max(FRONT + 0.9, -16.8)
+floor_light_down = _fl(_fsh | move(0, 10 - 3.6*clk, 0) | intersect(box(3.2, -1.0 - _ydn, 1.2) | move(0, (-1.0 + _ydn)/2, -1.75))) if RUN > 1.2 else _fl(icosphere(0.01, 1) | move(-1.0, -0.3, -2.6))
+floor_light_up = _fl(_fsh | move(0, 10 - 0.3*clk, 0) | intersect(box(3.2, 8.25, 1.2) | move(0, 4.675, -1.75)))
+
+# --- Burbujas arrastradas bajo la compuerta: nacen en la ranura, viajan con el agua y suben hasta romperse.
+def _age(i) = clk - TON - 0.2 - 1.1*rand(i, 31)
+def _bs(i) = (_age(i)*(0.42 + 0.25*rand(i, 32))) % 1
+def _by(i) = max(FRONT + 0.7, -0.9 - _bs(i)*(3.5 + 5.0*rand(i, 33)))
+def _bz(i) = min(-1.75 + (1.55 - 0.12)*min(1, _bs(i)*1.7)**0.8, -2.0 + _depth(_by(i)) - 0.22)
+def _bx(i) = (rand(i, 34) - 0.5)*2.4*(0.4 + 0.6*_bs(i))
+def _br(i) = (0.035 + 0.085*rand(i, 35)**2)*_ss(0, 0.1, _bs(i))*(1 - _ss(0.82, 1, _bs(i)))*(1 if _age(i) > 0 else 0)
+bubbles = bubble_rim_many(join(icosphere(0.01, 2) | move(-1.0, -0.3, -2.6), [icosphere(_br(i), 3) | move(_bx(i), _by(i), _bz(i)) for i in range(40) if _br(i) > 0.01]))
+# --- Labio de espuma: solo en la nariz del frente, donde rompe sobre el fondo seco y arrastra aire. Es un cordón
+# fino de burbujitas de 0,1 a 0,3 mm pegado a la superficie, que tiembla y brilla como chispas, no como copos.
+def _fy(i) = FRONT + 0.16 + 0.5*rand(i, 81)**2
+def _fz(i) = -2.0 + _depth(_fy(i)) - 0.004 + 0.012*sin(17*clk + 5*i)
+def _fx(i) = (2*rand(i, 82) - 1)*0.92*sqrt(max(0.0, RW*RW - (_fz(i))**2))
+_lip = [i for i in range(110) if RUN > 0.8 and RUN < 16.4]
+foam = join(icosphere(0.01, 2) | move(-1.0, -0.3, -2.6), [icosphere(0.012 + 0.022*rand(i, 83)**3, 2) | scale(1, 1, 0.8) | move(_fx(i), _fy(i), _fz(i)) for i in _lip]) | mat("foam_lip", color="#ffffff", metallic=0.5, roughness=0.04, clearcoat=1, emissive="#e6f8ff", emission=0.1)
+# --- Estrías de flujo bajo la superficie: corren aguas abajo más rápido que el frente que se frena y se pierden en él.
+def _sq(i) = ((clk - TON)*(0.4 + 0.18*rand(i, 91)) + rand(i, 92)) % 1
+def _sy(i) = -0.9 - 16.0*_sq(i)
+def _sz(i) = -2.0 + _depth(_sy(i))*(0.25 + 0.6*rand(i, 93))
+def _sx(i) = (2*rand(i, 94) - 1)*0.8*sqrt(max(0.0, RW*RW - _sz(i)**2))
+def _sl(i) = (0.5 + 0.5*rand(i, 95))*FLOW*_ss(0, 0.06, _sq(i))*(1 - _ss(0.9, 1, _sq(i)))
+_st = [i for i in range(22) if FLOW > 0.3 and _sy(i) > FRONT + 1.4 and _sl(i) > 0.08]
+streaks = flow_glow(join(tube([(-1.0, -0.3, -2.6), (-1.0, -0.4, -2.6)], r=[0.004, 0.004], segs=4), [tube([(_sx(i), _sy(i), _sz(i)), (_sx(i), _sy(i) - 0.5*_sl(i), _sz(i)), (_sx(i), _sy(i) - _sl(i), _sz(i))], r=[0.005, 0.016, 0.005], segs=5) for i in _st]), 0.45)
+# --- Gotas que el frente lanza hacia delante mientras corre rápido.
+def _dq(i) = ((clk - TON)*1.7 + rand(i, 41)) % 1
+def _dp(i) = ((rand(i, 42) - 0.5)*1.4*(1 + _dq(i)), FRONT - 0.15 - _dq(i)*(0.9 + 0.9*rand(i, 43)), -2.0 + 1.25 + (0.55 + 0.5*rand(i, 44))*_dq(i)*2.2 - 2.4*_dq(i)**2)
+def _dr(i) = (0.035 + 0.05*rand(i, 45))*_ss(0, 0.12, _dq(i))*(1 - _ss(0.75, 1, _dq(i)))*_ss(TON + 0.3, TON + 0.7, clk)*(1 - _ss(4.6, 5.6, clk))
+spray = drop_skin(join(icosphere(0.01, 2) | move(-1.0, -0.3, -2.6), [icosphere(_dr(i), 2) | move(_dp(i)[0], _dp(i)[1], _dp(i)[2]) for i in range(16) if _dr(i) > 0.008]))
+# --- Con la válvula cerrada, el sello suda: gotitas en el canto inferior que el agua arrastra al abrir.
+def _sa(i) = radians(205 + 130*rand(i, 51))
+_dry = 1 - _ss(TON, TON + 0.25, clk)
+beads = drop_skin(join(icosphere(0.01, 2) | move(-1.0, -0.3, -2.6), [icosphere((0.05 + 0.05*rand(i, 52))*(0.6 + 0.4*_ss(0, TON, clk)), 2) | scale(1, 0.7, 1.15) | move(1.70*cos(_sa(i)), -0.2, 1.70*sin(_sa(i)) + GZ) for i in range(6) if _dry > 0.5]))
+
+# --- Luz: caja de luz aguas abajo que deja destellos en las crestas, clave cálida desde arriba y detrás de la cámara,
+# contraluz frío alto (fuera de cuadro) que recorta el frente, acento sobre la bobina y relleno suave por la izquierda.
+# La caja de luz es una rejilla de seis fuentes pequeñas: cada rizo refleja puntos y no manchas grandes, y el agua
+# chispea.
+light("area", at=[(x, -20.0 + 0.6*z, 11.0 + z) for x in (-4.0, 0.0, 4.0) for z in (-1.2, 1.2)], look=(0, -8.0, -1.0), power=430, size=(0.7, 0.7), color="#f2fbff")
+light("area", at=(-4.0, 7.0, 12.5), look=(0, -4.0, 0.0), power=2600, size=(3, 6), color="#fff0dc")
+light("area", at=(6.0, -22.0, 9.0), look=(0, -12.0, -1.0), power=1600, size=(0.8, 0.4), color="#bfefff")
+light("area", at=(-7.0, -2.5, 9.5), look=(0, -0.4, 5.5), power=700, size=(1.2, 3), color="#9ff0cf")
+light("area", at=(-13.0, -6.0, 5.0), look=(0, -6.0, 0.0), power=900, size=(2, 8), color="#d8f3ff")
+world(top="#0f4a37", horizon="#0B3D2B", bottom="#06281C", strength=0.5, fog=0.006, fog_color="#0B3D2B")
+# --- Entorno: suelo y pared de estudio con el degradado de marca alrededor del conducto; nunca un fondo negro.
+backdrop = water_backdrop(join(box(120, 120, 0.2) | move(10, -6, -9), [box(0.2, 120, 60) | move(18, -6, 20)]), 120, 0.9)
+
+# --- Cámara: arranca sobre el bonete y la compuerta, baja con la apertura y persigue el frente hasta el tubo.
+_k = _ss(0, 1, u)
+_camD = [(-8.2, 9.6, 8.4), (-5.8, 4.8, 8.2), (-4.6, -2.0, 7.2), (-3.2, -7.0, 6.4), (-2.2, -9.6, 5.8)]
+_lookD = [(0.0, -1.0, 5.0), (0.0, -4.0, -0.4), (0.0, -9.0, -0.8), (0.0, -13.8, -0.9), (0.0, -16.8, -0.8)]
+_camM = [(-6.4, 11.8, 10.6), (-3.2, 5.0, 10.4), (-2.6, -2.5, 9.6), (-1.6, -7.6, 9.0), (-1.0, -9.6, 8.6)]
+_lookM = [(0.0, -1.2, 5.0), (0.0, -4.0, -0.5), (0.0, -9.4, -0.9), (0.0, -14.2, -1.0), (0.0, -16.6, -0.9)]
+_cam = follow(_camM if MOBILE else _camD, _k)[0]
+_look = follow(_lookM if MOBILE else _lookD, _k)[0]
+camera(_cam, _look, fov=40 if MOBILE else 30, aperture=0.05, focus=sqrt((_cam[0]-_look[0])**2+(_cam[1]-_look[1])**2+(_cam[2]-_look[2])**2))
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=216, fps=24, tonemap="aces", bloom=0.3, bounces=8, exposure=0)
