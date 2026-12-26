@@ -44,6 +44,7 @@ BUILD = os.path.join(ROOT, "build", "bob")
 sys.path.insert(0, HERE)
 
 from shots import FPS, HERO_SECONDS, SHOTS, SIZES  # noqa: E402
+from shots import spp as shot_spp  # noqa: E402
 
 BOB = os.environ.get("BOB", "bob")
 CHUNK = 12
@@ -436,7 +437,7 @@ def render_chunk(shot, fmt, start, count, spp=None, size=None, threads=None):
                 "--fps",
                 str(FPS),
                 "--spp",
-                str(spp or SHOTS.get(shot, {}).get("spp", 16)),
+                str(spp or shot_spp(shot)),
                 "--size",
                 "{}x{}".format(w, h),
                 "--render",

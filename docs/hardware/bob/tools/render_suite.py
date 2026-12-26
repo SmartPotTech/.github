@@ -77,6 +77,7 @@ from bobkit import (  # noqa: E402
     total_frames,
 )
 from shots import ALL, FORMATS, FPS, HEROES, LANGS, SHOTS, SIZES, film_seconds, sequence  # noqa: E402
+from shots import spp as shot_spp  # noqa: E402
 
 CODES = {"pot": "SP-POT", "nft": "SP-NFT", "tower": "SP-TWR", "raft": "SP-RFT"}
 STAGES = ("macros", "heroes", "stills", "films", "scroll", "models", "catalog", "verify")
@@ -266,7 +267,7 @@ def render_block(args, shot, fmt, start, count, threads):
         bobkit.render_chunk(shot, fmt, start, count, args.spp, None, threads)
     else:
         os.makedirs(frames_dir(shot, fmt), exist_ok=True)
-        spp = args.spp or SHOTS.get(shot, {}).get("spp", 16)
+        spp = args.spp or shot_spp(shot)
         optix().render_chunk(shot, fmt, start + 1, count, frames_dir(shot, fmt), spp, SIZES[fmt])
     bad = [n for n in range(start + 1, start + count + 1) if not good_png(frame_path(shot, fmt, n))]
     if bad:
@@ -774,7 +775,7 @@ def bench(args):
     rates = {}
     size = (480, 270) if args.quick else SIZES["desktop"]
     for shot in args.only or BENCH:
-        spp = 4 if args.quick else args.spp or SHOTS.get(shot, {}).get("spp", 16)
+        spp = 4 if args.quick else args.spp or shot_spp(shot)
         middle = total_frames(shot) // 2
         start = time.time()
         if args.backend == "bob":
