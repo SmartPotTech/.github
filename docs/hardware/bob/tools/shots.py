@@ -226,6 +226,8 @@ SHOTS = {
         ("Humidificador", "Humidifier"),
         ("Un disco ultrasónico convierte agua en niebla", "An ultrasonic disc turns water into mist"),
         channel="HUMIDIFIER",
+        # 24 spp: la niebla de baja opacidad sigue granulada a 16 spp
+        spp=24,
         narration={
             "es": "En el prototipo físico, un disco ultrasónico convierte el agua en niebla, con apagado de seguridad.",
             "en": "On the physical prototype, an ultrasonic disc turns water into mist, with a safety cut-off.",

@@ -1,0 +1,60 @@
+# Luz de cultivo: la cámara entra rasante bajo la matriz de diodos, que se encienden en una onda diagonal, y baja hasta
+# una hoja que la luz atraviesa: la lámina brilla a contraluz y las nervaduras se encienden.
+# @hero led:300
+# Escala: 1 unidad = 10 mm. Placa de 170 × 170 mm (la de la toma «light»); hoja de 62 mm a 66 mm bajo los diodos.
+T0 = 0.0
+MOBILE = 0
+DUR = 8.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _ss(a,b,x) = clamp((x-a)/(b-a),0,1)**2*(3-2*clamp((x-a)/(b-a),0,1))
+# La onda de encendido arranca en la esquina más cercana a la cámara a 0,15 s (salida rápida, llegada suave), así el
+# primer segundo ya muestra diodos encendiéndose; termina de cruzar la placa a 4,35 s.
+WAVE = 1 - (1 - clamp((clk - 0.15)/4.2, 0, 1))**2
+# @use parts/actuators/uv_led_optics.pipe
+# @use common/leaves.pipe
+world(top="#0B3D2B", horizon="#0d3b2a", bottom="#03140e", strength=0.45)
+
+# Hoja: lámina arqueada con textura y relieve; a contraluz brilla en verde amarillento y las nervaduras más claras.
+_lit = _ss(2.9, 5.2, clk)
+_vein = _ss(3.6, 6.4, clk)
+NY = 60
+NX = 24
+LEAF_C = (4.2, 4.4, -6.8)
+def _hw(s) = 1.95*sin(pi*clamp(s,0.0,1.0))**0.75*(1-0.28*s)*(1+0.035*abs(sin(s*47))) + 0.012
+def _lp(a,s) = (LEAF_C[0] + a*_hw(s), LEAF_C[1] - 3.1 + 6.2*s, LEAF_C[2] + 0.45*a*a*_hw(s)/1.9 + 0.45*sin(pi*s) - 0.35*s*s + 0.35*(s-0.5) + 0.05*sin(17*s+abs(a)*4)*abs(a))
+leaf_blade = sheet(rows=[[_lp(-1+2*i/NX, j/NY) for i in range(NX+1)] for j in range(NY+1)], t=0.018) | smooth(60) | mat("leaf_skin", texture="@tex/leaf.png", tscale=6.2, color="#d8f5c4", roughness=0.5, subsurface=0.35, sss_radius=0.08, sss_color="#7cc23a", emissive="#7fc93a", emission=0.03+0.42*_lit, bump_tex="@tex/leaf_bump.png", bump=4, clearcoat=0.06)
+# Nervaduras en el envés: la central y siete pares de secundarias que se curvan hacia la punta.
+def _vz(p) = (p[0], p[1], p[2]-0.022)
+leaf_midrib = tube([_vz(_lp(0,j/24)) for j in range(25)], r=[0.05-0.0017*j for j in range(25)], segs=12) | smooth() | mat("vein_mid", color="#b9dc86", roughness=0.42, subsurface=0.5, emissive="#d9f57a", emission=0.03+0.55*_vein)
+def _sec(s0, d) = tube([_vz(_lp(d*0.9*k, s0 + 0.20*k**1.2)) for k in [i/10 for i in range(11)]], r=[0.022*(1-0.8*i/10) for i in range(11)], segs=8)
+leaf_veins = join([_sec(0.12 + 0.11*i, d) for i in range(7) for d in (-1,1)]) | smooth() | mat("vein_sec", color="#bfe08e", roughness=0.45, subsurface=0.5, emissive="#cdef70", emission=0.02+0.40*_vein)
+leaf_stem = tube(spline([_vz(_lp(0,0)), (5.0,1.0,-7.6), (6.2,0.6,-9.0), (7.5,0.4,-12.0), (8.5,0.2,-15.0)],10), r=0.07, segs=14) | smooth() | mat("stem", color="#5d9a3c", roughness=0.45, subsurface=0.4, emissive="#7fc93a", emission=0.05*_lit)
+
+# Cultivo de fondo, desenfocado: el dosel más allá de la placa, que la onda va iluminando; da escala y continuidad.
+_cw = _ss(2.2, 5.0, clk)
+bg_leaves = join([leaf_blade(6.5, 0.36, 0.10) | rot(6, -10, 40) | move(9.0, 15.0, -6.4), leaf_blade(7.0, 0.38, 0.12) | rot(-5, 12, 150) | move(16.0, 9.5, -6.8), leaf_blade(6.0, 0.34, 0.08) | rot(3, -6, 75) | move(4.0, 19.0, -5.8), leaf_blade(6.8, 0.35, 0.10) | rot(-8, 8, 120) | move(19.0, 18.0, -7.2), leaf_blade(5.5, 0.33, 0.14) | rot(5, -12, 15) | move(12.5, 22.0, -5.2), leaf_blade(4.5, 0.34, 0.12) | rot(8, -14, 30) | move(9.5, 4.0, -12.5)]) | mat("bg_leaf", texture="@tex/leaf.png", tscale=6.0, color="#9fd08a", roughness=0.5, subsurface=0.3, sss_color="#5fae3a", bump_tex="@tex/leaf_bump.png", bump=3, emissive="#5aa832", emission=0.02+0.22*_cw)
+light("area", at=(-6,20,4), look=(10,15,-6), power=120+1500*_cw, size=(8,3), color="#ffe7c4")
+
+# Polvo en suspensión: aparece solo donde la luz lo alcanza, sin nacer ni morir de golpe.
+def _dp(i) = (-6+12*rand(i,71) + 0.3*sin(clk*0.25+i), -6+12*rand(i,72) + 0.2*cos(clk*0.2+2*i), -0.8-6.0*rand(i,73) + 0.12*clk*(rand(i,74)-0.5))
+dust = join([icosphere(0.008+0.010*rand(i,75), 1, at=_dp(i)) for i in range(110)]) | mat("dust", color="#fff3da", emissive="#ffe9c2", emission=0.05+0.9*WAVE)
+
+# Luz: relleno frío desde abajo (dibuja la PCB y el envés), cálido que sube con la onda y un recorte lateral.
+light("area", at=(-4,-6,-17), look=(0,0,0), power=650, size=(7,7), color="#eef6f2")
+light("area", at=(3,2,-13), look=(0,0,0), power=60+700*WAVE, size=(6,6), color="#ffe1b8")
+light("area", at=(13,-5,-9), look=(4.2,4.4,-6.8), power=140, size=(1,5), color="#7fd0ff")
+light("area", at=(-12,6,-4), look=(0,0,-1), power=120, size=(1,5), color="#9ff0cf")
+
+# Cámara: bajo la esquina de la placa, con la matriz llenando el cuadro → avanza bajo la matriz con la onda → baja y mira la hoja desde abajo.
+_cd = [(-14.0,-11.8,-3.4),(-13.2,-11.1,-3.4),(-6.4,-4.8,-1.45),(-3.4,-5.0,-5.4),(-2.0,-1.0,-12.0)]
+_td = [(-3.0,-2.0,-0.7),(-2.6,-1.6,-0.7),(2.6,3.4,-0.65),(3.0,3.8,-6.0),(3.2,4.4,-7.6)]
+_cm = [(-15.5,-13.0,-3.4),(-14.7,-12.3,-3.4),(-7.6,-6.0,-1.9),(-2.0,-6.4,-6.0),(2.0,-5.0,-11.0)]
+_tm = [(-2.6,-1.6,-0.5),(-2.2,-1.2,-0.5),(2.4,3.2,-1.4),(4.0,4.0,-6.4),(4.2,4.4,-6.8)]
+_s = u**3*(u*(6*u-15)+10)
+_cp = follow(_cm if MOBILE else _cd, _s)[0]
+_ct = follow(_tm if MOBILE else _td, _s)[0]
+_fd = sqrt((_cp[0]-_ct[0])**2 + (_cp[1]-_ct[1])**2 + (_cp[2]-_ct[2])**2)
+# Profundidad de campo corta solo al final: al principio la matriz se lee nítida; se abre al bajar hacia la hoja.
+camera(_cp, _ct, fov=40 if MOBILE else 28, aperture=(0.002 + 0.008*_ss(3.0, 5.5, clk))*_fd, focus=_fd)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=192, fps=24, tonemap="aces", bloom=0.3, bounces=8, exposure=0)

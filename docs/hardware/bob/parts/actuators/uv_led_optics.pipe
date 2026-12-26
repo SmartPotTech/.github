@@ -1,0 +1,65 @@
+# Luz de cultivo: la misma matriz que la toma «light» (16 × 16 SMD a 10 mm, blancos cálidos y rojos), vista de cerca:
+# PCB blanca con pistas y pads, lente primaria de silicona sobre cada diodo y disipador de aluminio cepillado con aletas.
+# Escala: 1 unidad = 10 mm. Cara emisora hacia −Z; z = 0 es la cara inferior de la PCB. Placa de 170 × 170 mm.
+# WAVE recorre la onda de encendido en diagonal (0 todo apagado, 1 todo encendido).
+WAVE = 1.0  # @param
+NB = 10
+def _sm(x) = clamp(x,0,1)**2*(3-2*clamp(x,0,1))
+# Encendido de cada franja diagonal: cada una sube en un 25 % del recorrido de la onda.
+def _on(k) = _sm((WAVE*1.3 - k/NB)/0.3)
+# Rejilla en milímetros, como la toma «light»: la selección de rojos usa la misma semilla.
+def _red(a,b) = rand(int((-75+10*a)*7+(-75+10*b)*13+999),3) <= 0.12
+def _band(a,b) = min(NB-1, int((a+b)/31.0*NB))
+def _cells(k, red) = [(-7.5+a, -7.5+b) for a in range(16) for b in range(16) if _band(a,b) == k and _red(a,b) == red]
+_all = [(-7.5+a, -7.5+b) for a in range(16) for b in range(16)]
+
+# PCB: máscara blanca con leve variación, canto de fibra de vidrio visible.
+led_pcb = box(17,17,0.16) | move(0,0,0.08) | bevel(all,0.02) | mat("led_pcb", color="#eeeee8", shader="noise", color2="#e2e3da", scale=3.0, roughness=0.45, clearcoat=0.3, rough_var=0.2)
+pcb_edge = box(17.02,17.02,0.06) | move(0,0,0.08) | mat("fr4_edge", color="#c8b98a", roughness=0.6)
+# Pistas en relieve bajo la máscara y pads de estaño a los lados de cada diodo.
+pcb_tracks = join(box(0.07,16.0,0.006, at=[(-7.5+a+0.28,0,-0.003) for a in range(16)]), [box(16.0,0.05,0.006, at=[(0,-7.5+b-0.36,-0.003) for b in range(0,16,3)])]) | mat("pcb_track", color="#e4e5dc", roughness=0.35, clearcoat=0.4)
+led_pads = box(0.08,0.24,0.012, at=[(x+sx*0.19,y,-0.006) for (x,y) in _all for sx in (-1,1)]) | mat("tin", color="#d3d8da", metallic=1, roughness=0.28)
+# Encapsulado cerámico de 3 × 3 mm que cuelga 0,5 mm bajo la placa.
+led_body = box(0.30,0.30,0.05, at=[(x,y,-0.025) for (x,y) in _all]) | bevel(vertical,0.02) | mat("led_ceramic", color="#f4f2ea", roughness=0.4)
+# Fósforo y chip: una pieza por franja y color, para encender la onda.
+# Una franja sin diodos de ese color deja su pieza escondida dentro del disipador.
+def _at(k, red) = [(x,y,-0.054) for (x,y) in _cells(k, red)] if len(_cells(k, red)) > 0 else [(0,0,0.4)]
+def _emit(k, red, name) = box(0.22,0.22,0.012, at=_at(k, red)) | mat(name, color="#a8352a" if red else "#e9c75c", roughness=0.5, emissive="#ff5a3c" if red else "#fff0d2", emission=(1.6 if red else 1.8)*_on(k))
+led_w0 = _emit(0, false, "led_w0")
+led_w1 = _emit(1, false, "led_w1")
+led_w2 = _emit(2, false, "led_w2")
+led_w3 = _emit(3, false, "led_w3")
+led_w4 = _emit(4, false, "led_w4")
+led_w5 = _emit(5, false, "led_w5")
+led_w6 = _emit(6, false, "led_w6")
+led_w7 = _emit(7, false, "led_w7")
+led_w8 = _emit(8, false, "led_w8")
+led_w9 = _emit(9, false, "led_w9")
+led_r0 = _emit(0, true, "led_r0")
+led_r1 = _emit(1, true, "led_r1")
+led_r2 = _emit(2, true, "led_r2")
+led_r3 = _emit(3, true, "led_r3")
+led_r4 = _emit(4, true, "led_r4")
+led_r5 = _emit(5, true, "led_r5")
+led_r6 = _emit(6, true, "led_r6")
+led_r7 = _emit(7, true, "led_r7")
+led_r8 = _emit(8, true, "led_r8")
+led_r9 = _emit(9, true, "led_r9")
+# Lente primaria: cúpula baja de silicona transparente de Ø3,6 mm, apoyada justo bajo el fósforo.
+led_lens = revolve([(0,0),(0.18,0),(0.18,-0.01),(0.17,-0.04),(0.14,-0.07),(0.09,-0.09),(0,-0.097)], segs=40, at=[(x,y,-0.061) for (x,y) in _all]) | smooth(40) | mat("led_lens", color="#f4fbff", alpha=0.18, roughness=0.05, clearcoat=1)
+
+# Disipador: placa y aletas de aluminio cepillado; tornillos de sujeción en las esquinas.
+sink_plate = box(18.4,18.4,0.5) | move(0,0,0.41) | bevel(all,0.06) | mat("sink_alu", color="#b9c0c4", metallic=1, roughness=0.34, aniso=0.7, brush=0.6, rough_var=0.15)
+sink_fins = box(0.14,18.0,1.5, at=[(-8.8+0.8*k,0,1.41) for k in range(23)]) | bevel(all,0.03) | mat("fin_alu", color="#aab2b6", metallic=1, roughness=0.38, aniso=0.6, brush=0.5)
+_scr = [(sx*8.0, sy*8.0) for sx in (-1,1) for sy in (-1,1)]
+board_screws = revolve([(0,0),(0.2,0),(0.2,-0.04),(0.18,-0.09),(0,-0.10)], segs=40, at=[(x,y,0) for (x,y) in _scr]) | smooth(40) | mat("screw_steel", color="#c9cfd2", metallic=1, roughness=0.26, brush=0.4)
+screw_slots = box(0.24,0.04,0.02, at=[(x,y,-0.095) for (x,y) in _scr]) | mat("slot", color="#1b2022", roughness=0.6)
+# Conector de alimentación en el borde y su cable.
+power_jack = box(1.0,0.6,0.45) | move(0,-8.15,-0.22) | bevel(all,0.05) | mat("jack", color="#f4f1e8", roughness=0.45, clearcoat=0.3)
+power_cable = tube(spline([(-0.2,-8.45,-0.25),(-0.2,-9.4,-0.35),(-0.6,-11.0,0.2),(-1.4,-13.0,1.6)],10), r=0.12, segs=12) | smooth() | mat("cable", color="#17261F", roughness=0.5, clearcoat=0.3)
+power_cable2 = tube(spline([(0.2,-8.45,-0.25),(0.2,-9.4,-0.35),(-0.2,-11.0,0.2),(-1.0,-13.0,1.6)],10), r=0.12, segs=12) | smooth() | mat("cable_red", color="#8a2a26", roughness=0.5, clearcoat=0.3)
+
+# @preview
+camera((-11,-9,-1.2), (-1,0.5,-0.3), fov=30)
+light("area", at=(-6,-10,-8), look=(0,0,0), power=400, size=(6,6), color="#ffffff")
+render(size=(900,600), spp=16, ground=false)

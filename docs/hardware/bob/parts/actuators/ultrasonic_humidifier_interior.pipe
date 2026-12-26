@@ -1,0 +1,53 @@
+# Humidificador ultrasónico en corte de cuarto: cuerpo torneado de plástico blanco con franja translúcida del depósito,
+# hombro, cúpula y boquilla; dentro, la cubeta con el disco piezoeléctrico, la placa del driver y la chimenea de niebla.
+# Escala: 1 unidad = 10 mm. Base en z = 0, eje del cuerpo en (0, 0). Corte: se retira el cuarto x > 0, y < 0 hasta
+# z = 13 (130 mm); la parte de arriba queda entera. Cuerpo Ø148–156 mm, 214 mm de alto con la boquilla.
+BUZZ = 0.0  # @param
+# Centro de la cubeta y de la chimenea, detrás de los planos de corte.
+CX = -0.4
+CY = 0.4
+_notch = box(12, 12, 14) | move(6, -6, 6)
+def _cut(p) = p | cut(_notch)
+
+# Cuerpo: base, franja del depósito y parte superior con hombro, cúpula y boquilla (perfil de equipment.py).
+body_base = revolve([(0,0),(7.0,0),(7.3,0.15),(7.4,0.6),(7.8,2.2),(7.8,3.8),(7.6,4.0),(7.05,4.0),(7.3,3.8),(7.3,2.2),(6.95,0.7),(6.8,0.4),(0,0.4)], segs=160) | _cut | smooth(30) | mat("body_white", color="#f2f4f1", roughness=0.32, clearcoat=0.5, rough_var=0.25, wear=0.08)
+# revolve cierra el perfil contra el eje: las paredes huecas se hacen restando el sólido interior.
+body_band = revolve([(0,4.05),(7.6,4.05),(7.3,10.95),(0,10.95)], segs=160) | cut(revolve([(0,4.0),(7.05,4.0),(6.8,11.0),(0,11.0)], segs=160)) | _cut | smooth(30) | mat("body_band", color="#3f7f95", alpha=0.25, roughness=0.1, clearcoat=1)
+body_top = revolve([(0,11.0),(7.3,11.0),(6.95,13.0),(6.6,15.0),(6.3,17.5),(6.0,20.0),(5.6,20.35),(4.6,20.55),(3.4,20.6),(3.0,21.0),(2.6,21.4),(0,21.4)], segs=160) | cut(revolve([(0,10.9),(6.75,10.9),(6.75,11.0),(6.4,13.0),(6.05,15.0),(5.75,17.5),(5.55,20.05),(4.5,20.25),(2.6,20.3),(2.2,20.9),(2.2,21.5),(0,21.5)], segs=160)) | _cut | smooth(30) | mat("body_white_top", color="#f4f5f2", roughness=0.3, clearcoat=0.55, rough_var=0.25, wear=0.06)
+# Juntas entre piezas, pie de goma y anillo de marca en la boquilla.
+body_seams = join(torus(7.62, 0.035, segs=160, rings=8) | move(0,0,4.02), [torus(7.31, 0.035, segs=160, rings=8) | move(0,0,10.98)]) | _cut | smooth() | mat("seam_dark", color="#2a332f", roughness=0.5)
+body_foot = cyl(7.05, 0.14, segs=160) | move(0,0,0.01) | cut(cyl(6.6, 0.3, segs=160) | move(0,0,0.01)) | _cut | mat("foot_rubber", color="#17261F", roughness=0.85)
+body_trim = torus(2.42, 0.07, segs=128, rings=12) | move(0,0,21.36) | smooth() | mat("trim_mint", color="#00B074", roughness=0.3, emissive="#00B074", emission=0.12)
+# Caras de corte en verde de marca: sección de la pared en los dos planos y escalón a 130 mm.
+_sec = [(0,0),(7.0,0),(7.3,0.15),(7.4,0.6),(7.8,2.2),(7.8,3.8),(7.6,4.0),(7.3,11.0),(6.95,13.0),(6.4,13.0),(6.75,11.0),(7.05,4.0),(7.3,3.8),(7.3,2.2),(6.95,0.7),(6.8,0.4),(0,0.4)]
+body_cut = join(extrude2d(_sec, z0=0.0, z1=0.012) | rot(90,0,0), [extrude2d(_sec, z0=-0.012, z1=0.0) | rot(90,0,0) | rot(0,0,-90), cyl(6.95, 0.012, segs=160) | move(0,0,13.006) | cut(cyl(6.4, 0.1, segs=160) | move(0,0,13.006)) | intersect(box(8,8,1) | move(4,-4,13))]) | mat("cut_mint", color="#00a46c", roughness=0.5, clearcoat=0.3, rough_var=0.4, wear=0.15)
+# LED de estado verde al frente, a 22 mm del suelo, con su bisel.
+status_bezel = cyl(0.26, 0.10, axis="x", segs=40) | rot(0,0,-112) | move(7.8*cos(radians(-112)), 7.8*sin(radians(-112)), 2.2) | mat("bezel_dark", color="#17261F", roughness=0.3, clearcoat=0.6)
+status_led = sphere(0.15, at=(7.86*cos(radians(-112)), 7.86*sin(radians(-112)), 2.2)) | smooth() | mat("led_green", color="#9effc9", emissive="#00B074", emission=2.2)
+
+# Cubeta: vaso de Ø40 mm sobre el suelo con embudo transparente hacia la chimenea; suelo del depósito alrededor.
+cup_wall = cyl(2.0, 3.5, segs=128) | move(CX,CY,2.15) | cut(cyl(1.85, 3.7, segs=128) | move(CX,CY,2.15)) | _cut | smooth(30) | mat("cup_white", color="#e8ece9", roughness=0.35, clearcoat=0.4)
+cup_funnel = revolve([(0,3.85),(2.0,3.85),(1.2,4.65),(0,4.65)], segs=128) | cut(revolve([(0,3.8),(1.85,3.8),(1.08,4.72),(0,4.72)], segs=128)) | move(CX,CY,0) | _cut | smooth(30) | mat("funnel_clear", color="#eef8f6", alpha=0.10, roughness=0.05, clearcoat=1)
+tank_floor = cyl(7.08, 0.32, segs=160) | move(0,0,4.54) | cut(cyl(1.6, 1.0, segs=96) | move(CX,CY,4.54)) | _cut | mat("tank_floor", color="#e6ebe8", roughness=0.35, clearcoat=0.4, rough_var=0.2)
+chimney = cyl(1.2, 8.4, segs=128) | move(CX,CY,8.8) | cut(cyl(1.08, 8.6, segs=128) | move(CX,CY,8.8)) | _cut | smooth(30) | mat("chimney_clear", color="#eef8f6", alpha=0.10, roughness=0.05, clearcoat=1)
+# Nivel del agua del depósito: un menisco claro en la franja translúcida, que el agua tiñe de verde azulado oscuro.
+tank_waterline = torus(6.86, 0.03, segs=160, rings=8) | move(0,0,10.2) | _cut | smooth() | mat("waterline", color="#d8f6ff", emissive="#b8ecff", emission=1.1)
+
+# Disco piezoeléctrico de Ø16 mm, también seccionado: chapa de acero, cerámica, electrodo dorado con anillos, junta y soporte.
+piezo_mount = revolve([(0,0.4),(1.1,0.4),(1.16,0.46),(1.16,0.72),(1.1,0.78),(0,0.78)], segs=96) | move(CX,CY,0) | smooth(35) | _cut | mat("mount_plastic", color="#16362a", roughness=0.3, clearcoat=0.6)
+piezo_plate = revolve([(0,0),(0.81,0),(0.83,0.02),(0.83,0.05),(0.81,0.07),(0,0.07)], segs=96) | move(CX,CY,0.78+BUZZ) | smooth(40) | _cut | mat("piezo_steel", color="#dfe7e5", metallic=1, roughness=0.18, aniso=0.7, brush=spun)
+piezo_ceramic = revolve([(0,0.07),(0.61,0.07),(0.61,0.10),(0.59,0.115),(0,0.115)], segs=96) | move(CX,CY,0.78+BUZZ) | smooth(40) | _cut | mat("piezo_ceramic", color="#efe8d6", roughness=0.35, clearcoat=0.5)
+piezo_gold = revolve([(0,0.115),(0.43,0.115),(0.43,0.135),(0.41,0.145),(0,0.145)], segs=96) | move(CX,CY,0.78+BUZZ) | smooth(40) | _cut | mat("piezo_gold", color="#ffc94f", metallic=1, roughness=0.26, emissive="#F2B632", emission=0.18)
+piezo_rings = join(torus(0.15, 0.009, segs=64, rings=8), [torus(0.27, 0.009, segs=64, rings=8), torus(0.52, 0.01, segs=64, rings=8) | move(0,0,-0.025)]) | move(CX,CY,0.78+0.15+BUZZ) | smooth() | mat("piezo_ring", color="#b98a2a", metallic=1, roughness=0.3)
+piezo_gasket = torus(0.89, 0.085, segs=96, rings=16) | move(CX,CY,0.81) | smooth() | _cut | mat("piezo_gasket", color="#067A52", roughness=0.4)
+
+# Placa del driver con oscilador, bobina y condensador, y cables hacia el disco.
+driver_pcb = box(3.2, 2.2, 0.12) | move(-3.6, 3.2, 0.62) | bevel(vertical, 0.08) | mat("driver_pcb", color="#0B3D2B", roughness=0.4, clearcoat=0.5)
+driver_parts = join(cyl(0.38, 0.9, segs=32) | move(-4.4, 3.6, 0.68), [torus(0.32, 0.14, segs=32, rings=10) | move(-3.0, 3.8, 0.84), box(0.6, 0.5, 0.25) | move(-3.2, 2.6, 0.81) | bevel(all, 0.03)]) | smooth() | mat("driver_parts", color="#2a3a34", roughness=0.35, clearcoat=0.4)
+driver_cap_top = cyl(0.385, 0.02, segs=32) | move(-4.4, 3.6, 1.59) | mat("cap_alu", color="#c6cdd0", metallic=1, roughness=0.3)
+wires = join(tube(spline([(CX-0.6,CY+0.6,0.55),(-2.2,2.4,0.5),(-3.0,3.0,0.75)],8), r=0.04, segs=10), [tube(spline([(CX-0.4,CY+0.8,0.55),(-1.9,2.7,0.48),(-2.8,3.3,0.75)],8), r=0.04, segs=10)]) | smooth() | mat("wire_red", color="#D9734E", roughness=0.35)
+# @preview
+camera((12,-16,14), (0,0,8), fov=34)
+light("area", at=(-8,-10,16), look=(0,0,6), power=3000, size=(4,4))
+light("area", at=(10,6,10), look=(0,0,6), power=1200, size=(1,6), color="#7fd0ff")
+render(size=(800,1000), spp=24, ground=false, tonemap="aces", exposure=0)

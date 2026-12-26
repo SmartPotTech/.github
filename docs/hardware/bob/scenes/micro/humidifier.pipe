@@ -1,0 +1,111 @@
+# Humidificador (prototipo físico): dentro del corte, el disco ultrasónico vibra, la superficie se riza en ondas
+# capilares y se levanta en una fuente que se rompe en niebla; la niebla sube por la chimenea, sale por la boquilla y
+# deriva hacia las hojas.
+# @hero body:300
+# Escala: 1 unidad = 10 mm. Cuerpo Ø156 mm y 214 mm de alto; disco de Ø16 mm bajo 24 mm de agua; hojas a 270–300 mm.
+T0 = 0.0
+MOBILE = 0
+DUR = 9.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _ss(a,b,x) = clamp((x-a)/(b-a),0,1)**2*(3-2*clamp((x-a)/(b-a),0,1))
+# Potencia del disco: arranca entre 0,9 y 1,6 s y queda encendido.
+PWR = _ss(0.9, 1.6, clk)
+BUZZ = 0.004*PWR*sin(clk*95)
+# @use parts/actuators/ultrasonic_humidifier_interior.pipe
+# @use common/leaves.pipe
+world(top="#123f30", horizon="#0B3D2B", bottom="#03140e", strength=0.55)
+
+# Agua de la cubeta: ondas capilares concéntricas, montículo y chorro central que late con el disco.
+WZ = 3.3
+_pk = PWR*(1.0 + 0.16*sin(clk*13) + 0.09*sin(clk*23+1))
+def _surf(r, x, y) = WZ + 0.006*sin(4.2*x+clk*2.6+y) + PWR*(0.14*exp(-(r/0.58)**2) + 0.040*sin(21*r-clk*26)*exp(-r/0.85)*clamp(r/0.2,0,1) + 0.016*sin(34*r-clk*37+6*x)*exp(-r/0.55)) + _pk*exp(-(r/0.19)**3.2) + 0.25*_pk*exp(-(r/0.45)**2)
+_gx = [CX + 1.9*(1 if i > 45 else -1)*abs((i-45)/45)**1.35 for i in range(91)]
+_gy = [CY + 1.9*(1 if j > 40 else -1)*abs((j-40)/40)**1.35 for j in range(81)]
+def _row(y) = [(x, y, _surf(sqrt((x-CX)**2+(y-CY)**2), x, y)) for x in _gx] + [(_gx[90], y, 0.45), (_gx[0], y, 0.45)]
+cup_water = loft([_row(y) for y in _gy], closed=false) | intersect(cyl(1.84, 6.0, segs=128) | move(CX,CY,3.0)) | cut(_notch) | smooth(60) | mat("cup_water", color=(0.66,0.95,0.92), depth=6.0, transmission=1, ior=1.33, roughness=0.015)
+# Gotas que la cresta despide y vuelven a caer.
+def _jq(i) = (clk*(1.4+0.8*rand(i,71)) + rand(i,72)) % 1
+def _jd(i) = (CX + (rand(i,73)-0.5)*0.9*_jq(i), CY + (rand(i,74)-0.5)*0.9*_jq(i), WZ + _pk*0.9 + (0.8+1.0*rand(i,75))*_jq(i) - 1.3*_jq(i)**2)
+spray = join([icosphere(max(0.002, (0.010+0.022*rand(i,76)**3)*_ss(0.5,0.9,PWR)), 2, at=_jd(i)) for i in range(50)]) | smooth() | mat("spray_water", color="#eafffa", roughness=0.05, clearcoat=1, emissive="#bff5e8", emission=0.25)
+# Burbujas de cavitación pegadas al disco.
+cavitation = join([icosphere(max(0.002, 0.014*PWR), 1, at=(CX + 0.6*sqrt(rand(i,61))*cos(6.28*rand(i,62)), CY + 0.6*sqrt(rand(i,61))*sin(6.28*rand(i,62)), 0.95 + 0.8*((clk*(0.5+rand(i,63))+rand(i,64)) % 1)**2)) for i in range(40)]) | smooth() | mat("cav_bubble", color="#eafff8", emissive="#bff5e8", emission=0.5, alpha=0.5)
+
+# Niebla en la chimenea: bocanadas suaves (capas concéntricas de muy baja opacidad) de tamaño propio, así la columna
+# tiene zonas densas y claras; giran despacio alrededor del eje. Un frente sube a 45 mm/s desde 2,0 s y cada bocanada
+# crece desde cero al alcanzarla, así que nada aparece de golpe.
+_F = max(0, clk-2.0)*4.5
+def _dq(i) = (clk*(0.36 + 0.12*rand(i,84)) + rand(i,81)) % 1
+def _dz(i) = WZ + 0.9 + 8.9*_dq(i)
+def _dg(i) = _ss(0.0, 0.8, _F - (_dz(i) - WZ - 0.9))*_ss(0.0, 0.08, _dq(i))*(1 - _ss(0.90, 1.0, _dq(i)))
+def _dk(i) = 0.55 + 0.75*rand(i,85)
+def _dp(i) = (CX - 0.10 + 0.22*_dq(i)*cos(clk*1.6 + 6.283*rand(i,86)), CY + 0.10 + 0.22*_dq(i)*sin(clk*1.6 + 6.283*rand(i,86)), _dz(i))
+duct_mist = join([icosphere(max(0.003, (0.30 + 0.30*_dq(i))*_dk(i)*sc*_dg(i)), 2, at=_dp(i) if _dg(i) > 0.01 else (0.05*i, 2*sc, -60)) for i in range(22) for sc in (1.0, 0.74, 0.5, 0.3)]) | smooth() | mat("duct_mist", color="#f2fffb", emissive="#d4f6f4", emission=0.6, alpha=0.02, roughness=1)
+# Columna densa sobre la fuente: donde nace la niebla.
+_c0 = PWR*_ss(1.2, 2.2, clk)
+crest_mist = join([icosphere(max(0.003, (0.30+0.14*s)*_c0), 2, at=(CX + 0.05*sin(clk*3+s), CY, WZ + 0.85 + 0.35*s)) for s in (0, 1, 2)]) | smooth() | mat("crest_mist", color="#f2fffb", emissive="#e0f7f2", emission=0.7, alpha=0.05, roughness=1)
+# Penacho sobre la boquilla: pocas bocanadas grandes y muy suaves; cuatro capas concéntricas de opacidad mínima imitan
+# una caída radial, y la emisión fría las ilumina por dentro para que no se ensombrezcan unas a otras. Salen desde 5,8 s, se abren al subir, derivan hacia las hojas y se disuelven arriba.
+_FP = max(0, clk-5.8)*3.2
+def _pq(i) = (clk*0.16 + rand(i,91)) % 1
+def _pz(i) = 21.6 + 8.4*_pq(i)
+def _pg(i) = _ss(0.0, 1.2, _FP - (_pz(i) - 21.6))*_ss(0.0, 0.10, _pq(i))*(1 - _ss(0.62, 1.0, _pq(i)))
+def _pm(i) = 0.75 + 0.5*rand(i,92)
+def _pp(i) = (2.6*_pq(i)**1.3 + 0.7*sin(clk*0.5 + 3*i)*_pq(i), 1.4*_pq(i) + 0.6*cos(clk*0.45 + 5*i)*_pq(i), _pz(i))
+plume_mist = join([icosphere(max(0.003, (1.0 + 2.8*_pq(i))*_pm(i)*sc*_pg(i)), 2, at=_pp(i) if _pg(i) > 0.01 else (0.05*i, 4+2*sc, -60)) for i in range(20) for sc in (1.0, 0.78, 0.56, 0.36)]) | smooth() | mat("plume_mist", color="#eef9f8", emissive="#cdeef4", emission=0.6, alpha=0.005, roughness=1)
+# Microgotas finas solo junto a la fuente: la niebla recién nacida en el embudo y el pie de la chimenea.
+def _fq(i) = (clk*(0.5 + 0.4*rand(i,104)) + rand(i,105)) % 1
+def _fp(i) = (CX + (rand(i,101)-0.5)*0.9 + 0.2*sin(clk*1.3 + i), CY + (rand(i,102)-0.5)*0.9 + 0.2*cos(clk*1.1 + i), WZ + 0.5 + 3.2*_fq(i))
+def _fg(i) = _ss(1.4, 2.4, clk)*_ss(0.0, 0.15, _fq(i))*(1 - _ss(0.7, 1.0, _fq(i)))
+mist_drops = join([icosphere(0.008*_fg(i) + 0.001, 1, at=_fp(i) if _fg(i) > 0.02 else (0.01*i, 6, -60)) for i in range(140)]) | mat("mist_drop", color="#ffffff", emissive="#e6fbf6", emission=0.5, alpha=0.5)
+
+# Hojas del cultivo sobre el humidificador: lámina con el borde engrosado y redondeado, brillo suave de la cutícula y
+# luz que la atraviesa; cuando llega la niebla (desde 6,6 s) se condensan gotas en el envés, que crecen desde cero.
+_LL = 6.0
+_LW = 0.32
+_LC = 0.18
+_lb = leaf_blade(_LL, _LW, _LC)
+_lv = leaf_veins(_LL, _LW, _LC)
+def _edge(d) = tube([(_LL*s, d*_lw(s,_LW)*_LL*(1+0.05*sin(26*s)), _lz(s,d,_LL,_LC)) for s in linspace(0.02,0.98,30)], r=[0.008 + 0.040*sin(pi*(0.02+0.96*k/29))**0.5 for k in range(30)], segs=8)
+_le = join(_edge(-1), _edge(1))
+_DEW = _ss(6.6, 8.6, clk)
+def _ds(k) = 0.12 + 0.80*rand(k,111)
+def _dc(k) = (2*rand(k,112) - 1)*0.8
+def _dr(k) = (0.03 + 0.05*rand(k,113)**2)*_ss(0.0, 0.5, _DEW*1.5 - 0.5*rand(k,114))
+def _dew(j) = join([icosphere(max(0.003, _dr(k)), 2, at=(_LL*_ds(k), _dc(k)*_lw(_ds(k),_LW)*_LL, _lz(_ds(k),_dc(k),_LL,_LC) - 0.04 - 0.6*_dr(k))) for k in range(40*j, 40*j+36)])
+_sw0 = 2.5*sin(clk*0.9)
+_sw1 = 2.5*sin(clk*0.9 + 1.7)
+_sw2 = 2.5*sin(clk*0.9 + 3.4)
+def _L0(p) = p | rot(-14+_sw0, 8, 30) | move(-2.5, 3.0, 27.6)
+def _L1(p) = p | rot(10+_sw1, -6, 150) | move(5.5, 4.5, 28.8)
+def _L2(p) = p | rot(-8+_sw2, 12, 250) | move(1.5, 7.5, 30.2)
+crop_leaves = join([_L0(_lb), _L1(_lb), _L2(_lb)]) | mat("leaf_skin", texture="@tex/leaf.png", tscale=6.0, color="#a9d58f", roughness=0.42, subsurface=0.6, sss_radius=0.08, sss_color="#8fd14f", bump_tex="@tex/leaf_bump.png", bump=3, clearcoat=0.3, sheen=0.5)
+crop_edges = join([_L0(_le), _L1(_le), _L2(_le)]) | smooth() | mat("leaf_edge", color="#b8de9c", roughness=0.4, subsurface=0.6, sss_color="#8fd14f", clearcoat=0.3, sheen=0.5)
+crop_veins = join([_L0(_lv), _L1(_lv), _L2(_lv)]) | mat("leaf_vein", color="#a6d088", roughness=0.45, subsurface=0.6, sss_color="#8fd14f", sheen=0.3)
+leaf_dew = join([_L0(_dew(0)), _L1(_dew(1)), _L2(_dew(2))]) | smooth() | mat("dew", color="#dff4ff", roughness=0.02, clearcoat=1, alpha=0.55, emissive="#cfefff", emission=0.18)
+
+# Luz: clave arriba a la izquierda, contraluz frío detrás, relleno suave dentro del corte, luz baja sobre la cubeta y
+# luz fría de la fuente dentro de la chimenea.
+light("area", at=(-12,-16,24), look=(0,0,10), power=4200, size=(5,5), color="#fff6e8")
+light("area", at=(14,12,18), look=(0,0,12), power=2200, size=(1.5,8), color="#7fd0ff")
+light("area", at=(9,-10,7), look=(-1,1,3), power=320, size=(3,3), color="#e8fff8")
+light("area", at=(4.5,-2.2,9.5), look=(-0.4,0.4,2.0), power=150, size=(1.5,1.5), color="#f2fffb")
+# Luz fría de la fuente: sube por la chimenea, ilumina la niebla desde dentro y dibuja el borde del tubo.
+light("point", at=(CX, CY, WZ + 1.6), power=3 + 17*PWR, color="#bff3ff")
+light("area", at=(-2,-12,30), look=(1,3,26), power=900, size=(4,4), color="#ffe9c4")
+
+# Cámara: fuera del cuerpo, mirando por el corte la cubeta desde arriba → avanza hacia la chimenea y sube con la
+# niebla → sale junto a la boquilla y mira el penacho llegar a las hojas.
+_cd = [(6.4,-7.0,7.6),(6.3,-6.9,7.65),(8.2,-9.0,8.0),(11.0,-15.5,17.5),(7.4,-14.6,24.8)]
+_td = [(-2.4,0.8,2.6),(-2.4,0.8,2.65),(-2.4,0.3,6.0),(-0.6,0.6,16.5),(0.4,1.0,25.6)]
+_cm = [(6.6,-7.4,8.4),(6.5,-7.3,8.45),(8.8,-9.8,8.2),(11.6,-16.5,18.0),(7.6,-16.8,23.4)]
+_tm = [(-0.4,0.4,1.6),(-0.4,0.4,1.65),(-0.4,0.4,4.0),(0,0.4,15.0),(0.6,1.0,26.2)]
+_s = u**3*(u*(6*u-15)+10)
+# follow() reparte por longitud de arco; la potencia retiene la cámara en la cubeta mientras crece la fuente y deja la
+# subida para el final, cuando sale el penacho. Velocidad nula en los dos extremos.
+_sp = _s**1.9
+_cp = follow(_cm if MOBILE else _cd, _sp)[0]
+_ct = follow(_tm if MOBILE else _td, _sp)[0]
+_fd = sqrt((_cp[0]-_ct[0])**2 + (_cp[1]-_ct[1])**2 + (_cp[2]-_ct[2])**2)
+camera(_cp, _ct, fov=40 if MOBILE else 28, aperture=0.010*_fd, focus=_fd)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=216, fps=24, tonemap="aces", bloom=0.3, bounces=4, exposure=0)
