@@ -2,7 +2,7 @@
 
 Usage (from docs/hardware):
   python bob/tools/bobkit.py check [ids...] [--workers 8]       geometry, warnings, duration and visibility
-  python bob/tools/bobkit.py preview ph tds [--at 0.2,0.6,0.95] [--format mobile] [--width 960] [--spp 12]
+  python bob/tools/bobkit.py preview ph tds [--at 0.2,0.6,0.95] [--format mobile] [--width 960] [--spp 12] [--threads 4]
   python bob/tools/bobkit.py render ph [--format desktop] [--spp 16] [--shard 1/2] [--threads 8]    frames, resumable
   python bob/tools/bobkit.py encode ph [--format desktop]      frames to videos/SmartPot_macro_*.mp4
   python bob/tools/bobkit.py still ph [--at 0.6] [--spp 96]    high-definition still in renders
@@ -19,8 +19,8 @@ them (doubled faces, for instance) is reported.
 
 render: frames go to build/bob/frames/<shot>_<format>/f_0001.png ...; a frame counts only when its PNG is complete
 (IEND chunk), so a run can stop at any moment and the next one redoes only what is missing or truncated. One Bob
-process uses every core; --threads N (or BOB_THREADS) appends render(threads=N) to the compiled scene, which Bob
-merges into the scene's own render() call.
+process uses every core; in render, preview and still, --threads N (or BOB_THREADS) appends render(threads=N) to
+the compiled scene, which Bob merges into the scene's own render() call.
 
 Videos: h264_nvenc when ffmpeg and the GPU allow it (checked once per run with a tiny encode), libx264 otherwise;
 SMARTPOT_ENCODER=nvenc|x264 forces one.
@@ -322,13 +322,13 @@ def report(job, data):
     return int(bool(problems))
 
 
-def preview(shot, fmt, moments, width, spp):
+def preview(shot, fmt, moments, width, spp, threads=None):
     """Hoja con varios momentos de una toma, para revisarla de un vistazo."""
     w, h = SIZES[fmt]
     size = (width, round(width * h / w)) if w > h else (round(width * w / h), width)
     folder = os.path.join(BUILD, "previews")
     os.makedirs(folder, exist_ok=True)
-    src = compiled(scene_path(shot))
+    src = compiled(scene_path(shot), threads)
     files = []
     for k, at in enumerate(moments):
         out = os.path.join(folder, "{}_{}_{}.png".format(shot, fmt, k))
@@ -581,9 +581,8 @@ def main():
     for fmt in formats:
         for shot in args.ids or list(SHOTS):
             if args.command == "preview":
-                preview(
-                    shot, fmt, [float(v) for v in (args.at or "0.1,0.5,0.92").split(",")], args.width, args.spp or 12
-                )
+                moments = [float(v) for v in (args.at or "0.1,0.5,0.92").split(",")]
+                preview(shot, fmt, moments, args.width, args.spp or 12, threads)
             elif args.command == "render":
                 render(shot, fmt, args.spp, shard, threads=threads)
             elif args.command == "encode":
