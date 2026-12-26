@@ -1,0 +1,198 @@
+{
+  "schema": "smartpot.formal-suite/1",
+  "models": [
+    {
+      "name": "CyberPhysicalCommandLoop",
+      "kind": "positive",
+      "spec": "SmartPot-API/formal/tla/CyberPhysicalCommandLoop.tla",
+      "cfg": "SmartPot-API/formal/tla/CyberPhysicalCommandLoop.cfg",
+      "check_deadlock": true
+    },
+    {
+      "name": "CyberPhysicalCommandLoop_Mut_NoLateAckReconcile",
+      "kind": "mutation",
+      "spec": "SmartPot-API/formal/tla/CyberPhysicalCommandLoop_Mut_NoLateAckReconcile.tla",
+      "cfg": "SmartPot-API/formal/tla/CyberPhysicalCommandLoop_Mut_NoLateAckReconcile.cfg",
+      "expect_fail": "NoSilentCyberPhysicalDivergence",
+      "check_deadlock": false
+    },
+    {
+      "name": "CyberPhysicalCommandLoop_Mut_NoInflightIndex",
+      "kind": "mutation",
+      "spec": "SmartPot-API/formal/tla/CyberPhysicalCommandLoop_Mut_NoInflightIndex.tla",
+      "cfg": "SmartPot-API/formal/tla/CyberPhysicalCommandLoop_Mut_NoInflightIndex.cfg",
+      "expect_fail": "OneInFlightPerActuator",
+      "check_deadlock": false
+    },
+    {
+      "name": "CyberPhysicalCommandLoop_Mut_NoCriticalCap",
+      "kind": "mutation",
+      "spec": "SmartPot-API/formal/tla/CyberPhysicalCommandLoop_Mut_NoCriticalCap.tla",
+      "cfg": "SmartPot-API/formal/tla/CyberPhysicalCommandLoop_Mut_NoCriticalCap.cfg",
+      "expect_fail": "CriticalActuatorBoundedDuration",
+      "check_deadlock": false
+    },
+    {
+      "name": "CyberPhysicalCommandLoop_Mut_SmallAckHistory",
+      "kind": "mutation",
+      "spec": "SmartPot-API/formal/tla/CyberPhysicalCommandLoop.tla",
+      "cfg": "SmartPot-API/formal/tla/CyberPhysicalCommandLoop_Mut_SmallAckHistory.cfg",
+      "expect_fail": "NoDuplicateActivationBeyondDedup",
+      "check_deadlock": false
+    },
+    {
+      "name": "MqttAuthnKeyRotationAndEviction",
+      "kind": "positive",
+      "spec": "SmartPot-API/formal/tla/MqttAuthnKeyRotationAndEviction.tla",
+      "cfg": "SmartPot-API/formal/tla/MqttAuthnKeyRotationAndEviction.cfg",
+      "check_deadlock": true
+    },
+    {
+      "name": "MqttAuthnKeyRotationAndEviction_Mut_NoGenFence",
+      "kind": "mutation",
+      "spec": "SmartPot-API/formal/tla/MqttAuthnKeyRotationAndEviction_Mut_NoGenFence.tla",
+      "cfg": "SmartPot-API/formal/tla/MqttAuthnKeyRotationAndEviction_Mut_NoGenFence.cfg",
+      "expect_fail": "NoRevokedKeyCachedAfterRotationOrDeletion",
+      "check_deadlock": false
+    },
+    {
+      "name": "MqttAuthnKeyRotationAndEviction_Mut_NoKickPagination",
+      "kind": "mutation",
+      "spec": "SmartPot-API/formal/tla/MqttAuthnKeyRotationAndEviction_Mut_NoKickPagination.tla",
+      "cfg": "SmartPot-API/formal/tla/MqttAuthnKeyRotationAndEviction_Mut_NoKickPagination.cfg",
+      "expect_fail": "NoDeletedCropAuthenticated",
+      "check_deadlock": false
+    },
+    {
+      "name": "MqttAuthnKeyRotationAndEviction_Mut_EarlyDisconnect",
+      "kind": "mutation",
+      "spec": "SmartPot-API/formal/tla/MqttAuthnKeyRotationAndEviction_Mut_EarlyDisconnect.tla",
+      "cfg": "SmartPot-API/formal/tla/MqttAuthnKeyRotationAndEviction_Mut_EarlyDisconnect.cfg",
+      "expect_fail": "OrderedShutdownDrainsBeforeDisconnect",
+      "check_deadlock": false
+    },
+    {
+      "name": "AuthSessionMcpAndQuotas",
+      "kind": "positive",
+      "spec": "SmartPot-API/formal/tla/AuthSessionMcpAndQuotas.tla",
+      "cfg": "SmartPot-API/formal/tla/AuthSessionMcpAndQuotas.cfg",
+      "check_deadlock": true
+    },
+    {
+      "name": "AuthSessionMcpAndQuotas_Mut_EphemeralSessionCache",
+      "kind": "mutation",
+      "spec": "SmartPot-API/formal/tla/AuthSessionMcpAndQuotas_Mut_EphemeralSessionCache.tla",
+      "cfg": "SmartPot-API/formal/tla/AuthSessionMcpAndQuotas_Mut_EphemeralSessionCache.cfg",
+      "expect_fail": "RevokedOrBumpedOrDeletedJwtRejected",
+      "check_deadlock": false
+    },
+    {
+      "name": "AuthSessionMcpAndQuotas_Mut_NoAdvisoryLock",
+      "kind": "mutation",
+      "spec": "SmartPot-API/formal/tla/AuthSessionMcpAndQuotas_Mut_NoAdvisoryLock.tla",
+      "cfg": "SmartPot-API/formal/tla/AuthSessionMcpAndQuotas_Mut_NoAdvisoryLock.cfg",
+      "expect_fail": "CropQuotaNeverExceeded",
+      "check_deadlock": false
+    },
+    {
+      "name": "AuthSessionMcpAndQuotas_Mut_NonAtomicResetConsume",
+      "kind": "mutation",
+      "spec": "SmartPot-API/formal/tla/AuthSessionMcpAndQuotas_Mut_NonAtomicResetConsume.tla",
+      "cfg": "SmartPot-API/formal/tla/AuthSessionMcpAndQuotas_Mut_NonAtomicResetConsume.cfg",
+      "expect_fail": "PasswordResetTokenSingleUse",
+      "check_deadlock": false
+    },
+    {
+      "name": "TelemetryAgentAndAIResilience",
+      "kind": "positive",
+      "spec": "SmartPot-API/formal/tla/TelemetryAgentAndAIResilience.tla",
+      "cfg": "SmartPot-API/formal/tla/TelemetryAgentAndAIResilience.cfg",
+      "check_deadlock": true
+    },
+    {
+      "name": "TelemetryAgentAndAIResilience_Mut_BreakerPanicAndStaleRace",
+      "kind": "mutation",
+      "spec": "SmartPot-API/formal/tla/TelemetryAgentAndAIResilience_Mut_BreakerPanicAndStaleRace.tla",
+      "cfg": "SmartPot-API/formal/tla/TelemetryAgentAndAIResilience_Mut_BreakerPanicAndStaleRace.cfg",
+      "expect_fail": "CircuitBreakerNeverPermanentlyWedged",
+      "check_deadlock": false
+    },
+    {
+      "name": "TelemetryAgentAndAIResilience_Mut_EphemeralChemBudget",
+      "kind": "mutation",
+      "spec": "SmartPot-API/formal/tla/TelemetryAgentAndAIResilience_Mut_EphemeralChemBudget.tla",
+      "cfg": "SmartPot-API/formal/tla/TelemetryAgentAndAIResilience_Mut_EphemeralChemBudget.cfg",
+      "expect_fail": "DailyChemicalDosesNeverExceedLimit",
+      "check_deadlock": false
+    },
+    {
+      "name": "TelemetryAgentAndAIResilience_Mut_LuaZeroOverwrite",
+      "kind": "mutation",
+      "spec": "SmartPot-API/formal/tla/TelemetryAgentAndAIResilience_Mut_LuaZeroOverwrite.tla",
+      "cfg": "SmartPot-API/formal/tla/TelemetryAgentAndAIResilience_Mut_LuaZeroOverwrite.cfg",
+      "expect_fail": "LuaDeadbandPreservesOptionalMetrics",
+      "check_deadlock": false
+    },
+    {
+      "name": "SignedModelHotReload",
+      "kind": "positive",
+      "spec": "SmartPot-AI/formal/tla/SignedModelHotReload.tla",
+      "cfg": "SmartPot-AI/formal/tla/SignedModelHotReload.cfg",
+      "check_deadlock": true
+    },
+    {
+      "name": "SignedModelHotReload_Mut_NoEd25519Check",
+      "kind": "mutation",
+      "spec": "SmartPot-AI/formal/tla/SignedModelHotReload_Mut_NoEd25519Check.tla",
+      "cfg": "SmartPot-AI/formal/tla/SignedModelHotReload_Mut_NoEd25519Check.cfg",
+      "expect_fail": "OnlyTrustedSignedVerifiedBundleActive",
+      "check_deadlock": false
+    },
+    {
+      "name": "SignedModelHotReload_Mut_PartialMultiSpeciesReload",
+      "kind": "mutation",
+      "spec": "SmartPot-AI/formal/tla/SignedModelHotReload_Mut_PartialMultiSpeciesReload.tla",
+      "cfg": "SmartPot-AI/formal/tla/SignedModelHotReload_Mut_PartialMultiSpeciesReload.cfg",
+      "expect_fail": "AtomicAllOrNothingMultiSpeciesReload",
+      "check_deadlock": false
+    },
+    {
+      "name": "SignedModelHotReload_Mut_SharedInferenceBreaker",
+      "kind": "mutation",
+      "spec": "SmartPot-AI/formal/tla/SignedModelHotReload_Mut_SharedInferenceBreaker.tla",
+      "cfg": "SmartPot-AI/formal/tla/SignedModelHotReload_Mut_SharedInferenceBreaker.cfg",
+      "expect_fail": "Learning503NeverTripsInferenceBreaker",
+      "check_deadlock": false
+    },
+    {
+      "name": "SmartPotSystem",
+      "kind": "positive",
+      "spec": ".github/formal/tla/SmartPotSystem.tla",
+      "cfg": ".github/formal/tla/SmartPotSystem.cfg",
+      "check_deadlock": true
+    },
+    {
+      "name": "SmartPotSystem_Refinement",
+      "kind": "positive",
+      "spec": ".github/formal/tla/SmartPotSystem_Refinement.tla",
+      "cfg": ".github/formal/tla/SmartPotSystem_Refinement.cfg",
+      "check_deadlock": true
+    },
+    {
+      "name": "SmartPotSystem_Mut_RevokedCredControl",
+      "kind": "mutation",
+      "spec": ".github/formal/tla/SmartPotSystem_Mut_RevokedCredControl.tla",
+      "cfg": ".github/formal/tla/SmartPotSystem_Mut_RevokedCredControl.cfg",
+      "expect_fail": "G4_RevokedCredentialCannotControlOrPublish",
+      "check_deadlock": false
+    },
+    {
+      "name": "SmartPotSystem_Mut_UntrustedModelLoad",
+      "kind": "mutation",
+      "spec": ".github/formal/tla/SmartPotSystem_Mut_UntrustedModelLoad.tla",
+      "cfg": ".github/formal/tla/SmartPotSystem_Mut_UntrustedModelLoad.cfg",
+      "expect_fail": "G6_NoUntrustedOrCorruptModelInference",
+      "check_deadlock": false
+    }
+  ]
+}
