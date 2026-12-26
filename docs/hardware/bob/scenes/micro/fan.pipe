@@ -1,0 +1,68 @@
+# Ventilador: la cámara empieza junto a las aspas quietas, que aceleran; el aire sale en estelas que cruzan el follaje,
+# las hojas se agitan y el calor acumulado entre ellas se disipa.
+# @hero fan_blades fan_ring
+# Escala: 1 unidad = 10 mm. Ventilador de pinza Ø150 mm, cinco aspas; hojas de 55–65 mm a 90–170 mm del aro.
+T0 = 0.0
+MOBILE = 0
+DUR = 7.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _ss(a,b,x) = clamp((x-a)/(b-a),0,1)**2*(3-2*clamp((x-a)/(b-a),0,1))
+def _F(x) = clamp(x,0,1)**3 - clamp(x,0,1)**4/2 + max(0, x-1)
+# Arranca a 0,6 s y llega a 540 °/s a los 3,6 s: con cinco aspas y 24 cuadros por segundo avanza 22,5° por cuadro,
+# lejos de los 36° en los que el giro parecería ir hacia atrás.
+W = 540.0
+SPIN = W*3.0*_F((clk-0.6)/3.0)
+# @use parts/actuators/clip_fan.pipe
+# @use common/leaves.pipe
+world(top="#123f30", horizon="#0B3D2B", bottom="#03140e", strength=0.55)
+# Caudal: sube con el giro (el aire tarda un poco en llegar al follaje).
+_k = _ss(1.2, 3.8, clk)
+_kl = _ss(1.8, 4.6, clk)
+
+# Estelas de aire: hilos finos que salen girando de las aspas y se abren hacia el follaje. Cada hilo es un tramo que
+# viaja por su hélice; su grosor va a cero en las puntas y al nacer o morir, así que nunca aparece de golpe.
+def _s0(i) = (clk*(0.30+0.10*rand(i,2)) + rand(i,3)) % 1.4 - 0.2
+def _env(s) = _ss(0.0, 0.10, s)*(1-_ss(0.80, 1.0, s))
+def _rr(i, s) = (2.0 + 3.6*rand(i,1))*(1 + 0.35*s)
+def _ra(i, s) = 6.283*rand(i,4) - 2.2*s - 0.5*clk
+def _rp(i, s) = (_rr(i,s)*cos(_ra(i,s)), -1.6 - 17.0*s, _rr(i,s)*sin(_ra(i,s)) - 0.8*s)
+def _wq(i, j) = clamp(_s0(i) + 0.30*j/20, 0, 1) + 0.0004*j
+def _wake(i) = tube([_rp(i, _wq(i,j)) for j in range(21)], r=[0.0015 + 0.013*_env(_wq(i,j))*sin(pi*j/20) for j in range(21)], segs=6)
+air_wakes = join(_wake(0), [_wake(i) for i in range(1,24)]) | smooth() | mat("air_wake", color="#DDF5EA", emissive="#DDF5EA", emission=0.55, alpha=0.45*_k, roughness=0.6)
+# Motas que viajan con la corriente: frenan al abrirse el chorro.
+def _mq(i) = (clk*0.22*_k + rand(i,13)) % 1
+motes = join([icosphere(0.012 + 0.012*rand(i,14), 1, at=_rp(i+40, _mq(i))) for i in range(60)]) | mat("mote", color="#f3fbf6", emissive="#DDF5EA", emission=0.4+0.8*_k)
+
+# Calor entre las hojas: velos tibios que suben despacio y el aire arrastra y disuelve.
+def _hp(i, v) = (-5.0 + 10.0*rand(i,21) + 0.25*sin(clk*1.3 + i + 3*v), -10.5 - 5.0*rand(i,22) - 6.0*_k*v - 4.0*_k, -2.5 + 4.0*rand(i,23) + 1.6*v + 0.25*clk)
+def _heat(i) = sheet([[(_hp(i, v)[0] + e*0.35*sin(pi*v), _hp(i, v)[1], _hp(i, v)[2]) for e in (-1,1)] for v in [j/14 for j in range(15)]], t=0.004)
+heat_shimmer = join(_heat(0), [_heat(i) for i in range(1,9)]) | mat("heat_veil", color="#F2B632", emissive="#F2B632", emission=0.45*(1-_k), alpha=0.10*(1-_k), roughness=0.8)
+
+# Follaje: hojas con su pecíolo; ceden con el aire y vibran cada una a su ritmo.
+def _fl(i) = _kl*(10*sin(clk*7.1+i*1.9) + 5*sin(clk*11.7+i*2.7)) + 3*sin(clk*1.3+i)
+def _lp(p, i, a, x, y, z, r) = p | rot(r+_fl(i), -16*_kl+0.5*_fl(i+3), 0) | rot(0,-a,0) | move(x,y,z)
+_lb = leaf_blade(6.0,0.32,0.20)
+_lv = leaf_veins(6.0,0.32,0.20)
+_L = [(0,150,4.0,-13.0,-3.2,-50),(1,168,-6.8,-12.2,-3.8,-58),(2,22,-7.4,-10.0,-0.6,62),(3,-60,0.6,-15.0,-1.4,40),(4,95,-2.5,-16.5,-5.8,-20),(5,200,7.0,-16.0,-4.2,-62)]
+leaves = join([_lp(_lb, L[0], L[1], L[2], L[3], L[4], L[5]) for L in _L]) | mat("leaf_skin", texture="@tex/leaf.png", tscale=6.0, color="#a9d58f", roughness=0.45, subsurface=0.45, sss_radius=0.06, sss_color="#7cc23a", bump_tex="@tex/leaf_bump.png", bump=3, clearcoat=0.2)
+leaf_ribs = join([_lp(_lv, L[0], L[1], L[2], L[3], L[4], L[5]) for L in _L]) | mat("leaf_vein", color="#9fd07a", roughness=0.42, subsurface=0.5)
+petioles = join([tube(spline([(L[2], L[3], L[4]), (L[2]*0.95, L[3]+0.3, L[4]-1.8), (L[2]*0.85, L[3]+0.5, -9.0), (L[2]*0.8, L[3]+0.6, -15.0)],8), r=[0.07,0.065,0.06,0.06,0.065,0.07,0.075,0.08], segs=10) for L in _L]) | smooth() | mat("stem", color="#4f8a35", roughness=0.45, subsurface=0.4)
+
+# Luz: clave cálida arriba a la izquierda, contraluz frío detrás del aro y relleno suave del lado del follaje.
+light("area", at=(-9,-12,10), look=(0,-6,0), power=2200, size=(4,4), color="#fff4df")
+light("area", at=(9,8,6), look=(0,0,0), power=1100, size=(1,6), color="#7fd0ff")
+light("area", at=(10,-14,-3), look=(0,-10,0), power=600, size=(3,3), color="#d9ffd0")
+light("area", at=(-3,6,10), look=(0,0,0), power=600, size=(5,1), color="#9ff0cf")
+
+# Cámara: junto al aro, rasante sobre las aspas → se aparta con el aire → termina entre las hojas mirando al ventilador.
+_cd = [(8.8,-4.6,2.6),(8.6,-4.9,2.6),(8.2,-10.8,2.6),(4.4,-18.6,1.6),(3.6,-20.8,1.2)]
+_td = [(2.6,0,0.4),(2.4,-0.2,0.4),(-0.6,-4.0,0.3),(-1.2,-9.0,0.2),(-1.2,-9.8,0.1)]
+_cm = [(8.6,-6.4,1.6),(8.4,-6.8,1.6),(7.4,-13.6,1.4),(3.6,-23.0,0.6),(3.0,-25.4,0.4)]
+_tm = [(0.6,-1.4,-1.2),(0.4,-1.6,-1.2),(0.7,-3.66,-1.4),(-0.6,-9.6,-2.2),(-0.6,-10.4,-2.4)]
+_s = u**3*(u*(6*u-15)+10)
+_cp = follow(_cm if MOBILE else _cd, _s)[0]
+_ct = follow(_tm if MOBILE else _td, _s)[0]
+_fd = sqrt((_cp[0]-_ct[0])**2 + (_cp[1]-_ct[1])**2 + (_cp[2]-_ct[2])**2)
+camera(_cp, _ct, fov=40 if MOBILE else 28, aperture=0.010*_fd, focus=_fd)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=168, fps=24, shutter=0.25, tonemap="aces", bloom=0.3, bounces=8, exposure=0)

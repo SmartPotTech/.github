@@ -1,0 +1,113 @@
+# Cabezal peristáltico en corte: carcasa seccionada (cara de corte menta), tres rodillos que aplastan la manguera de
+# silicona contra la pista y empujan la solución en bolos; anillo de tres segmentos que cuenta las dosis automáticas.
+# Escala: 1 unidad = 10 mm. Eje del rotor en Y; el plano de corte frontal está en y = -0.72 y la cámara mira desde -Y.
+# Cabezal de Ø48 mm, manguera de 8,4 mm de diámetro exterior y 6,6 mm interior, rodillos de Ø8,6 mm.
+ANG = 70.0  # @param
+# Longitud (en unidades) de manguera ya llena de solución, medida desde la entrada inferior izquierda.
+FILL = 40.0  # @param
+FLOWED = 0.0  # @param
+LIQ = "#D64545"  # @param
+LIQ_GLOW = 0.10  # @param
+# Altura donde termina la línea de salida (por debajo de la carcasa).
+OUT_Z = -5.6  # @param
+# Brillo del segmento del anillo que cuenta esta dosis (0 apagado, 1 encendido).
+DOSE = 0.0  # @param
+
+# Radio de la pista, radio de la línea media de la manguera, órbita y radio de los rodillos.
+RT = 2.25
+RC = 1.80
+RR = 1.66
+RHO = 0.43
+_rang = [radians(ANG + 120*k) for k in range(3)]
+def _rs1(th, a) = (RR*cos(th-a) + sqrt(RHO**2 - (RR*sin(th-a))**2)) if (abs(RR*sin(th-a)) < RHO and cos(th-a) > 0) else 0
+def _rs(th) = max(_rs1(th,_rang[0]), _rs1(th,_rang[1]), _rs1(th,_rang[2]))
+# Muestras de la manguera: entrada (curva), arco de 220°, salida y prolongación hasta OUT_Z;
+# cada una es (x, z, nx, nz, semiancho radial, semiancho axial, 0).
+def _bz(q, p0, p1, p2, p3) = (1-q)**3*p0 + 3*(1-q)**2*q*p1 + 3*(1-q)*q**2*p2 + q**3*p3
+def _db(q, p0, p1, p2, p3) = 3*(1-q)**2*(p1-p0) + 6*(1-q)*q*(p2-p1) + 3*q**2*(p3-p2)
+_ex = RC*cos(radians(200))
+_ez = RC*sin(radians(200))
+def _lead(q) = (_bz(q,-1.15,-1.15,_ex+0.41,_ex), _bz(q,-5.6,-3.0,_ez-1.13,_ez), _db(q,-1.15,-1.15,_ex+0.41,_ex), _db(q,-5.6,-3.0,_ez-1.13,_ez))
+def _leadpt(p) = (p[0], p[1], -p[3]/sqrt(p[2]**2+p[3]**2), p[2]/sqrt(p[2]**2+p[3]**2), 0.42, 0.42, 0.0)
+_in = [_leadpt(_lead(i/22)) for i in range(22)]
+def _arcp(th, inner) = ((RT+inner)/2*cos(th), (RT+inner)/2*sin(th), cos(th), sin(th), (RT-inner)/2, 0.42+(0.42-(RT-inner)/2)*0.25, 0.0)
+_ths = [radians(200 - 220*i/150) for i in range(151)]
+_arc = [_arcp(th, max(RC-0.45, min(RT-0.14, _rs(th)+0.006))) for th in _ths]
+_out = [(-p[0], p[1], -p[2], p[3], p[4], p[5], p[6]) for p in [_in[21-i] for i in range(22)]]
+_next = max(1, int((-5.6-OUT_Z)/0.18))
+_ext = [(1.15, -5.6-(-5.6-OUT_Z)*(k+1)/_next, 1.0, 0.0, 0.42, 0.42, 0.0) for k in range(_next)] if OUT_Z < -5.62 else []
+_path = _in + _arc + _out + _ext
+_np = len(_path)
+# Longitud acumulada a lo largo de la línea media: el frente de llenado avanza por longitud, no por muestra.
+def _seg(i) = sqrt((_path[i+1][0]-_path[i][0])**2 + (_path[i+1][1]-_path[i][1])**2)
+_cum = [0.0] + [sum([_seg(k) for k in range(i)]) for i in range(1, _np)]
+PATH_LEN = _cum[_np-1]
+def path_at(L) = _path[clamp(len([c for c in _cum if c < L]), 0, _np-1)]
+_iF = clamp(len([c for c in _cum if c < FILL]), 1, _np-1)
+def _ell(p, a, b) = [(p[0] + a*cos(2*pi*j/24)*p[2], b*sin(2*pi*j/24), p[1] + a*cos(2*pi*j/24)*p[3]) for j in range(24)]
+dose_tube = loft([_ell(p, p[4]+0.012, p[5]+0.012) for p in _path], closed=false) | smooth(70) | mat("silicone", color="#e2f6f0", alpha=0.11, roughness=0.05, clearcoat=1.0)
+# El hueco interior se cierra por completo bajo cada rodillo: el líquido queda separado en bolos.
+def _open(a) = clamp((a-0.10)/0.30, 0, 1)
+def _core(p) = _ell(p, max(0.008, (p[4]-0.09)*_open(p[4])), max(0.008, (p[5]-0.09)*_open(p[4])))
+dose_liquid = loft([_core(_path[i]) for i in range(min(_iF+1, _np))], closed=false) | smooth(70) | mat("dose_liquid", color=LIQ, roughness=0.08, clearcoat=1.0, emissive=LIQ, emission=LIQ_GLOW)
+# Por delante del frente, la manguera aún lleva agua clara.
+clear_water = loft([_core(_path[i]) for i in range(min(_iF, _np-2), _np)], closed=false) | move(0, 0, 0 if _iF < _np-1 else -60) | smooth(70) | mat("line_water", color="#d8f4ff", alpha=0.05, roughness=0.05, clearcoat=1.0)
+# Burbujas diminutas pegadas a la pared que viajan con la solución y delatan su avance; nacen y mueren con tamaño 0.
+def _bf(i) = (i/9 + FLOWED/max(FILL,1)) % 1
+def _bp(i) = path_at(_bf(i)*FILL)
+motes = join([sphere(0.012+0.038*sin(pi*_bf(i)), at=(_bp(i)[0] + _bp(i)[2]*0.35*_bp(i)[4]*(rand(i,3)-0.5), -_bp(i)[5]*0.80, _bp(i)[1] + _bp(i)[3]*0.35*_bp(i)[4]*(rand(i,3)-0.5))) for i in range(9) if _bp(i)[4] > 0.3]+[sphere(0.01, at=(0,3,-30))]) | smooth() | mat("glass", color="#ffffff", ior=1.15, roughness=0.02)
+# Línea de suministro: baja de la entrada, gira hacia atrás y sube por detrás del cabezal hacia la botella.
+_sup = spline([(-1.15,0,-5.5),(-1.15,0,-6.1),(-1.25,0.9,-6.75),(-1.7,2.6,-6.3),(-2.2,4.4,-3.5),(-2.6,6.5,1.5)], 10)
+supply_wall = tube(_sup, r=0.43, segs=24) | smooth() | mat("silicone_supply", color="#e2f6f0", alpha=0.11, roughness=0.05, clearcoat=1.0)
+supply_core = tube(_sup, r=0.32, segs=18) | smooth() | mat("dose_liquid", color=LIQ, roughness=0.08, clearcoat=1.0, emissive=LIQ, emission=LIQ_GLOW)
+
+# Carcasa: cuerpo con la cavidad del rotor y la ranura de las mangueras, seccionado en el plano frontal.
+HX = 2.78
+ZT = 2.72
+ZB = -4.4
+CR = 0.48
+RCAV = RT + 0.02
+def _arcpts(cx, cz, r, a0, a1, n) = [(cx + r*cos(radians(a0+(a1-a0)*i/n)), cz + r*sin(radians(a0+(a1-a0)*i/n))) for i in range(n+1)]
+def _rrect(x0, x1, z0, z1, r) = _arcpts(x1-r, z0+r, r, -90, 0, 8) + _arcpts(x1-r, z1-r, r, 0, 90, 8) + _arcpts(x0+r, z1-r, r, 90, 180, 8) + _arcpts(x0+r, z0+r, r, 180, 270, 8)
+_outline = [(RCAV, ZB)] + _rrect(-HX, HX, ZB, ZT, CR) + [(-RCAV, ZB), (-RCAV, 0.0)] + _arcpts(0, 0, RCAV, 179, 1, 72) + [(RCAV, 0.0)]
+housing = extrude2d(_outline, z0=-0.72, z1=0.73) | rot(90,0,0) | smooth(35) | mat("housing", color="#123a2c", roughness=0.34, clearcoat=0.55, rough_var=0.25, wear=0.15)
+# Cara de corte: misma silueta, una lámina menta mate al ras del plano frontal, con brillo irregular de pieza mecanizada.
+housing_cut = extrude2d(_outline, z0=0.72, z1=0.745) | rot(90,0,0) | mat("cut_mint", color="#00a46c", roughness=0.5, clearcoat=0.3, rough_var=0.5, wear=0.2)
+# Pernos pasantes seccionados por el corte: discos de acero en la cara menta.
+_bolts = [(sx*2.53, z) for sx in (-1,1) for z in (2.38, -3.98)]
+bolts = cyl(0.16, 1.40, axis="y", segs=40, at=[(x, -0.06, z) for (x,z) in _bolts]) | mat("bolt_steel", color="#dfe6e4", metallic=1, roughness=0.22, aniso=0.5, brush=spun)
+# Placa de montaje detrás del cabezal, con una oreja a la izquierda que lleva el anillo de dosis.
+mount_plate = extrude2d(_rrect(-3.45, 3.45, -4.85, 3.3, 0.45), z0=-1.25, z1=-0.70) | rot(90,0,0) | add(extrude2d(_rrect(-5.35, -2.5, 0.55, 3.3, 0.45), z0=-1.25, z1=-0.70) | rot(90,0,0)) | smooth(35) | mat("mount_plate", color="#0c1d17", roughness=0.42, clearcoat=0.35, rough_var=0.3, wear=0.2)
+# Motor de engranajes detrás del cabezal (lata de aluminio cepillado y tapa trasera).
+motor_can = cyl(1.75, 3.3, axis="y", segs=96) | bevel(all, 0.08, segs=2) | move(0, 2.85, -0.2) | smooth(40) | mat("motor_alu", color="#b9c3c4", metallic=1, roughness=0.32, aniso=0.6)
+motor_cap = cyl(1.55, 0.35, axis="y", segs=96) | bevel(all, 0.06, segs=2) | move(0, 4.6, -0.2) | smooth(40) | mat("motor_cap", color="#141c19", roughness=0.4, clearcoat=0.3)
+# Anillo de dosis en la oreja de la placa, mirando a la cámara: tres segmentos de guía de luz (tope de tres dosis
+# automáticas por día); se enciende el que cuenta esta dosis.
+RINGX = -4.18
+RINGZ = 2.18
+ring_bezel = cyl(0.78, 0.07, axis="y", segs=96) | bevel(all, 0.02) | move(RINGX, 0.665, RINGZ) | smooth(40) | mat("ring_bezel", color="#050c0a", roughness=0.16, clearcoat=0.9)
+def _sector(a0, a1) = extrude2d(_arcpts(RINGX, RINGZ, 0.64, a0, a1, 28) + _arcpts(RINGX, RINGZ, 0.44, a1, a0, 28), z0=-0.655, z1=-0.615) | rot(90,0,0)
+ring_lit = _sector(42, 138) | mat("ring_lit", color="#d8fbe9", roughness=0.35, emissive="#00B074", emission=0.04+3.0*DOSE)
+ring_dim = join(_sector(162, 258), [_sector(282, 378)]) | mat("ring_dim", color="#22332d", roughness=0.35, clearcoat=0.5)
+# Abrazaderas de la manguera en la ranura inferior, con su tornillo.
+_clamp = box(1.35, 1.0, 0.55) | cut(cyl(0.445, 2.0, z0=-1)) | cut(box(0.89, 1.0, 2) | move(0,-0.5,0)) | bevel(vertical, 0.05)
+clamps = join(_clamp | move(-1.15,0.15,-3.75), [_clamp | move(1.15,0.15,-3.75)]) | mat("clamp_plastic", color="#2c5a49", roughness=0.3, clearcoat=0.5)
+clamp_screws = cyl(0.12, 0.08, axis="y", segs=32, at=[(sx*1.62, -0.39, -3.75) for sx in (-1,1)]) | mat("screw_steel", color="#cdd8d5", metallic=1, roughness=0.22)
+
+# Rotor: plato trasero, rodillos con pestañas y araña frontal de tres brazos.
+def _rc(k) = (RR*cos(_rang[k]), RR*sin(_rang[k]))
+rear_disc = revolve([(0,0),(1.60,0),(1.68,0.05),(1.68,0.12),(1.60,0.17),(0,0.17)], segs=96) | rot(90,0,0) | move(0,0.66,0) | smooth() | mat("rotor_dark", color="#24342f", metallic=0.8, roughness=0.35)
+_rol = revolve([(0,-0.30),(RHO-0.05,-0.30),(RHO,-0.25),(RHO,0.40),(RHO-0.05,0.46),(0,0.46)], segs=72) | rot(90,0,0)
+rollers = join(_rol | move(_rc(0)[0], 0, _rc(0)[1]), [_rol | move(_rc(1)[0], 0, _rc(1)[1]), _rol | move(_rc(2)[0], 0, _rc(2)[1])]) | smooth(35) | mat("roller_white", color="#eef5f2", roughness=0.18, clearcoat=0.9)
+_spin = radians(ANG*2.6)
+roller_marks = sphere(0.06, at=[(_rc(k)[0]+0.25*cos(_spin+j*2*pi/3), -0.47, _rc(k)[1]+0.25*sin(_spin+j*2*pi/3)) for k in range(3) for j in range(3)]) | mat("roller_mark", color="#17382c", roughness=0.4)
+def _arm(k) = extrude2d([(0.0,-0.34),(1.66,-0.14),(1.80,0.0),(1.66,0.14),(0.0,0.34)], z0=0.56, z1=0.68) | rot(90,0,0) | rot(0,-(ANG+120*k),0)
+spider = join(_arm(0), [_arm(1), _arm(2)]) | bevel(all, 0.025) | mat("spider_alu", color="#9fb3ad", metallic=1, roughness=0.28, aniso=0.6)
+axles = join(cyl(0.17, 0.16, axis="y", segs=6) | move(_rc(0)[0], -0.74, _rc(0)[1]), [cyl(0.17, 0.16, axis="y", segs=6) | move(_rc(k)[0], -0.74, _rc(k)[1]) for k in (1,2)]) | mat("axle_steel", color="#dbe4e1", metallic=1, roughness=0.18)
+hub = revolve([(0,0),(0.52,0),(0.52,0.08),(0.44,0.17),(0,0.17)], segs=96) | rot(90,0,0) | move(0,-0.66,0) | smooth(40) | mat("hub_alu", color="#c9d2d2", metallic=1, roughness=0.22, aniso=0.7, brush=spun)
+shaft = cyl(0.17, 0.22, axis="y", segs=48) | cut(box(0.6, 0.6, 0.3) | move(0,0,0.27)) | rot(0,ANG,0) | move(0,-0.92,0) | mat("shaft_brass", color="#d9a441", metallic=1, roughness=0.24)
+# @preview
+camera((4.5,-13,4.2), (0,0,-0.6), fov=34)
+light("area", at=(-5,-6,6), look=(0,0,0), power=1500, size=(2,5))
+light("area", at=(7,-2,2), look=(0,0,0), power=800, size=(1,5), color="#7fd0ff")
+render(size=(900,900), spp=24, ground=false, tonemap="aces", exposure=0)

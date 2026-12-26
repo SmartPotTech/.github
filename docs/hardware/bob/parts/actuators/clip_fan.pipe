@@ -1,0 +1,31 @@
+# Ventilador de pinza Ø150 visto por dentro: aro, rejilla, cubo con motor, cinco aspas alabeadas, cuello y pinza.
+# Escala: 1 unidad = 10 mm. El aire sale hacia -Y (hacia el follaje); la rejilla delantera está retirada.
+SPIN = 0  # @param
+fan_ring = revolve([(6.85,-1.4),(7.25,-1.4),(7.6,-1.15),(7.6,1.15),(7.25,1.4),(6.85,1.4),(6.95,0),(6.85,-1.4)], segs=160) | smooth(40) | rot(90,0,0) | mat("ring_plastic", color="#17261F", roughness=0.35, clearcoat=0.4, rough_var=0.3, wear=0.12)
+fan_trim = torus(7.42,0.07, segs=160, rings=16) | rot(90,0,0) | move(0,-1.36,0) | smooth() | mat("trim_green", color="#00B074", roughness=0.3)
+# Aspa: perfil que gira de 38° en la raíz a 18° en la punta, con cuerda creciente.
+def _tw(s) = radians(40-23*s)
+def _ch(s) = 1.35+1.55*sin(1.75*s)
+def _sweep(s) = 0.95*s*s
+def _pt(s, c) = (1.25+5.35*s, 0-(c*_ch(s))*sin(_tw(s)) + 0.16*(1-4*c*c), (c*_ch(s))*cos(_tw(s))+_sweep(s))
+_blade = sheet(rows=[[_pt(i/18, j/12-0.5) for j in range(13)] for i in range(19)], t=0.085) | smooth(60)
+fan_blades = join(_blade | rot(0,SPIN,0), [_blade | rot(0,SPIN+72*k,0) for k in (1,2,3,4)]) | mat("blade_plastic", color="#2f5a49", roughness=0.28, clearcoat=0.6, rough_var=0.25, wear=0.08)
+fan_hub = revolve(spline([(0,-0.95),(0.8,-0.90),(1.35,-0.62),(1.55,-0.1)],8)+[(1.55,0.9),(0,0.9)], segs=96) | smooth(40) | rot(-90,0,0) | rot(0,SPIN,0) | mat("hub_plastic", color="#17261F", roughness=0.3, clearcoat=0.6)
+fan_cap = cyl(0.52,0.10,axis="y",segs=64) | bevel(all,0.02) | move(0,-0.94,0) | mat("cap_green", color="#00B074", roughness=0.35)
+fan_motor = cyl(1.9,1.7,axis="y",segs=96) | bevel(all,0.18,segs=4) | move(0,1.9,0) | mat("motor_plastic", color="#101a16", roughness=0.45)
+# Rejilla trasera: radios curvos y aros de alambre lacado.
+_wire = tube(spline([(1.8,1.15,0),(3.4,1.34,0.35),(5.2,1.34,0.95),(7.1,1.15,1.9)],8), r=0.07, segs=12) | smooth()
+fan_grille = join(_wire, [_wire | rot(0,18*k,0) for k in range(1,20)] + [torus(r,0.06,segs=128,rings=12) | rot(90,0,0) | move(0,1.33,0) for r in (2.0,3.5,5.0,6.5)]) | smooth() | mat("wire_steel", color="#8fa39a", roughness=0.3)
+# Rejillas de ventilación del motor y tornillo del cubo.
+motor_vents = box(0.10,0.9,0.45, at=[(1.92*cos(radians(30*k)), 1.9, 1.92*sin(radians(30*k))) for k in range(12)]) | mat("vent_dark", color="#060b09", roughness=0.7)
+fan_neck = tube(spline([(0,2.6,-1.4),(0,3.0,-4.0),(0,2.8,-7.0),(0,2.6,-9.4)],8), r=0.55, segs=32) | smooth() | mat("neck_plastic", color="#101a16", roughness=0.45, clearcoat=0.2, rough_var=0.3)
+neck_joint = sphere(0.85, at=(0,2.6,-1.4)) | smooth() | mat("joint_plastic", color="#17261F", roughness=0.35, clearcoat=0.4)
+# Pinza: mandíbulas con almohadillas sobre el borde de la estructura y muelle de acero.
+clamp_jaws = join(box(2.6,1.6,0.45, at=(0,2.6,-9.7)) | bevel(all,0.12), [box(2.6,1.6,0.45, at=(0,2.6,-11.3)) | bevel(all,0.12), box(0.45,1.6,2.05, at=(-1.1,2.6,-10.5)) | bevel(all,0.12)]) | mat("clamp_plastic", color="#17261F", roughness=0.4, clearcoat=0.3, rough_var=0.3)
+clamp_pads = box(2.2,1.3,0.12, at=[(0.15,2.6,-9.98),(0.15,2.6,-11.02)]) | mat("pad_rubber", color="#00B074", roughness=0.8)
+clamp_spring = tube([(-1.45+0.08*cos(k*0.6), 2.6+0.35*sin(k*0.6), -10.5+0.035*k-0.38) for k in range(24)], r=0.04, segs=8) | mat("spring_steel", color="#c9cfd2", metallic=1, roughness=0.25)
+# @preview
+light("area", at=(-7,-9,8), look=(0,0,0), power=1500, size=4)
+light("area", at=(8,3,4), look=(0,0,0), power=700, size=(1,6), color="#7fd0ff")
+camera((-7,-19,4), (0,0,0), fov=46)
+render(size=(900,900), spp=24, ground=false)

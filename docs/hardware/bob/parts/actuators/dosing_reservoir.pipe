@@ -1,0 +1,30 @@
+# Depósito de solución nutritiva en corte: superficie con oleaje suave y ondas de impacto, y cara frontal seccionada
+# por la que se ve lo que pasa bajo el agua (la dosis que se mezcla).
+# Escala: 1 unidad = 10 mm. La superficie está en z = RES_Z; la cara de corte, en y = RES_YF.
+clk = 0.0  # @param
+RES_Z = -9.2  # @param
+RES_YF = -1.4  # @param
+RES_YB = 6.0  # @param
+RES_X0 = -9.0  # @param
+RES_X1 = 11.0  # @param
+RES_BOT = -24.0  # @param
+# Punto de impacto (o de salida) y segundos desde el impacto; negativo: sin ondas de impacto.
+IMP_X = 1.15  # @param
+IMP_Y = 0.0  # @param
+S_IMP = -1.0  # @param
+RIP = 1.0  # @param
+
+_a = max(0, S_IMP)
+_front = 0.18 + 1.6*_a
+def _imp(r) = (RIP*(-0.22*exp(-((_a-0.07)/0.11)**2)*exp(-(r/0.32)**2) + 0.075*exp(-_a*1.1)*sin(11*(r-_front))*exp(-((r-_front*0.8)/(0.22+0.45*_a))**2))) if S_IMP > 0 else 0
+def res_zs(x, y) = RES_Z + 0.010*sin(1.7*x+clk*1.5+y) + 0.007*sin(2.9*y-clk*2.0+1.1*x) + _imp(sqrt((x-IMP_X)**2+(y-IMP_Y)**2))
+_rxs = [IMP_X + (RES_X1-IMP_X if k > 0 else IMP_X-RES_X0)*(1 if k > 0 else -1)*abs(k)**1.7 for k in linspace(-1, 1, 97)]
+_rys = [RES_YF + (RES_YB-RES_YF)*(j/44)**1.5 for j in range(45)]
+def _rrow(y) = [(x, y, res_zs(x, y)) for x in _rxs] + [(RES_X1, y, RES_BOT), (RES_X0, y, RES_BOT)]
+reservoir = loft([_rrow(y) for y in _rys], closed=false) | smooth(50) | mat("reservoir_water", color=(0.60,0.92,0.86), depth=14.0, transmission=1, ior=1.33, roughness=0.015)
+# Arista de la superficie sobre la cara de corte: una línea fina que dibuja el nivel del agua.
+waterline = tube([(x, RES_YF-0.006, res_zs(x, RES_YF)) for x in _rxs], r=0.018, segs=8) | smooth() | mat("waterline", color="#c8f7ea", emissive="#a8eedd", emission=0.45)
+# @preview
+camera((3,-16,-6), (0,0,-10), fov=34)
+light("area", at=(-5,-6,2), look=(0,0,-9), power=1500, size=(2,5))
+render(size=(900,600), spp=16, ground=false, tonemap="aces", exposure=0)

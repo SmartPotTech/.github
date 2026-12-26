@@ -1,0 +1,94 @@
+# Dosificador de nutrientes (diseño previsto): el anillo cuenta la dosis (una de las tres automáticas del día), la
+# cámara sigue el bolo de concentrado por la manguera hasta la salida sumergida y la dosis se abre en iones que se
+# suman a la solución.
+# @hero dose:300
+# Escala: 1 unidad = 10 mm. Cabezal Ø48 mm; salida sumergida a 110 mm bajo el eje; superficie a 86 mm.
+T0 = 0.0
+MOBILE = 0
+DUR = 9.0
+clk = T0 + t
+u = clamp(clk/DUR, 0, 1)
+def _ss(a,b,x) = clamp((x-a)/(b-a),0,1)**2*(3-2*clamp((x-a)/(b-a),0,1))
+def _F(x) = clamp(x,0,1)**3 - clamp(x,0,1)**4/2 + max(0, x-1)
+def _I(a,b,x) = (b-a)*_F((x-a)/(b-a))
+# El anillo se enciende al llegar la orden (0,6–1,2 s); el motor gira a 115 °/s desde 1,0 s y para cuando el frente
+# de concentrado sale por el difusor (6,3–6,9 s).
+DOSE = _ss(0.6, 1.2, clk)
+W0 = 2.0
+_th = W0*(_I(1.0,1.5,clk) - _I(6.3,6.9,clk))
+ANG = 25 - degrees(_th)
+FILL = 5.0 + 1.8*_th
+FLOWED = 1.8*_th
+LIQ = "#D9734E"
+LIQ_GLOW = 0.14
+OUT_Z = -11.0
+# @use parts/actuators/peristaltic_doser_interior.pipe
+RES_Z = -8.6
+RES_YF = -1.4
+IMP_X = 1.15
+S_IMP = -1.0
+# @use parts/actuators/dosing_reservoir.pipe
+
+world(top="#134a4f", horizon="#0B3D2B", bottom="#03140e", strength=0.6)
+tank_glow = box(22, 0.2, RES_Z-RES_BOT-0.6) | move(1, RES_YB+0.4, (RES_Z+RES_BOT)/2-0.32) | mat("tank_glow", color="#000000", emissive="#1f7a78", emission=0.42)
+
+# Difusor en la punta de la línea: capuchón con anillo menta y orificios por los que sale el concentrado.
+NX = 1.15
+ZO = -11.0
+diffuser = revolve([(0,ZO+0.35),(0.50,ZO+0.35),(0.56,ZO+0.25),(0.56,ZO-0.30),(0.48,ZO-0.40),(0,ZO-0.40)], segs=64) | cut(cyl(0.06, 0.4, axis="x", segs=12, at=[(NX+0.56*cos(radians(a)), 0.56*sin(radians(a)), ZO-0.12) for a in range(0,360,45)])) | move(NX,0,0) | smooth(40) | mat("diffuser", color="#1c4536", roughness=0.28, clearcoat=0.7)
+diffuser_ring = torus(0.55, 0.03, segs=64, rings=10) | move(NX,0,ZO+0.22) | smooth() | mat("hub_mint", color="#00B074", roughness=0.3, emissive="#00B074", emission=0.2)
+
+# Salida: el concentrado brota por los orificios en chorros finos que se curvan hacia abajo y se abren en nubes.
+S_OUT = clk - 6.42
+_o = max(0.08, _ss(0.0, 0.5, S_OUT))
+_e = clamp(S_OUT/2.6, 0.03, 1)
+_dil = _ss(0.6, 2.4, S_OUT)
+AMB = keys(S_OUT, [(0.0,"#D9734E"),(1.0,"#E39A58"),(2.4,"#F2B632")], ease="linear")
+def _jp(k, v) = (NX + (0.56 + 1.3*_e*v**0.7)*cos(radians(45*k) + 0.6*v*_e), (0.56 + 1.3*_e*v**0.7)*sin(radians(45*k) + 0.6*v*_e), ZO-0.12 - 1.4*_e*v*v)
+_jw = [0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13]
+# Núcleo de cada chorro junto al orificio: un hilo brillante que se adelgaza.
+dose_jets = join([tube([_jp(k, 0.45*_o*i/8) for i in range(9)], r=[0.035*(1-0.08*i) for i in range(9)], segs=8) for k in range(8)]) | move(0,0,0 if S_OUT > 0.02 else -60) | smooth() | mat("conc_plume", color=AMB, emissive=AMB, emission=1.1*(1-0.7*_dil), alpha=0.55*(1-0.8*_dil), roughness=0.8)
+# Humo de concentrado: bocanadas suaves (capas concéntricas de baja opacidad) que crecen a lo largo de cada chorro.
+def _pv(i) = clamp(0.25 + 0.75*((i // 8)/4) + 0.06*rand(i,7), 0, 1)
+dose_cloud = join([icosphere((0.08+0.30*_e*_pv(i))*sc, 2, at=_jp(i % 8, _pv(i)*_o)) for i in range(40) for sc in (1.0, 0.62)]) | move(0,0,0 if S_OUT > 0.15 else -60) | smooth() | mat("conc_cloud", color=AMB, emissive=AMB, emission=0.55, alpha=0.07*(1-0.7*_dil), roughness=1)
+
+# Iones: al diluirse, la dosis se vuelve cationes (verde hoja) y aniones (azul agua) que se reparten y se mezclan
+# con los que ya había en la solución. Nacen con tamaño 0 dentro de la nube y crecen.
+def _ib(i) = S_OUT - 0.7 - 1.3*rand(i,51)
+def _ig(i) = clamp(_ib(i)/0.5, 0, 1)
+def _ipos(i) = (_jp(i % 8, 0.4+0.6*rand(i,52))[0] + (0.9*rand(i,53)-0.45 + 0.35*sin(clk*0.7+i))*clamp(_ib(i),0,2), _jp(i % 8, 0.4+0.6*rand(i,52))[1] + (0.6*rand(i,54)-0.3)*clamp(_ib(i),0,2), _jp(i % 8, 0.4+0.6*rand(i,52))[2] + (0.7*rand(i,55)-0.15 + 0.2*cos(clk*0.6+2*i))*clamp(_ib(i),0,2))
+new_cations = join([icosphere(0.055*_ig(i), 2, at=_ipos(i)) for i in range(90) if _ig(i) > 0.02 and i % 3 != 0] + [icosphere(0.01, 1, at=(0,4,-40))]) | smooth() | mat("cation", color="#7ff5c4", emissive="#00B074", emission=2.6)
+new_anions = join([icosphere(0.045*_ig(i), 2, at=_ipos(i)) for i in range(90) if _ig(i) > 0.02 and i % 3 == 0] + [icosphere(0.01, 1, at=(0,4,-40))]) | smooth() | mat("anion", color="#9fd6ff", emissive="#2D9CDB", emission=2.6)
+# Iones que ya estaban en la solución, a la deriva.
+_old = [(-5.5+13*rand(i,61) + 0.25*sin(clk*0.35+i), -0.9+4*rand(i,62), RES_Z-0.5-6.5*rand(i,63) + 0.2*cos(clk*0.3+2*i)) for i in range(70)]
+field_cations = icosphere(0.045, 2, at=[_old[i] for i in range(70) if i % 3 != 0]) | smooth() | mat("cation_field", color="#7ff5c4", emissive="#00B074", emission=1.6)
+field_anions = icosphere(0.038, 2, at=[_old[i] for i in range(70) if i % 3 == 0]) | smooth() | mat("anion_field", color="#9fd6ff", emissive="#2D9CDB", emission=1.6)
+
+# Luz: clave suave arriba a la izquierda, tira fría a la derecha, contraluz menta y un relleno frontal bajo.
+light("area", at=(-6,-8,8), look=(0,0,0), power=1300, size=(3,5), color="#eefcff")
+light("area", at=(1.5,-12,1.5), look=(0,0,0.2), power=260, size=(4,2), color="#e8fff6")
+light("area", at=(8,-2,2), look=(0,0,-1), power=650, size=(1,5), color="#7fd0ff")
+light("area", at=(-3,6,5), look=(0,0,0), power=700, size=(4,1), color="#9ff0cf")
+light("area", at=(7,-5,-5.5), look=(NX,0,-8), power=300, size=(1,4), color="#ffe7cf")
+
+# Cámara: plano del cabezal con el anillo que se enciende → se acerca al frente de concentrado y lo sigue por la
+# manguera (arco y bajada) → se abre sobre el difusor cuando la dosis se reparte.
+_fp = path_at(FILL)
+_ft = (_fp[0], 0.0, _fp[1])
+_w1 = _ss(1.2, 2.6, clk)
+_w2 = _ss(5.4, 7.6, clk)
+_pa = (-0.4, -15.5, 1.9) if not MOBILE else (-0.9, -21.0, 0.4)
+_ta = (-2.6, 0.0, 0.0) if not MOBILE else (-0.95, 0.0, -1.6)
+_off = (3.4, -5.6, 1.3) if not MOBILE else (2.2, -8.2, 0.8)
+_tsh = (-1.3, 0, 0.1) if not MOBILE else (-0.3, 0, -0.6)
+_pb = (_ft[0]+_off[0], _off[1], _ft[2]+_off[2])
+_tb = (_ft[0]+_tsh[0], 0.0, _ft[2]+_tsh[2])
+_pc2 = (3.4, -11.2, -9.6) if not MOBILE else (2.2, -11.6, -10.0)
+_tc = (-1.2, 0.0, -11.4) if not MOBILE else (1.1, 0.0, -12.5)
+def _mix(a, b, c) = (lerp(lerp(a[0],b[0],_w1),c[0],_w2), lerp(lerp(a[1],b[1],_w1),c[1],_w2), lerp(lerp(a[2],b[2],_w1),c[2],_w2))
+_cp = _mix(_pa, _pb, _pc2)
+_ct = _mix(_ta, _tb, _tc)
+_sj = _mix((-1.2,-0.4,0.6), (_ft[0],-0.4,_ft[2]), (NX,0,-11.8))
+_fd = sqrt((_cp[0]-_sj[0])**2 + (_cp[1]-_sj[1])**2 + (_cp[2]-_sj[2])**2)
+camera(_cp, _ct, fov=44 if MOBILE else 28, aperture=0.010*_fd, focus=_fd)
+render(size=(1080,1920) if MOBILE else (1920,1080), spp=16, ground=false, frames=216, fps=24, tonemap="aces", bloom=0.3, bounces=8, exposure=0)
