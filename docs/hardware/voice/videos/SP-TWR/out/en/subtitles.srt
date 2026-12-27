@@ -1,0 +1,27 @@
+1
+00:00:00,350 --> 00:00:04,790
+Twenty-four strawberry plants on a single column, with water running down the inside.
+
+2
+00:00:07,350 --> 00:00:13,821
+Tank, pocket, light and air: each sensor watches its own spot, and they all report every 30 seconds.
+
+3
+00:00:16,350 --> 00:00:23,330
+The lid comes off: board, relays and display, all standard. And every order has a limit: one second to one hour.
+
+4
+00:00:25,350 --> 00:00:30,453
+The agent knows the strawberry's ideal range. Below the line, it answers with an order.
+
+5
+00:00:32,350 --> 00:00:39,330
+Substrate at 31%. The P on the display is the pump: it pushes water to the top, and gravity feeds every level.
+
+6
+00:00:43,350 --> 00:00:47,350
+Between waterings, at least ten minutes, so the roots never sit soaked.
+
+7
+00:00:49,350 --> 00:00:53,793
+Standard parts, MIT license. Build yours at smartpot.app.

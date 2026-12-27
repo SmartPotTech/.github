@@ -1,0 +1,132 @@
+{
+ "say": {
+  "es": {
+   "28 %": "veintiocho por ciento",
+   "31 %": "treinta y uno por ciento",
+   "160 lux": "ciento sesenta lux",
+   "29,6 °C": "Veintinueve coma seis grados",
+   "30 segundos": "treinta segundos",
+   "pH": "pe hache",
+   "la P": "la pe",
+   "La P": "La pe",
+   "la L": "la ele",
+   "la F": "la efe",
+   "MIT": "eme i te",
+   "smartpot.app": "smartpot punto app"
+  },
+  "en": {
+   "28%": "twenty-eight percent",
+   "31%": "thirty-one percent",
+   "160 lux": "a hundred and sixty lux",
+   "29.6 °C": "Twenty-nine point six degrees",
+   "30 seconds": "thirty seconds",
+   "pH": "P H",
+   "MIT": "M I T",
+   "smartpot.app": "smartpot dot app"
+  }
+ },
+ "scenes": {
+  "es": [
+   {
+    "id": "01_sistema",
+    "start": 0,
+    "end": 7,
+    "seed": 100,
+    "text": "Un tomate en su maceta y, debajo, un depósito que recoge el drenaje y lo reutiliza."
+   },
+   {
+    "id": "02_sensores",
+    "start": 7,
+    "end": 16,
+    "seed": 100,
+    "text": "Acidez y nutrientes en el depósito, humedad junto a la raíz, luz y aire arriba: una lectura cada 30 segundos."
+   },
+   {
+    "id": "03_control",
+    "start": 16,
+    "end": 25,
+    "seed": 100,
+    "text": "Dentro, piezas estándar: placa, relés y pantalla. Si se cae la conexión, a los cinco minutos apaga bomba y humidificador."
+   },
+   {
+    "id": "04_datos",
+    "start": 25,
+    "end": 32,
+    "seed": 100,
+    "text": "El agente conoce el rango ideal del tomate. Si cruza la línea, sale una orden."
+   },
+   {
+    "id": "05_respuesta",
+    "start": 32,
+    "end": 43,
+    "seed": 100,
+    "text": "Sustrato al 28 %. En pantalla aparece la P: bomba encendida. El rotor sube el agua y la placa confirma la orden."
+   },
+   {
+    "id": "06_crecimiento",
+    "start": 43,
+    "end": 49,
+    "seed": 100,
+    "text": "Luego espera diez minutos antes de volver a regar. La raíz también respira."
+   },
+   {
+    "id": "07_cierre",
+    "start": 49,
+    "end": 54,
+    "seed": 100,
+    "text": "Piezas estándar, licencia MIT. Hazla tú: smartpot.app."
+   }
+  ],
+  "en": [
+   {
+    "id": "01_sistema",
+    "start": 0,
+    "end": 7,
+    "seed": 100,
+    "text": "One potted tomato. Below it, a tank that collects the drainage and reuses it."
+   },
+   {
+    "id": "02_sensores",
+    "start": 7,
+    "end": 16,
+    "seed": 100,
+    "text": "Acidity and nutrients in the tank, moisture at the root, light and air above: one reading every 30 seconds."
+   },
+   {
+    "id": "03_control",
+    "start": 16,
+    "end": 25,
+    "seed": 100,
+    "text": "Inside, standard parts: board, relays and display. If the connection drops, after five minutes it shuts off pump and humidifier."
+   },
+   {
+    "id": "04_datos",
+    "start": 25,
+    "end": 32,
+    "seed": 100,
+    "text": "The agent knows the tomato's ideal range. Cross that line, and an order goes out."
+   },
+   {
+    "id": "05_respuesta",
+    "start": 32,
+    "end": 43,
+    "seed": 100,
+    "text": "Substrate at 28%. The letter P appears on the display: pump on. The rotor lifts the water, and the board confirms the order."
+   },
+   {
+    "id": "06_crecimiento",
+    "start": 43,
+    "end": 49,
+    "seed": 100,
+    "text": "Then it waits ten minutes before watering again. Roots need air too."
+   },
+   {
+    "id": "07_cierre",
+    "start": 49,
+    "end": 54,
+    "seed": 100,
+    "text": "Standard parts, MIT license. Build yours at smartpot.app."
+   }
+  ]
+ }
+}

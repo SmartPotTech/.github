@@ -1,0 +1,27 @@
+1
+00:00:00,350 --> 00:00:04,665
+Veinticuatro plantas de fresa en una sola columna, con el agua bajando por dentro.
+
+2
+00:00:07,350 --> 00:00:15,026
+Depósito, bolsillo, luz y aire: cada sensor vigila su punto, y todos entregan datos cada 30 segundos.
+
+3
+00:00:16,350 --> 00:00:23,995
+Se abre la tapa: placa, relés y pantalla, todo estándar. Y cada orden tiene límite: de un segundo a una hora.
+
+4
+00:00:25,350 --> 00:00:30,729
+El agente conoce el rango ideal de la fresa. Bajo la línea, responde con una orden.
+
+5
+00:00:32,350 --> 00:00:40,385
+Sustrato al 31 %. La P de la pantalla es la bomba: empuja el agua hasta arriba y la gravedad riega cada nivel.
+
+6
+00:00:43,350 --> 00:00:47,747
+Entre riego y riego, al menos diez minutos, para no encharcar las raíces.
+
+7
+00:00:49,350 --> 00:00:53,800
+Piezas estándar, licencia MIT. Hazla tú: smartpot.app.

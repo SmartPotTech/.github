@@ -1,0 +1,27 @@
+1
+00:00:00,350 --> 00:00:04,521
+Fifteen heads of lettuce float on the water, their roots always submerged.
+
+2
+00:00:07,350 --> 00:00:15,311
+The probes reach through the raft into the solution. Outside, light and climate. A full reading every 30 seconds.
+
+3
+00:00:16,350 --> 00:00:23,273
+Inside, standard parts. Every order has a limit, from one second to one hour, and the board confirms it.
+
+4
+00:00:25,350 --> 00:00:30,006
+Daylight fades. It drops below the ideal range, and the agent responds.
+
+5
+00:00:32,350 --> 00:00:40,688
+Only 160 lux. The letter L appears, and the panel turns on. Below, the air pump fills the water with bubbles.
+
+6
+00:00:43,350 --> 00:00:46,815
+Chemistry takes it slow: three doses a day at most.
+
+7
+00:00:49,350 --> 00:00:53,800
+Standard parts, MIT license. Build yours at smartpot.app.

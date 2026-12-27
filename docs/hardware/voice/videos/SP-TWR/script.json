@@ -1,0 +1,132 @@
+{
+ "say": {
+  "es": {
+   "28 %": "veintiocho por ciento",
+   "31 %": "treinta y uno por ciento",
+   "160 lux": "ciento sesenta lux",
+   "29,6 °C": "Veintinueve coma seis grados",
+   "30 segundos": "treinta segundos",
+   "pH": "pe hache",
+   "la P": "la pe",
+   "La P": "La pe",
+   "la L": "la ele",
+   "la F": "la efe",
+   "MIT": "eme i te",
+   "smartpot.app": "smartpot punto app"
+  },
+  "en": {
+   "28%": "twenty-eight percent",
+   "31%": "thirty-one percent",
+   "160 lux": "a hundred and sixty lux",
+   "29.6 °C": "Twenty-nine point six degrees",
+   "30 seconds": "thirty seconds",
+   "pH": "P H",
+   "MIT": "M I T",
+   "smartpot.app": "smartpot dot app"
+  }
+ },
+ "scenes": {
+  "es": [
+   {
+    "id": "01_sistema",
+    "start": 0,
+    "end": 7,
+    "seed": 100,
+    "text": "Veinticuatro plantas de fresa en una sola columna, con el agua bajando por dentro."
+   },
+   {
+    "id": "02_sensores",
+    "start": 7,
+    "end": 16,
+    "seed": 100,
+    "text": "Depósito, bolsillo, luz y aire: cada sensor vigila su punto, y todos entregan datos cada 30 segundos."
+   },
+   {
+    "id": "03_control",
+    "start": 16,
+    "end": 25,
+    "seed": 100,
+    "text": "Se abre la tapa: placa, relés y pantalla, todo estándar. Y cada orden tiene límite: de un segundo a una hora."
+   },
+   {
+    "id": "04_datos",
+    "start": 25,
+    "end": 32,
+    "seed": 100,
+    "text": "El agente conoce el rango ideal de la fresa. Bajo la línea, responde con una orden."
+   },
+   {
+    "id": "05_respuesta",
+    "start": 32,
+    "end": 43,
+    "seed": 100,
+    "text": "Sustrato al 31 %. La P de la pantalla es la bomba: empuja el agua hasta arriba y la gravedad riega cada nivel."
+   },
+   {
+    "id": "06_crecimiento",
+    "start": 43,
+    "end": 49,
+    "seed": 100,
+    "text": "Entre riego y riego, al menos diez minutos, para no encharcar las raíces."
+   },
+   {
+    "id": "07_cierre",
+    "start": 49,
+    "end": 54,
+    "seed": 100,
+    "text": "Piezas estándar, licencia MIT. Hazla tú: smartpot.app."
+   }
+  ],
+  "en": [
+   {
+    "id": "01_sistema",
+    "start": 0,
+    "end": 7,
+    "seed": 100,
+    "text": "Twenty-four strawberry plants on a single column, with water running down the inside."
+   },
+   {
+    "id": "02_sensores",
+    "start": 7,
+    "end": 16,
+    "seed": 100,
+    "text": "Tank, pocket, light and air: each sensor watches its own spot, and they all report every 30 seconds."
+   },
+   {
+    "id": "03_control",
+    "start": 16,
+    "end": 25,
+    "seed": 100,
+    "text": "The lid comes off: board, relays and display, all standard. And every order has a limit: one second to one hour."
+   },
+   {
+    "id": "04_datos",
+    "start": 25,
+    "end": 32,
+    "seed": 100,
+    "text": "The agent knows the strawberry's ideal range. Below the line, it answers with an order."
+   },
+   {
+    "id": "05_respuesta",
+    "start": 32,
+    "end": 43,
+    "seed": 100,
+    "text": "Substrate at 31%. The P on the display is the pump: it pushes water to the top, and gravity feeds every level."
+   },
+   {
+    "id": "06_crecimiento",
+    "start": 43,
+    "end": 49,
+    "seed": 100,
+    "text": "Between waterings, at least ten minutes, so the roots never sit soaked."
+   },
+   {
+    "id": "07_cierre",
+    "start": 49,
+    "end": 54,
+    "seed": 100,
+    "text": "Standard parts, MIT license. Build yours at smartpot.app."
+   }
+  ]
+ }
+}

@@ -1,0 +1,58 @@
+[
+ {
+  "id": "01_sistema",
+  "start_sec": 0.35,
+  "end_sec": 4.665,
+  "duration_sec": 4.315,
+  "tempo": 1.0,
+  "text": "Veinticuatro plantas de fresa en una sola columna, con el agua bajando por dentro."
+ },
+ {
+  "id": "02_sensores",
+  "start_sec": 7.35,
+  "end_sec": 15.026,
+  "duration_sec": 7.676,
+  "tempo": 1.0,
+  "text": "Depósito, bolsillo, luz y aire: cada sensor vigila su punto, y todos entregan datos cada 30 segundos."
+ },
+ {
+  "id": "03_control",
+  "start_sec": 16.35,
+  "end_sec": 23.995,
+  "duration_sec": 7.645,
+  "tempo": 1.0,
+  "text": "Se abre la tapa: placa, relés y pantalla, todo estándar. Y cada orden tiene límite: de un segundo a una hora."
+ },
+ {
+  "id": "04_datos",
+  "start_sec": 25.35,
+  "end_sec": 30.729,
+  "duration_sec": 5.379,
+  "tempo": 1.0,
+  "text": "El agente conoce el rango ideal de la fresa. Bajo la línea, responde con una orden."
+ },
+ {
+  "id": "05_respuesta",
+  "start_sec": 32.35,
+  "end_sec": 40.385,
+  "duration_sec": 8.035,
+  "tempo": 1.0,
+  "text": "Sustrato al 31 %. La P de la pantalla es la bomba: empuja el agua hasta arriba y la gravedad riega cada nivel."
+ },
+ {
+  "id": "06_crecimiento",
+  "start_sec": 43.35,
+  "end_sec": 47.747,
+  "duration_sec": 4.397,
+  "tempo": 1.0,
+  "text": "Entre riego y riego, al menos diez minutos, para no encharcar las raíces."
+ },
+ {
+  "id": "07_cierre",
+  "start_sec": 49.35,
+  "end_sec": 53.8,
+  "duration_sec": 4.45,
+  "tempo": 1.093,
+  "text": "Piezas estándar, licencia MIT. Hazla tú: smartpot.app."
+ }
+]

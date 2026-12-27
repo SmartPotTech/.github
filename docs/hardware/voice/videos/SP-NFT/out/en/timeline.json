@@ -1,0 +1,58 @@
+[
+ {
+  "id": "01_sistema",
+  "start_sec": 0.35,
+  "end_sec": 4.568,
+  "duration_sec": 4.218,
+  "tempo": 1.0,
+  "text": "Thirty-six heads of lettuce on three levels, all fed from a single tank."
+ },
+ {
+  "id": "02_sensores",
+  "start_sec": 7.35,
+  "end_sec": 15.078,
+  "duration_sec": 7.728,
+  "tempo": 1.0,
+  "text": "Two probes read the solution the roots drink. Out of the water: light, temperature and humidity. Every 30 seconds."
+ },
+ {
+  "id": "03_control",
+  "start_sec": 16.35,
+  "end_sec": 24.121,
+  "duration_sec": 7.771,
+  "tempo": 1.0,
+  "text": "Nothing exotic: standard board, relays and display. If it loses connection, after five minutes it shuts off pump and humidifier."
+ },
+ {
+  "id": "04_datos",
+  "start_sec": 25.35,
+  "end_sec": 30.501,
+  "duration_sec": 5.151,
+  "tempo": 1.0,
+  "text": "It's getting hot. Past the lettuce's ideal range, the agent sends back an order."
+ },
+ {
+  "id": "05_respuesta",
+  "start_sec": 32.35,
+  "end_sec": 40.003,
+  "duration_sec": 7.653,
+  "tempo": 1.0,
+  "text": "29.6 °C. The letter F appears on the display: fan on. Air moves, and the pump keeps the water running."
+ },
+ {
+  "id": "06_crecimiento",
+  "start_sec": 43.35,
+  "end_sec": 47.466,
+  "duration_sec": 4.116,
+  "tempo": 1.0,
+  "text": "pH and nutrients, no rush: three doses a day at most."
+ },
+ {
+  "id": "07_cierre",
+  "start_sec": 49.35,
+  "end_sec": 53.801,
+  "duration_sec": 4.451,
+  "tempo": 1.056,
+  "text": "Standard parts, MIT license. Build yours at smartpot.app."
+ }
+]

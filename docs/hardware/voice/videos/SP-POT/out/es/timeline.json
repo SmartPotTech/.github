@@ -1,0 +1,58 @@
+[
+ {
+  "id": "01_sistema",
+  "start_sec": 0.35,
+  "end_sec": 5.805,
+  "duration_sec": 5.455,
+  "tempo": 1.0,
+  "text": "Un tomate en su maceta y, debajo, un depósito que recoge el drenaje y lo reutiliza."
+ },
+ {
+  "id": "02_sensores",
+  "start_sec": 7.35,
+  "end_sec": 14.584,
+  "duration_sec": 7.234,
+  "tempo": 1.0,
+  "text": "Acidez y nutrientes en el depósito, humedad junto a la raíz, luz y aire arriba: una lectura cada 30 segundos."
+ },
+ {
+  "id": "03_control",
+  "start_sec": 16.35,
+  "end_sec": 24.357,
+  "duration_sec": 8.007,
+  "tempo": 1.0,
+  "text": "Dentro, piezas estándar: placa, relés y pantalla. Si se cae la conexión, a los cinco minutos apaga bomba y humidificador."
+ },
+ {
+  "id": "04_datos",
+  "start_sec": 25.35,
+  "end_sec": 30.375,
+  "duration_sec": 5.025,
+  "tempo": 1.0,
+  "text": "El agente conoce el rango ideal del tomate. Si cruza la línea, sale una orden."
+ },
+ {
+  "id": "05_respuesta",
+  "start_sec": 32.35,
+  "end_sec": 40.486,
+  "duration_sec": 8.136,
+  "tempo": 1.0,
+  "text": "Sustrato al 28 %. En pantalla aparece la P: bomba encendida. El rotor sube el agua y la placa confirma la orden."
+ },
+ {
+  "id": "06_crecimiento",
+  "start_sec": 43.35,
+  "end_sec": 47.768,
+  "duration_sec": 4.418,
+  "tempo": 1.0,
+  "text": "Luego espera diez minutos antes de volver a regar. La raíz también respira."
+ },
+ {
+  "id": "07_cierre",
+  "start_sec": 49.35,
+  "end_sec": 53.804,
+  "duration_sec": 4.454,
+  "tempo": 1.079,
+  "text": "Piezas estándar, licencia MIT. Hazla tú: smartpot.app."
+ }
+]

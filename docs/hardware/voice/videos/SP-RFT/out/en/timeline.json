@@ -1,0 +1,58 @@
+[
+ {
+  "id": "01_sistema",
+  "start_sec": 0.35,
+  "end_sec": 4.521,
+  "duration_sec": 4.171,
+  "tempo": 1.0,
+  "text": "Fifteen heads of lettuce float on the water, their roots always submerged."
+ },
+ {
+  "id": "02_sensores",
+  "start_sec": 7.35,
+  "end_sec": 15.311,
+  "duration_sec": 7.961,
+  "tempo": 1.0,
+  "text": "The probes reach through the raft into the solution. Outside, light and climate. A full reading every 30 seconds."
+ },
+ {
+  "id": "03_control",
+  "start_sec": 16.35,
+  "end_sec": 23.273,
+  "duration_sec": 6.923,
+  "tempo": 1.0,
+  "text": "Inside, standard parts. Every order has a limit, from one second to one hour, and the board confirms it."
+ },
+ {
+  "id": "04_datos",
+  "start_sec": 25.35,
+  "end_sec": 30.006,
+  "duration_sec": 4.656,
+  "tempo": 1.0,
+  "text": "Daylight fades. It drops below the ideal range, and the agent responds."
+ },
+ {
+  "id": "05_respuesta",
+  "start_sec": 32.35,
+  "end_sec": 40.688,
+  "duration_sec": 8.338,
+  "tempo": 1.0,
+  "text": "Only 160 lux. The letter L appears, and the panel turns on. Below, the air pump fills the water with bubbles."
+ },
+ {
+  "id": "06_crecimiento",
+  "start_sec": 43.35,
+  "end_sec": 46.815,
+  "duration_sec": 3.465,
+  "tempo": 1.0,
+  "text": "Chemistry takes it slow: three doses a day at most."
+ },
+ {
+  "id": "07_cierre",
+  "start_sec": 49.35,
+  "end_sec": 53.8,
+  "duration_sec": 4.45,
+  "tempo": 1.01,
+  "text": "Standard parts, MIT license. Build yours at smartpot.app."
+ }
+]

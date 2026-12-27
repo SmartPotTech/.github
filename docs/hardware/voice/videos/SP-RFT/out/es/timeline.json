@@ -1,0 +1,58 @@
+[
+ {
+  "id": "01_sistema",
+  "start_sec": 0.35,
+  "end_sec": 4.328,
+  "duration_sec": 3.978,
+  "tempo": 1.0,
+  "text": "Quince lechugas flotan sobre el agua, con las raíces siempre sumergidas."
+ },
+ {
+  "id": "02_sensores",
+  "start_sec": 7.35,
+  "end_sec": 15.264,
+  "duration_sec": 7.914,
+  "tempo": 1.0,
+  "text": "Las sondas atraviesan la balsa y miden la solución. Afuera, luz y clima. Una lectura completa cada 30 segundos."
+ },
+ {
+  "id": "03_control",
+  "start_sec": 16.35,
+  "end_sec": 23.399,
+  "duration_sec": 7.049,
+  "tempo": 1.0,
+  "text": "Por dentro, piezas estándar. Cada orden tiene límite, de un segundo a una hora, y la placa confirma que la cumplió."
+ },
+ {
+  "id": "04_datos",
+  "start_sec": 25.35,
+  "end_sec": 30.022,
+  "duration_sec": 4.672,
+  "tempo": 1.0,
+  "text": "Se va la luz del día. Queda por debajo de lo ideal, y el agente responde."
+ },
+ {
+  "id": "05_respuesta",
+  "start_sec": 32.35,
+  "end_sec": 39.868,
+  "duration_sec": 7.518,
+  "tempo": 1.0,
+  "text": "Solo 160 lux. Aparece la L y se enciende el panel. Abajo, la bomba de aire llena el agua de burbujas."
+ },
+ {
+  "id": "06_crecimiento",
+  "start_sec": 43.35,
+  "end_sec": 46.914,
+  "duration_sec": 3.564,
+  "tempo": 1.0,
+  "text": "La química, con calma: máximo tres dosis al día."
+ },
+ {
+  "id": "07_cierre",
+  "start_sec": 49.35,
+  "end_sec": 53.8,
+  "duration_sec": 4.45,
+  "tempo": 1.093,
+  "text": "Piezas estándar, licencia MIT. Hazla tú: smartpot.app."
+ }
+]

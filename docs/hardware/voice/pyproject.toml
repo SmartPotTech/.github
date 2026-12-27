@@ -1,0 +1,20 @@
+[project]
+name = "smartpot-voice"
+version = "0.1.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "faster-whisper>=1.2.1",
+    "qwen-tts",
+    "soundfile",
+    "torch",
+    "torchaudio",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+torchaudio = { index = "pytorch-cu128" }

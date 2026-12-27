@@ -1,0 +1,132 @@
+{
+ "say": {
+  "es": {
+   "28 %": "veintiocho por ciento",
+   "31 %": "treinta y uno por ciento",
+   "160 lux": "ciento sesenta lux",
+   "29,6 °C": "Veintinueve coma seis grados",
+   "30 segundos": "treinta segundos",
+   "pH": "pe hache",
+   "la P": "la pe",
+   "La P": "La pe",
+   "la L": "la ele",
+   "la F": "la efe",
+   "MIT": "eme i te",
+   "smartpot.app": "smartpot punto app"
+  },
+  "en": {
+   "28%": "twenty-eight percent",
+   "31%": "thirty-one percent",
+   "160 lux": "a hundred and sixty lux",
+   "29.6 °C": "Twenty-nine point six degrees",
+   "30 seconds": "thirty seconds",
+   "pH": "P H",
+   "MIT": "M I T",
+   "smartpot.app": "smartpot dot app"
+  }
+ },
+ "scenes": {
+  "es": [
+   {
+    "id": "01_sistema",
+    "start": 0,
+    "end": 7,
+    "seed": 100,
+    "text": "Quince lechugas flotan sobre el agua, con las raíces siempre sumergidas."
+   },
+   {
+    "id": "02_sensores",
+    "start": 7,
+    "end": 16,
+    "seed": 100,
+    "text": "Las sondas atraviesan la balsa y miden la solución. Afuera, luz y clima. Una lectura completa cada 30 segundos."
+   },
+   {
+    "id": "03_control",
+    "start": 16,
+    "end": 25,
+    "seed": 100,
+    "text": "Por dentro, piezas estándar. Cada orden tiene límite, de un segundo a una hora, y la placa confirma que la cumplió."
+   },
+   {
+    "id": "04_datos",
+    "start": 25,
+    "end": 32,
+    "seed": 100,
+    "text": "Se va la luz del día. Queda por debajo de lo ideal, y el agente responde."
+   },
+   {
+    "id": "05_respuesta",
+    "start": 32,
+    "end": 43,
+    "seed": 100,
+    "text": "Solo 160 lux. Aparece la L y se enciende el panel. Abajo, la bomba de aire llena el agua de burbujas."
+   },
+   {
+    "id": "06_crecimiento",
+    "start": 43,
+    "end": 49,
+    "seed": 100,
+    "text": "La química, con calma: máximo tres dosis al día."
+   },
+   {
+    "id": "07_cierre",
+    "start": 49,
+    "end": 54,
+    "seed": 100,
+    "text": "Piezas estándar, licencia MIT. Hazla tú: smartpot.app."
+   }
+  ],
+  "en": [
+   {
+    "id": "01_sistema",
+    "start": 0,
+    "end": 7,
+    "seed": 100,
+    "text": "Fifteen heads of lettuce float on the water, their roots always submerged."
+   },
+   {
+    "id": "02_sensores",
+    "start": 7,
+    "end": 16,
+    "seed": 100,
+    "text": "The probes reach through the raft into the solution. Outside, light and climate. A full reading every 30 seconds."
+   },
+   {
+    "id": "03_control",
+    "start": 16,
+    "end": 25,
+    "seed": 100,
+    "text": "Inside, standard parts. Every order has a limit, from one second to one hour, and the board confirms it."
+   },
+   {
+    "id": "04_datos",
+    "start": 25,
+    "end": 32,
+    "seed": 100,
+    "text": "Daylight fades. It drops below the ideal range, and the agent responds."
+   },
+   {
+    "id": "05_respuesta",
+    "start": 32,
+    "end": 43,
+    "seed": 100,
+    "text": "Only 160 lux. The letter L appears, and the panel turns on. Below, the air pump fills the water with bubbles."
+   },
+   {
+    "id": "06_crecimiento",
+    "start": 43,
+    "end": 49,
+    "seed": 100,
+    "text": "Chemistry takes it slow: three doses a day at most."
+   },
+   {
+    "id": "07_cierre",
+    "start": 49,
+    "end": 54,
+    "seed": 100,
+    "text": "Standard parts, MIT license. Build yours at smartpot.app."
+   }
+  ]
+ }
+}

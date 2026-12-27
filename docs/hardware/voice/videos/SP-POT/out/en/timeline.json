@@ -1,0 +1,58 @@
+[
+ {
+  "id": "01_sistema",
+  "start_sec": 0.35,
+  "end_sec": 5.217,
+  "duration_sec": 4.867,
+  "tempo": 1.0,
+  "text": "One potted tomato. Below it, a tank that collects the drainage and reuses it."
+ },
+ {
+  "id": "02_sensores",
+  "start_sec": 7.35,
+  "end_sec": 14.177,
+  "duration_sec": 6.827,
+  "tempo": 1.0,
+  "text": "Acidity and nutrients in the tank, moisture at the root, light and air above: one reading every 30 seconds."
+ },
+ {
+  "id": "03_control",
+  "start_sec": 16.35,
+  "end_sec": 24.799,
+  "duration_sec": 8.448,
+  "tempo": 1.019,
+  "text": "Inside, standard parts: board, relays and display. If the connection drops, after five minutes it shuts off pump and humidifier."
+ },
+ {
+  "id": "04_datos",
+  "start_sec": 25.35,
+  "end_sec": 30.264,
+  "duration_sec": 4.914,
+  "tempo": 1.0,
+  "text": "The agent knows the tomato's ideal range. Cross that line, and an order goes out."
+ },
+ {
+  "id": "05_respuesta",
+  "start_sec": 32.35,
+  "end_sec": 40.474,
+  "duration_sec": 8.124,
+  "tempo": 1.0,
+  "text": "Substrate at 28%. The letter P appears on the display: pump on. The rotor lifts the water, and the board confirms the order."
+ },
+ {
+  "id": "06_crecimiento",
+  "start_sec": 43.35,
+  "end_sec": 47.135,
+  "duration_sec": 3.785,
+  "tempo": 1.0,
+  "text": "Then it waits ten minutes before watering again. Roots need air too."
+ },
+ {
+  "id": "07_cierre",
+  "start_sec": 49.35,
+  "end_sec": 53.806,
+  "duration_sec": 4.456,
+  "tempo": 1.021,
+  "text": "Standard parts, MIT license. Build yours at smartpot.app."
+ }
+]
