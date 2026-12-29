@@ -1,0 +1,97 @@
+WEBVTT
+
+open_raft
+00:00:00.600 --> 00:00:06.350
+SmartPot · Balsa flotante (DWC)
+Lechuga · Albahaca
+Esto es SmartPot: un cultivo conectado que mide, decide y actúa. Entremos.
+
+ph
+00:00:07.000 --> 00:00:13.750
+Sensor de pH
+El vidrio del bulbo capta los iones de hidrógeno
+El bulbo de vidrio intercambia iones de hidrógeno con la solución: así se mide la acidez.
+
+tds
+00:00:14.400 --> 00:00:21.150
+Sensor TDS
+Dos electrodos miden los nutrientes disueltos
+Entre dos electrodos, los iones disueltos conducen la corriente: más nutrientes, más conductividad.
+
+light
+00:00:21.800 --> 00:00:27.550
+Sensor de luz
+Un fotodiodo mide la luz que recibe la planta
+Un fotodiodo cuenta la luz que llega a las hojas, en lux.
+
+climate
+00:00:28.200 --> 00:00:34.950
+Temperatura, humedad y presión
+Un chip bajo el abrigo ventilado
+Dentro del abrigo ventilado, un solo chip lee temperatura, humedad y presión.
+
+board
+00:00:35.600 --> 00:00:43.350
+Dentro de la unidad
+El ESP32 reúne y envía lecturas cada 30 s
+El ESP32 reúne las lecturas cada 30 segundos y las envía cifradas con TLS 1.3.
+
+relay
+00:00:44.000 --> 00:00:49.750
+El relé cierra
+Órdenes de 1 a 3600 s, cada una confirmada
+Llega una orden: el relé cierra y el equipo confirma que la ejecutó.
+
+lcd
+00:00:50.400 --> 00:00:55.150
+Todo a la vista
+P, L, F y H: los actuadores encendidos
+En la pantalla, la P avisa que la bomba está encendida.
+
+bubbles
+00:00:55.800 --> 00:01:02.550
+Oxígeno a las raíces
+El difusor libera columnas de burbujas
+En la balsa, el difusor llena el agua de oxígeno para las raíces.
+
+phdoser
+00:01:03.200 --> 00:01:10.950
+Dosificador de pH
+Diseño previsto: los rodillos empujan cada dosis
+Diseño previsto: unos rodillos empujan una dosis medida para corregir el pH.
+
+nutrient
+00:01:11.600 --> 00:01:19.350
+Dosificador de nutrientes
+Diseño previsto: máximo 3 dosis automáticas al día
+También previsto: nutrientes en dosis, como máximo tres automáticas al día.
+
+growlight
+00:01:20.000 --> 00:01:26.750
+Luz de cultivo
+Diodos y lentes que iluminan cada hoja
+La luz de cultivo enciende sus diodos y las lentes reparten la luz sobre cada hoja.
+
+fan
+00:01:27.400 --> 00:01:33.150
+Ventilador
+El aire renueva el follaje y disipa el calor
+El ventilador renueva el aire; el asistente deja diez minutos entre acciones automáticas.
+
+humidifier
+00:01:33.800 --> 00:01:41.550
+Humidificador
+Un disco ultrasónico convierte agua en niebla
+En el prototipo físico, un disco ultrasónico convierte el agua en niebla, con apagado de seguridad.
+
+grow_raft
+00:01:42.200 --> 00:01:46.950
+Crece en su punto
+Agua, nutrientes y luz cuando hacen falta
+Agua, nutrientes y luz, justo cuando hacen falta.
+
+close_raft
+00:01:47.600 --> 00:01:53.000
+Tu cultivo, a la vista
+smartpot.app
+SmartPot. Tu cultivo, a la vista en smartpot.app.

@@ -1,0 +1,115 @@
+WEBVTT
+
+open_tower
+00:00:00.600 --> 00:00:06.350
+SmartPot · Vertical tower
+Strawberry · Lettuce
+This is SmartPot: a connected crop that measures, decides and acts. Let's go inside.
+
+ph
+00:00:07.000 --> 00:00:13.750
+pH sensor
+The glass bulb picks up hydrogen ions
+The glass bulb trades hydrogen ions with the solution: that is how acidity is measured.
+
+tds
+00:00:14.400 --> 00:00:21.150
+TDS sensor
+Two electrodes measure dissolved nutrients
+Between two electrodes, dissolved ions carry the current: more nutrients, more conductivity.
+
+soil
+00:00:21.800 --> 00:00:28.550
+Substrate moisture
+An electric field senses water among the roots
+Without touching the water, an electric field senses how much moisture is left among the roots.
+
+light
+00:00:29.200 --> 00:00:34.950
+Light sensor
+A photodiode measures the light the plant gets
+A photodiode counts the light reaching the leaves, in lux.
+
+climate
+00:00:35.600 --> 00:00:42.350
+Temperature, humidity, pressure
+One chip inside the ventilated shield
+Inside the vented shield, a single chip reads temperature, humidity and pressure.
+
+board
+00:00:43.000 --> 00:00:50.750
+Inside the control unit
+The ESP32 gathers and sends readings every 30 s
+The ESP32 gathers the readings every 30 seconds and sends them encrypted over TLS 1.3.
+
+relay
+00:00:51.400 --> 00:00:57.150
+The relay closes
+Commands of 1 to 3600 s, each one confirmed
+A command arrives: the relay closes and the device confirms it ran.
+
+lcd
+00:00:57.800 --> 00:01:02.550
+Everything in view
+P, L, F and H: the actuators that are on
+On the display, the P shows that the pump is on.
+
+pump
+00:01:03.200 --> 00:01:09.950
+Water pump
+The impeller drives the nutrient solution
+The impeller spins up and drives the solution. Offline, it stops by itself after 300 seconds.
+
+valve
+00:01:10.600 --> 00:01:18.350
+The valve opens
+Water rushes in through the conduit
+The valve opens and the water rushes on toward the crop.
+
+cascade
+00:01:19.000 --> 00:01:25.750
+Inner cascade
+Water falls down the tower to 24 plants
+Water climbs the core of the tower and cascades down through its twenty-four plants.
+
+phdoser
+00:01:26.400 --> 00:01:34.150
+pH doser
+Planned design: the rollers push each dose
+Planned design: rollers push a measured dose to correct the pH.
+
+nutrient
+00:01:34.800 --> 00:01:42.550
+Nutrient doser
+Planned design: at most 3 automatic doses a day
+Also planned: nutrient doses, at most three automatic ones a day.
+
+growlight
+00:01:43.200 --> 00:01:49.950
+Grow light
+Diodes and lenses that light every leaf
+The grow light switches on its diodes and the lenses spread the light over every leaf.
+
+fan
+00:01:50.600 --> 00:01:56.350
+Fan
+Moving air refreshes the canopy and sheds heat
+The fan refreshes the air; the assistant leaves ten minutes between automatic actions.
+
+humidifier
+00:01:57.000 --> 00:02:04.750
+Humidifier
+An ultrasonic disc turns water into mist
+On the physical prototype, an ultrasonic disc turns water into mist, with a safety cut-off.
+
+grow_tower
+00:02:05.400 --> 00:02:10.150
+Growing just right
+Water, nutrients and light when needed
+Water, nutrients and light, right when they are needed.
+
+close_tower
+00:02:10.800 --> 00:02:16.200
+Your crop, in view
+smartpot.app
+SmartPot. Your crop, in view at smartpot.app.

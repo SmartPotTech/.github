@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated": "2026-12-24",
+ "generated": "2026-12-29",
  "systems": [
   {
    "code": "SP-POT",
@@ -17,8 +17,8 @@
    "manifest": "web/SP-POT/manifest.json",
    "modes": "web/SP-POT/modes.json",
    "scroll": {
-    "desktop": "web/SP-POT/scroll_desktop.json",
-    "mobile": "web/SP-POT/scroll_mobile.json"
+    "desktop": "web/SP-POT/scroll_film_desktop.json",
+    "mobile": "web/SP-POT/scroll_film_mobile.json"
    },
    "spin": {
     "PEPPER": {
@@ -142,6 +142,62 @@
      ],
      "duration": 23.67,
      "poster": "web/posters/SmartPot_SP-POT_assembly_mobile_es.webp"
+    },
+    {
+     "kind": "film",
+     "format": "desktop",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-POT_film_desktop_en.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 136.21,
+     "poster": "web/posters/SmartPot_SP-POT_film_desktop_en.webp",
+     "subtitles": "videos/SmartPot_SP-POT_film_desktop_en.vtt"
+    },
+    {
+     "kind": "film",
+     "format": "desktop",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-POT_film_desktop_es.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 136.21,
+     "poster": "web/posters/SmartPot_SP-POT_film_desktop_es.webp",
+     "subtitles": "videos/SmartPot_SP-POT_film_desktop_es.vtt"
+    },
+    {
+     "kind": "film",
+     "format": "mobile",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-POT_film_mobile_en.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 136.21,
+     "poster": "web/posters/SmartPot_SP-POT_film_mobile_en.webp",
+     "subtitles": "videos/SmartPot_SP-POT_film_mobile_en.vtt"
+    },
+    {
+     "kind": "film",
+     "format": "mobile",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-POT_film_mobile_es.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 136.21,
+     "poster": "web/posters/SmartPot_SP-POT_film_mobile_es.webp",
+     "subtitles": "videos/SmartPot_SP-POT_film_mobile_es.vtt"
     },
     {
      "kind": "turntable",
@@ -311,7 +367,33 @@
       2400
      ]
     }
-   ]
+   ],
+   "hero": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_open_pot_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_open_pot_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_open_pot_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_open_pot_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
   },
   {
    "code": "SP-NFT",
@@ -329,8 +411,8 @@
    "manifest": "web/SP-NFT/manifest.json",
    "modes": "web/SP-NFT/modes.json",
    "scroll": {
-    "desktop": "web/SP-NFT/scroll_desktop.json",
-    "mobile": "web/SP-NFT/scroll_mobile.json"
+    "desktop": "web/SP-NFT/scroll_film_desktop.json",
+    "mobile": "web/SP-NFT/scroll_film_mobile.json"
    },
    "spin": {
     "BASIL": {
@@ -462,6 +544,62 @@
      ],
      "duration": 26.42,
      "poster": "web/posters/SmartPot_SP-NFT_assembly_mobile_es.webp"
+    },
+    {
+     "kind": "film",
+     "format": "desktop",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-NFT_film_desktop_en.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 128.79,
+     "poster": "web/posters/SmartPot_SP-NFT_film_desktop_en.webp",
+     "subtitles": "videos/SmartPot_SP-NFT_film_desktop_en.vtt"
+    },
+    {
+     "kind": "film",
+     "format": "desktop",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-NFT_film_desktop_es.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 128.79,
+     "poster": "web/posters/SmartPot_SP-NFT_film_desktop_es.webp",
+     "subtitles": "videos/SmartPot_SP-NFT_film_desktop_es.vtt"
+    },
+    {
+     "kind": "film",
+     "format": "mobile",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-NFT_film_mobile_en.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 128.79,
+     "poster": "web/posters/SmartPot_SP-NFT_film_mobile_en.webp",
+     "subtitles": "videos/SmartPot_SP-NFT_film_mobile_en.vtt"
+    },
+    {
+     "kind": "film",
+     "format": "mobile",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-NFT_film_mobile_es.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 128.79,
+     "poster": "web/posters/SmartPot_SP-NFT_film_mobile_es.webp",
+     "subtitles": "videos/SmartPot_SP-NFT_film_mobile_es.vtt"
     },
     {
      "kind": "turntable",
@@ -676,7 +814,33 @@
       2400
      ]
     }
-   ]
+   ],
+   "hero": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_open_nft_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_open_nft_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_open_nft_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_open_nft_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
   },
   {
    "code": "SP-TWR",
@@ -693,8 +857,8 @@
    "manifest": "web/SP-TWR/manifest.json",
    "modes": "web/SP-TWR/modes.json",
    "scroll": {
-    "desktop": "web/SP-TWR/scroll_desktop.json",
-    "mobile": "web/SP-TWR/scroll_mobile.json"
+    "desktop": "web/SP-TWR/scroll_film_desktop.json",
+    "mobile": "web/SP-TWR/scroll_film_mobile.json"
    },
    "spin": {
     "LETTUCE": {
@@ -818,6 +982,62 @@
      ],
      "duration": 26.42,
      "poster": "web/posters/SmartPot_SP-TWR_assembly_mobile_es.webp"
+    },
+    {
+     "kind": "film",
+     "format": "desktop",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-TWR_film_desktop_en.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 136.21,
+     "poster": "web/posters/SmartPot_SP-TWR_film_desktop_en.webp",
+     "subtitles": "videos/SmartPot_SP-TWR_film_desktop_en.vtt"
+    },
+    {
+     "kind": "film",
+     "format": "desktop",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-TWR_film_desktop_es.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 136.21,
+     "poster": "web/posters/SmartPot_SP-TWR_film_desktop_es.webp",
+     "subtitles": "videos/SmartPot_SP-TWR_film_desktop_es.vtt"
+    },
+    {
+     "kind": "film",
+     "format": "mobile",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-TWR_film_mobile_en.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 136.21,
+     "poster": "web/posters/SmartPot_SP-TWR_film_mobile_en.webp",
+     "subtitles": "videos/SmartPot_SP-TWR_film_mobile_en.vtt"
+    },
+    {
+     "kind": "film",
+     "format": "mobile",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-TWR_film_mobile_es.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 136.21,
+     "poster": "web/posters/SmartPot_SP-TWR_film_mobile_es.webp",
+     "subtitles": "videos/SmartPot_SP-TWR_film_mobile_es.vtt"
     },
     {
      "kind": "turntable",
@@ -987,7 +1207,33 @@
       2400
      ]
     }
-   ]
+   ],
+   "hero": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_open_tower_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_open_tower_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_open_tower_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_open_tower_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
   },
   {
    "code": "SP-RFT",
@@ -1004,8 +1250,8 @@
    "manifest": "web/SP-RFT/manifest.json",
    "modes": "web/SP-RFT/modes.json",
    "scroll": {
-    "desktop": "web/SP-RFT/scroll_desktop.json",
-    "mobile": "web/SP-RFT/scroll_mobile.json"
+    "desktop": "web/SP-RFT/scroll_film_desktop.json",
+    "mobile": "web/SP-RFT/scroll_film_mobile.json"
    },
    "spin": {
     "BASIL": {
@@ -1129,6 +1375,62 @@
      ],
      "duration": 26.42,
      "poster": "web/posters/SmartPot_SP-RFT_assembly_mobile_es.webp"
+    },
+    {
+     "kind": "film",
+     "format": "desktop",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-RFT_film_desktop_en.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 113.0,
+     "poster": "web/posters/SmartPot_SP-RFT_film_desktop_en.webp",
+     "subtitles": "videos/SmartPot_SP-RFT_film_desktop_en.vtt"
+    },
+    {
+     "kind": "film",
+     "format": "desktop",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-RFT_film_desktop_es.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 113.0,
+     "poster": "web/posters/SmartPot_SP-RFT_film_desktop_es.webp",
+     "subtitles": "videos/SmartPot_SP-RFT_film_desktop_es.vtt"
+    },
+    {
+     "kind": "film",
+     "format": "mobile",
+     "lang": "en",
+     "crop": null,
+     "file": "videos/SmartPot_SP-RFT_film_mobile_en.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 113.0,
+     "poster": "web/posters/SmartPot_SP-RFT_film_mobile_en.webp",
+     "subtitles": "videos/SmartPot_SP-RFT_film_mobile_en.vtt"
+    },
+    {
+     "kind": "film",
+     "format": "mobile",
+     "lang": "es",
+     "crop": null,
+     "file": "videos/SmartPot_SP-RFT_film_mobile_es.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 113.0,
+     "poster": "web/posters/SmartPot_SP-RFT_film_mobile_es.webp",
+     "subtitles": "videos/SmartPot_SP-RFT_film_mobile_es.vtt"
     },
     {
      "kind": "turntable",
@@ -1298,7 +1600,33 @@
       2400
      ]
     }
-   ]
+   ],
+   "hero": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_open_raft_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_open_raft_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_open_raft_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_open_raft_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
   }
  ],
  "control": {
@@ -1357,5 +1685,1244 @@
    1100
   ]
  },
- "macros": []
+ "macros": [
+  {
+   "id": "ph",
+   "kind": "sensor",
+   "channel": "ph",
+   "systems": [
+    "SP-POT",
+    "SP-NFT",
+    "SP-TWR",
+    "SP-RFT"
+   ],
+   "seconds": 8,
+   "title": {
+    "es": "Sensor de pH",
+    "en": "pH sensor"
+   },
+   "text": {
+    "es": "El vidrio del bulbo capta los iones de hidrógeno",
+    "en": "The glass bulb picks up hydrogen ions"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_ph_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_ph_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_ph_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_ph_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_ph_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_ph_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_ph_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_ph_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "tds",
+   "kind": "sensor",
+   "channel": "tds",
+   "systems": [
+    "SP-POT",
+    "SP-NFT",
+    "SP-TWR",
+    "SP-RFT"
+   ],
+   "seconds": 8,
+   "title": {
+    "es": "Sensor TDS",
+    "en": "TDS sensor"
+   },
+   "text": {
+    "es": "Dos electrodos miden los nutrientes disueltos",
+    "en": "Two electrodes measure dissolved nutrients"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_tds_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_tds_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_tds_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_tds_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_tds_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_tds_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_tds_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_tds_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "soil",
+   "kind": "sensor",
+   "channel": "soilMoisture",
+   "systems": [
+    "SP-POT",
+    "SP-TWR"
+   ],
+   "seconds": 8,
+   "title": {
+    "es": "Humedad del sustrato",
+    "en": "Substrate moisture"
+   },
+   "text": {
+    "es": "Un campo eléctrico siente el agua entre las raíces",
+    "en": "An electric field senses water among the roots"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_soil_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_soil_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_soil_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_soil_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_soil_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_soil_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_soil_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_soil_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "light",
+   "kind": "sensor",
+   "channel": "brightness",
+   "systems": [
+    "SP-POT",
+    "SP-NFT",
+    "SP-TWR",
+    "SP-RFT"
+   ],
+   "seconds": 7,
+   "title": {
+    "es": "Sensor de luz",
+    "en": "Light sensor"
+   },
+   "text": {
+    "es": "Un fotodiodo mide la luz que recibe la planta",
+    "en": "A photodiode measures the light the plant gets"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_light_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 7.0,
+     "poster": "web/posters/SmartPot_macro_light_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_light_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 7.0,
+     "poster": "web/posters/SmartPot_macro_light_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_light_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_light_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_light_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_light_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "climate",
+   "kind": "sensor",
+   "channel": "temperature",
+   "systems": [
+    "SP-POT",
+    "SP-NFT",
+    "SP-TWR",
+    "SP-RFT"
+   ],
+   "seconds": 8,
+   "title": {
+    "es": "Temperatura, humedad y presión",
+    "en": "Temperature, humidity, pressure"
+   },
+   "text": {
+    "es": "Un chip bajo el abrigo ventilado",
+    "en": "One chip inside the ventilated shield"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_climate_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_climate_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_climate_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_climate_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_climate_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_climate_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_climate_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_climate_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "board",
+   "kind": "controller",
+   "channel": null,
+   "systems": [
+    "SP-POT",
+    "SP-NFT",
+    "SP-TWR",
+    "SP-RFT"
+   ],
+   "seconds": 9,
+   "title": {
+    "es": "Dentro de la unidad",
+    "en": "Inside the control unit"
+   },
+   "text": {
+    "es": "El ESP32 reúne y envía lecturas cada 30 s",
+    "en": "The ESP32 gathers and sends readings every 30 s"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_board_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 9.0,
+     "poster": "web/posters/SmartPot_macro_board_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_board_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 9.0,
+     "poster": "web/posters/SmartPot_macro_board_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_board_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_board_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_board_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_board_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "relay",
+   "kind": "controller",
+   "channel": null,
+   "systems": [
+    "SP-POT",
+    "SP-NFT",
+    "SP-TWR",
+    "SP-RFT"
+   ],
+   "seconds": 7,
+   "title": {
+    "es": "El relé cierra",
+    "en": "The relay closes"
+   },
+   "text": {
+    "es": "Órdenes de 1 a 3600 s, cada una confirmada",
+    "en": "Commands of 1 to 3600 s, each one confirmed"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_relay_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 7.0,
+     "poster": "web/posters/SmartPot_macro_relay_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_relay_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 7.0,
+     "poster": "web/posters/SmartPot_macro_relay_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_relay_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_relay_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_relay_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_relay_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "lcd",
+   "kind": "controller",
+   "channel": null,
+   "systems": [
+    "SP-POT",
+    "SP-NFT",
+    "SP-TWR",
+    "SP-RFT"
+   ],
+   "seconds": 6,
+   "title": {
+    "es": "Todo a la vista",
+    "en": "Everything in view"
+   },
+   "text": {
+    "es": "P, L, F y H: los actuadores encendidos",
+    "en": "P, L, F and H: the actuators that are on"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_lcd_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 6.0,
+     "poster": "web/posters/SmartPot_macro_lcd_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_lcd_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 6.0,
+     "poster": "web/posters/SmartPot_macro_lcd_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_lcd_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_lcd_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_lcd_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_lcd_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "pump",
+   "kind": "actuator",
+   "channel": "WATER_PUMP",
+   "systems": [
+    "SP-POT",
+    "SP-NFT",
+    "SP-TWR"
+   ],
+   "seconds": 8,
+   "title": {
+    "es": "Bomba de agua",
+    "en": "Water pump"
+   },
+   "text": {
+    "es": "El rodete empuja la solución nutritiva",
+    "en": "The impeller drives the nutrient solution"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_pump_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_pump_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_pump_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_pump_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_pump_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_pump_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_pump_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_pump_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "valve",
+   "kind": "actuator",
+   "channel": "WATER_PUMP",
+   "systems": [
+    "SP-POT",
+    "SP-NFT",
+    "SP-TWR"
+   ],
+   "seconds": 9,
+   "title": {
+    "es": "La válvula se abre",
+    "en": "The valve opens"
+   },
+   "text": {
+    "es": "El agua entra a presión por el conducto",
+    "en": "Water rushes in through the conduit"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_valve_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 9.0,
+     "poster": "web/posters/SmartPot_macro_valve_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_valve_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 9.0,
+     "poster": "web/posters/SmartPot_macro_valve_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_valve_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_valve_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_valve_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_valve_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "drip",
+   "kind": "actuator",
+   "channel": "WATER_PUMP",
+   "systems": [
+    "SP-POT"
+   ],
+   "seconds": 8,
+   "title": {
+    "es": "Gota a gota",
+    "en": "Drop by drop"
+   },
+   "text": {
+    "es": "Cuatro goteros de 2 L/h sobre las raíces",
+    "en": "Four 2 L/h drippers over the roots"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_drip_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_drip_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_drip_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_drip_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_drip_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_drip_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_drip_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_drip_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "film",
+   "kind": "actuator",
+   "channel": "WATER_PUMP",
+   "systems": [
+    "SP-NFT"
+   ],
+   "seconds": 8,
+   "title": {
+    "es": "Película de agua",
+    "en": "Water film"
+   },
+   "text": {
+    "es": "De 3 a 5 mm de solución bajo las raíces",
+    "en": "3 to 5 mm of solution under the roots"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_film_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_film_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_film_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_film_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_film_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_film_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_film_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_film_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "cascade",
+   "kind": "actuator",
+   "channel": "WATER_PUMP",
+   "systems": [
+    "SP-TWR"
+   ],
+   "seconds": 8,
+   "title": {
+    "es": "Cascada interior",
+    "en": "Inner cascade"
+   },
+   "text": {
+    "es": "El agua cae por la torre y riega 24 plantas",
+    "en": "Water falls down the tower to 24 plants"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_cascade_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_cascade_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_cascade_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_cascade_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_cascade_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_cascade_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_cascade_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_cascade_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "bubbles",
+   "kind": "actuator",
+   "channel": "WATER_PUMP",
+   "systems": [
+    "SP-RFT"
+   ],
+   "seconds": 8,
+   "title": {
+    "es": "Oxígeno a las raíces",
+    "en": "Oxygen for the roots"
+   },
+   "text": {
+    "es": "El difusor libera columnas de burbujas",
+    "en": "The air stone releases columns of bubbles"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_bubbles_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_bubbles_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_bubbles_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_bubbles_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_bubbles_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_bubbles_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_bubbles_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_bubbles_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "phdoser",
+   "kind": "actuator",
+   "channel": "PH_DOSER",
+   "systems": [
+    "SP-POT",
+    "SP-NFT",
+    "SP-TWR",
+    "SP-RFT"
+   ],
+   "seconds": 9,
+   "title": {
+    "es": "Dosificador de pH",
+    "en": "pH doser"
+   },
+   "text": {
+    "es": "Diseño previsto: los rodillos empujan cada dosis",
+    "en": "Planned design: the rollers push each dose"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_phdoser_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 9.0,
+     "poster": "web/posters/SmartPot_macro_phdoser_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_phdoser_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 9.0,
+     "poster": "web/posters/SmartPot_macro_phdoser_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_phdoser_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_phdoser_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_phdoser_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_phdoser_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "nutrient",
+   "kind": "actuator",
+   "channel": "NUTRIENT_DOSER",
+   "systems": [
+    "SP-POT",
+    "SP-NFT",
+    "SP-TWR",
+    "SP-RFT"
+   ],
+   "seconds": 9,
+   "title": {
+    "es": "Dosificador de nutrientes",
+    "en": "Nutrient doser"
+   },
+   "text": {
+    "es": "Diseño previsto: máximo 3 dosis automáticas al día",
+    "en": "Planned design: at most 3 automatic doses a day"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_nutrient_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 9.0,
+     "poster": "web/posters/SmartPot_macro_nutrient_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_nutrient_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 9.0,
+     "poster": "web/posters/SmartPot_macro_nutrient_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_nutrient_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_nutrient_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_nutrient_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_nutrient_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "growlight",
+   "kind": "actuator",
+   "channel": "UV_LIGHT",
+   "systems": [
+    "SP-POT",
+    "SP-NFT",
+    "SP-TWR",
+    "SP-RFT"
+   ],
+   "seconds": 8,
+   "title": {
+    "es": "Luz de cultivo",
+    "en": "Grow light"
+   },
+   "text": {
+    "es": "Diodos y lentes que iluminan cada hoja",
+    "en": "Diodes and lenses that light every leaf"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_growlight_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_growlight_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_growlight_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 8.0,
+     "poster": "web/posters/SmartPot_macro_growlight_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_growlight_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_growlight_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_growlight_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_growlight_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "fan",
+   "kind": "actuator",
+   "channel": "FAN",
+   "systems": [
+    "SP-POT",
+    "SP-NFT",
+    "SP-TWR",
+    "SP-RFT"
+   ],
+   "seconds": 7,
+   "title": {
+    "es": "Ventilador",
+    "en": "Fan"
+   },
+   "text": {
+    "es": "El aire renueva el follaje y disipa el calor",
+    "en": "Moving air refreshes the canopy and sheds heat"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_fan_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 7.0,
+     "poster": "web/posters/SmartPot_macro_fan_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_fan_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 7.0,
+     "poster": "web/posters/SmartPot_macro_fan_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_fan_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_fan_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_fan_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_fan_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  },
+  {
+   "id": "humidifier",
+   "kind": "actuator",
+   "channel": "HUMIDIFIER",
+   "systems": [
+    "SP-POT",
+    "SP-NFT",
+    "SP-TWR",
+    "SP-RFT"
+   ],
+   "seconds": 9,
+   "title": {
+    "es": "Humidificador",
+    "en": "Humidifier"
+   },
+   "text": {
+    "es": "Un disco ultrasónico convierte agua en niebla",
+    "en": "An ultrasonic disc turns water into mist"
+   },
+   "videos": {
+    "desktop": {
+     "file": "videos/SmartPot_macro_humidifier_desktop.mp4",
+     "size": [
+      1920,
+      1080
+     ],
+     "duration": 9.0,
+     "poster": "web/posters/SmartPot_macro_humidifier_desktop.webp"
+    },
+    "mobile": {
+     "file": "videos/SmartPot_macro_humidifier_mobile.mp4",
+     "size": [
+      1080,
+      1920
+     ],
+     "duration": 9.0,
+     "poster": "web/posters/SmartPot_macro_humidifier_mobile.webp"
+    }
+   },
+   "stills": {
+    "desktop": {
+     "file": "web/stills/SmartPot_macro_humidifier_desktop.webp",
+     "size": [
+      1280,
+      720
+     ],
+     "original": "renders/SmartPot_macro_humidifier_desktop.jpg",
+     "originalSize": [
+      2560,
+      1440
+     ]
+    },
+    "mobile": {
+     "file": "web/stills/SmartPot_macro_humidifier_mobile.webp",
+     "size": [
+      1280,
+      2276
+     ],
+     "original": "renders/SmartPot_macro_humidifier_mobile.jpg",
+     "originalSize": [
+      1440,
+      2560
+     ]
+    }
+   }
+  }
+ ]
 }

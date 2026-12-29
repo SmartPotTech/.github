@@ -1,0 +1,963 @@
+{
+ "code": "SP-NFT",
+ "format": "mobile",
+ "count": 180,
+ "size": [
+  720,
+  1280
+ ],
+ "frames": [
+  {
+   "file": "scroll/film_mobile/000.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/001.webp",
+   "source": 33
+  },
+  {
+   "file": "scroll/film_mobile/002.webp",
+   "source": 50
+  },
+  {
+   "file": "scroll/film_mobile/003.webp",
+   "source": 67
+  },
+  {
+   "file": "scroll/film_mobile/004.webp",
+   "source": 84
+  },
+  {
+   "file": "scroll/film_mobile/005.webp",
+   "source": 102
+  },
+  {
+   "file": "scroll/film_mobile/006.webp",
+   "source": 119
+  },
+  {
+   "file": "scroll/film_mobile/007.webp",
+   "source": 136
+  },
+  {
+   "file": "scroll/film_mobile/008.webp",
+   "source": 154
+  },
+  {
+   "file": "scroll/film_mobile/009.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/010.webp",
+   "source": 33
+  },
+  {
+   "file": "scroll/film_mobile/011.webp",
+   "source": 51
+  },
+  {
+   "file": "scroll/film_mobile/012.webp",
+   "source": 69
+  },
+  {
+   "file": "scroll/film_mobile/013.webp",
+   "source": 87
+  },
+  {
+   "file": "scroll/film_mobile/014.webp",
+   "source": 106
+  },
+  {
+   "file": "scroll/film_mobile/015.webp",
+   "source": 124
+  },
+  {
+   "file": "scroll/film_mobile/016.webp",
+   "source": 142
+  },
+  {
+   "file": "scroll/film_mobile/017.webp",
+   "source": 160
+  },
+  {
+   "file": "scroll/film_mobile/018.webp",
+   "source": 178
+  },
+  {
+   "file": "scroll/film_mobile/019.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/020.webp",
+   "source": 33
+  },
+  {
+   "file": "scroll/film_mobile/021.webp",
+   "source": 51
+  },
+  {
+   "file": "scroll/film_mobile/022.webp",
+   "source": 69
+  },
+  {
+   "file": "scroll/film_mobile/023.webp",
+   "source": 87
+  },
+  {
+   "file": "scroll/film_mobile/024.webp",
+   "source": 106
+  },
+  {
+   "file": "scroll/film_mobile/025.webp",
+   "source": 124
+  },
+  {
+   "file": "scroll/film_mobile/026.webp",
+   "source": 142
+  },
+  {
+   "file": "scroll/film_mobile/027.webp",
+   "source": 160
+  },
+  {
+   "file": "scroll/film_mobile/028.webp",
+   "source": 178
+  },
+  {
+   "file": "scroll/film_mobile/029.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/030.webp",
+   "source": 33
+  },
+  {
+   "file": "scroll/film_mobile/031.webp",
+   "source": 50
+  },
+  {
+   "file": "scroll/film_mobile/032.webp",
+   "source": 67
+  },
+  {
+   "file": "scroll/film_mobile/033.webp",
+   "source": 84
+  },
+  {
+   "file": "scroll/film_mobile/034.webp",
+   "source": 102
+  },
+  {
+   "file": "scroll/film_mobile/035.webp",
+   "source": 119
+  },
+  {
+   "file": "scroll/film_mobile/036.webp",
+   "source": 136
+  },
+  {
+   "file": "scroll/film_mobile/037.webp",
+   "source": 154
+  },
+  {
+   "file": "scroll/film_mobile/038.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/039.webp",
+   "source": 33
+  },
+  {
+   "file": "scroll/film_mobile/040.webp",
+   "source": 51
+  },
+  {
+   "file": "scroll/film_mobile/041.webp",
+   "source": 69
+  },
+  {
+   "file": "scroll/film_mobile/042.webp",
+   "source": 87
+  },
+  {
+   "file": "scroll/film_mobile/043.webp",
+   "source": 106
+  },
+  {
+   "file": "scroll/film_mobile/044.webp",
+   "source": 124
+  },
+  {
+   "file": "scroll/film_mobile/045.webp",
+   "source": 142
+  },
+  {
+   "file": "scroll/film_mobile/046.webp",
+   "source": 160
+  },
+  {
+   "file": "scroll/film_mobile/047.webp",
+   "source": 178
+  },
+  {
+   "file": "scroll/film_mobile/048.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/049.webp",
+   "source": 32
+  },
+  {
+   "file": "scroll/film_mobile/050.webp",
+   "source": 49
+  },
+  {
+   "file": "scroll/film_mobile/051.webp",
+   "source": 66
+  },
+  {
+   "file": "scroll/film_mobile/052.webp",
+   "source": 83
+  },
+  {
+   "file": "scroll/film_mobile/053.webp",
+   "source": 100
+  },
+  {
+   "file": "scroll/film_mobile/054.webp",
+   "source": 117
+  },
+  {
+   "file": "scroll/film_mobile/055.webp",
+   "source": 134
+  },
+  {
+   "file": "scroll/film_mobile/056.webp",
+   "source": 151
+  },
+  {
+   "file": "scroll/film_mobile/057.webp",
+   "source": 168
+  },
+  {
+   "file": "scroll/film_mobile/058.webp",
+   "source": 185
+  },
+  {
+   "file": "scroll/film_mobile/059.webp",
+   "source": 202
+  },
+  {
+   "file": "scroll/film_mobile/060.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/061.webp",
+   "source": 33
+  },
+  {
+   "file": "scroll/film_mobile/062.webp",
+   "source": 50
+  },
+  {
+   "file": "scroll/film_mobile/063.webp",
+   "source": 67
+  },
+  {
+   "file": "scroll/film_mobile/064.webp",
+   "source": 84
+  },
+  {
+   "file": "scroll/film_mobile/065.webp",
+   "source": 102
+  },
+  {
+   "file": "scroll/film_mobile/066.webp",
+   "source": 119
+  },
+  {
+   "file": "scroll/film_mobile/067.webp",
+   "source": 136
+  },
+  {
+   "file": "scroll/film_mobile/068.webp",
+   "source": 154
+  },
+  {
+   "file": "scroll/film_mobile/069.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/070.webp",
+   "source": 32
+  },
+  {
+   "file": "scroll/film_mobile/071.webp",
+   "source": 48
+  },
+  {
+   "file": "scroll/film_mobile/072.webp",
+   "source": 64
+  },
+  {
+   "file": "scroll/film_mobile/073.webp",
+   "source": 81
+  },
+  {
+   "file": "scroll/film_mobile/074.webp",
+   "source": 97
+  },
+  {
+   "file": "scroll/film_mobile/075.webp",
+   "source": 113
+  },
+  {
+   "file": "scroll/film_mobile/076.webp",
+   "source": 130
+  },
+  {
+   "file": "scroll/film_mobile/077.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/078.webp",
+   "source": 33
+  },
+  {
+   "file": "scroll/film_mobile/079.webp",
+   "source": 51
+  },
+  {
+   "file": "scroll/film_mobile/080.webp",
+   "source": 69
+  },
+  {
+   "file": "scroll/film_mobile/081.webp",
+   "source": 87
+  },
+  {
+   "file": "scroll/film_mobile/082.webp",
+   "source": 106
+  },
+  {
+   "file": "scroll/film_mobile/083.webp",
+   "source": 124
+  },
+  {
+   "file": "scroll/film_mobile/084.webp",
+   "source": 142
+  },
+  {
+   "file": "scroll/film_mobile/085.webp",
+   "source": 160
+  },
+  {
+   "file": "scroll/film_mobile/086.webp",
+   "source": 178
+  },
+  {
+   "file": "scroll/film_mobile/087.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/088.webp",
+   "source": 32
+  },
+  {
+   "file": "scroll/film_mobile/089.webp",
+   "source": 49
+  },
+  {
+   "file": "scroll/film_mobile/090.webp",
+   "source": 66
+  },
+  {
+   "file": "scroll/film_mobile/091.webp",
+   "source": 83
+  },
+  {
+   "file": "scroll/film_mobile/092.webp",
+   "source": 100
+  },
+  {
+   "file": "scroll/film_mobile/093.webp",
+   "source": 117
+  },
+  {
+   "file": "scroll/film_mobile/094.webp",
+   "source": 134
+  },
+  {
+   "file": "scroll/film_mobile/095.webp",
+   "source": 151
+  },
+  {
+   "file": "scroll/film_mobile/096.webp",
+   "source": 168
+  },
+  {
+   "file": "scroll/film_mobile/097.webp",
+   "source": 185
+  },
+  {
+   "file": "scroll/film_mobile/098.webp",
+   "source": 202
+  },
+  {
+   "file": "scroll/film_mobile/099.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/100.webp",
+   "source": 33
+  },
+  {
+   "file": "scroll/film_mobile/101.webp",
+   "source": 51
+  },
+  {
+   "file": "scroll/film_mobile/102.webp",
+   "source": 69
+  },
+  {
+   "file": "scroll/film_mobile/103.webp",
+   "source": 87
+  },
+  {
+   "file": "scroll/film_mobile/104.webp",
+   "source": 106
+  },
+  {
+   "file": "scroll/film_mobile/105.webp",
+   "source": 124
+  },
+  {
+   "file": "scroll/film_mobile/106.webp",
+   "source": 142
+  },
+  {
+   "file": "scroll/film_mobile/107.webp",
+   "source": 160
+  },
+  {
+   "file": "scroll/film_mobile/108.webp",
+   "source": 178
+  },
+  {
+   "file": "scroll/film_mobile/109.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/110.webp",
+   "source": 32
+  },
+  {
+   "file": "scroll/film_mobile/111.webp",
+   "source": 49
+  },
+  {
+   "file": "scroll/film_mobile/112.webp",
+   "source": 66
+  },
+  {
+   "file": "scroll/film_mobile/113.webp",
+   "source": 83
+  },
+  {
+   "file": "scroll/film_mobile/114.webp",
+   "source": 100
+  },
+  {
+   "file": "scroll/film_mobile/115.webp",
+   "source": 117
+  },
+  {
+   "file": "scroll/film_mobile/116.webp",
+   "source": 134
+  },
+  {
+   "file": "scroll/film_mobile/117.webp",
+   "source": 151
+  },
+  {
+   "file": "scroll/film_mobile/118.webp",
+   "source": 168
+  },
+  {
+   "file": "scroll/film_mobile/119.webp",
+   "source": 185
+  },
+  {
+   "file": "scroll/film_mobile/120.webp",
+   "source": 202
+  },
+  {
+   "file": "scroll/film_mobile/121.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/122.webp",
+   "source": 32
+  },
+  {
+   "file": "scroll/film_mobile/123.webp",
+   "source": 49
+  },
+  {
+   "file": "scroll/film_mobile/124.webp",
+   "source": 66
+  },
+  {
+   "file": "scroll/film_mobile/125.webp",
+   "source": 83
+  },
+  {
+   "file": "scroll/film_mobile/126.webp",
+   "source": 100
+  },
+  {
+   "file": "scroll/film_mobile/127.webp",
+   "source": 117
+  },
+  {
+   "file": "scroll/film_mobile/128.webp",
+   "source": 134
+  },
+  {
+   "file": "scroll/film_mobile/129.webp",
+   "source": 151
+  },
+  {
+   "file": "scroll/film_mobile/130.webp",
+   "source": 168
+  },
+  {
+   "file": "scroll/film_mobile/131.webp",
+   "source": 185
+  },
+  {
+   "file": "scroll/film_mobile/132.webp",
+   "source": 202
+  },
+  {
+   "file": "scroll/film_mobile/133.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/134.webp",
+   "source": 33
+  },
+  {
+   "file": "scroll/film_mobile/135.webp",
+   "source": 51
+  },
+  {
+   "file": "scroll/film_mobile/136.webp",
+   "source": 69
+  },
+  {
+   "file": "scroll/film_mobile/137.webp",
+   "source": 87
+  },
+  {
+   "file": "scroll/film_mobile/138.webp",
+   "source": 106
+  },
+  {
+   "file": "scroll/film_mobile/139.webp",
+   "source": 124
+  },
+  {
+   "file": "scroll/film_mobile/140.webp",
+   "source": 142
+  },
+  {
+   "file": "scroll/film_mobile/141.webp",
+   "source": 160
+  },
+  {
+   "file": "scroll/film_mobile/142.webp",
+   "source": 178
+  },
+  {
+   "file": "scroll/film_mobile/143.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/144.webp",
+   "source": 33
+  },
+  {
+   "file": "scroll/film_mobile/145.webp",
+   "source": 50
+  },
+  {
+   "file": "scroll/film_mobile/146.webp",
+   "source": 67
+  },
+  {
+   "file": "scroll/film_mobile/147.webp",
+   "source": 84
+  },
+  {
+   "file": "scroll/film_mobile/148.webp",
+   "source": 102
+  },
+  {
+   "file": "scroll/film_mobile/149.webp",
+   "source": 119
+  },
+  {
+   "file": "scroll/film_mobile/150.webp",
+   "source": 136
+  },
+  {
+   "file": "scroll/film_mobile/151.webp",
+   "source": 154
+  },
+  {
+   "file": "scroll/film_mobile/152.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/153.webp",
+   "source": 32
+  },
+  {
+   "file": "scroll/film_mobile/154.webp",
+   "source": 49
+  },
+  {
+   "file": "scroll/film_mobile/155.webp",
+   "source": 66
+  },
+  {
+   "file": "scroll/film_mobile/156.webp",
+   "source": 83
+  },
+  {
+   "file": "scroll/film_mobile/157.webp",
+   "source": 100
+  },
+  {
+   "file": "scroll/film_mobile/158.webp",
+   "source": 117
+  },
+  {
+   "file": "scroll/film_mobile/159.webp",
+   "source": 134
+  },
+  {
+   "file": "scroll/film_mobile/160.webp",
+   "source": 151
+  },
+  {
+   "file": "scroll/film_mobile/161.webp",
+   "source": 168
+  },
+  {
+   "file": "scroll/film_mobile/162.webp",
+   "source": 185
+  },
+  {
+   "file": "scroll/film_mobile/163.webp",
+   "source": 202
+  },
+  {
+   "file": "scroll/film_mobile/164.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/165.webp",
+   "source": 32
+  },
+  {
+   "file": "scroll/film_mobile/166.webp",
+   "source": 48
+  },
+  {
+   "file": "scroll/film_mobile/167.webp",
+   "source": 64
+  },
+  {
+   "file": "scroll/film_mobile/168.webp",
+   "source": 81
+  },
+  {
+   "file": "scroll/film_mobile/169.webp",
+   "source": 97
+  },
+  {
+   "file": "scroll/film_mobile/170.webp",
+   "source": 113
+  },
+  {
+   "file": "scroll/film_mobile/171.webp",
+   "source": 130
+  },
+  {
+   "file": "scroll/film_mobile/172.webp",
+   "source": 15
+  },
+  {
+   "file": "scroll/film_mobile/173.webp",
+   "source": 32
+  },
+  {
+   "file": "scroll/film_mobile/174.webp",
+   "source": 48
+  },
+  {
+   "file": "scroll/film_mobile/175.webp",
+   "source": 64
+  },
+  {
+   "file": "scroll/film_mobile/176.webp",
+   "source": 81
+  },
+  {
+   "file": "scroll/film_mobile/177.webp",
+   "source": 97
+  },
+  {
+   "file": "scroll/film_mobile/178.webp",
+   "source": 113
+  },
+  {
+   "file": "scroll/film_mobile/179.webp",
+   "source": 130
+  }
+ ],
+ "chapters": [
+  {
+   "id": "hero",
+   "from": 0
+  },
+  {
+   "id": "sensors",
+   "from": 9
+  },
+  {
+   "id": "silicon",
+   "from": 48
+  },
+  {
+   "id": "actuators",
+   "from": 77
+  },
+  {
+   "id": "growth",
+   "from": 164
+  },
+  {
+   "id": "reassembly",
+   "from": 172
+  }
+ ],
+ "acts": [
+  {
+   "from": 1,
+   "to": 7,
+   "es": {
+    "title": "SmartPot",
+    "text": "Rack NFT de tres niveles"
+   },
+   "en": {
+    "title": "SmartPot",
+    "text": "Three-level NFT rack"
+   }
+  },
+  {
+   "from": 10,
+   "to": 17,
+   "es": {
+    "title": "Sensor de pH",
+    "text": "El vidrio del bulbo capta los iones de hidrógeno"
+   },
+   "en": {
+    "title": "pH sensor",
+    "text": "The glass bulb picks up hydrogen ions"
+   }
+  },
+  {
+   "from": 20,
+   "to": 27,
+   "es": {
+    "title": "Sensor TDS",
+    "text": "Dos electrodos miden los nutrientes disueltos"
+   },
+   "en": {
+    "title": "TDS sensor",
+    "text": "Two electrodes measure dissolved nutrients"
+   }
+  },
+  {
+   "from": 30,
+   "to": 36,
+   "es": {
+    "title": "Sensor de luz",
+    "text": "Un fotodiodo mide la luz que recibe la planta"
+   },
+   "en": {
+    "title": "Light sensor",
+    "text": "A photodiode measures the light the plant gets"
+   }
+  },
+  {
+   "from": 39,
+   "to": 46,
+   "es": {
+    "title": "Temperatura, humedad y presión",
+    "text": "Un chip bajo el abrigo ventilado"
+   },
+   "en": {
+    "title": "Temperature, humidity, pressure",
+    "text": "One chip inside the ventilated shield"
+   }
+  },
+  {
+   "from": 49,
+   "to": 58,
+   "es": {
+    "title": "Dentro de la unidad",
+    "text": "El ESP32 reúne y envía lecturas cada 30 s"
+   },
+   "en": {
+    "title": "Inside the control unit",
+    "text": "The ESP32 gathers and sends readings every 30 s"
+   }
+  },
+  {
+   "from": 61,
+   "to": 67,
+   "es": {
+    "title": "El relé cierra",
+    "text": "Órdenes de 1 a 3600 s, cada una confirmada"
+   },
+   "en": {
+    "title": "The relay closes",
+    "text": "Commands of 1 to 3600 s, each one confirmed"
+   }
+  },
+  {
+   "from": 70,
+   "to": 75,
+   "es": {
+    "title": "Todo a la vista",
+    "text": "P, L, F y H: los actuadores encendidos"
+   },
+   "en": {
+    "title": "Everything in view",
+    "text": "P, L, F and H: the actuators that are on"
+   }
+  },
+  {
+   "from": 78,
+   "to": 85,
+   "es": {
+    "title": "Bomba de agua",
+    "text": "El rodete empuja la solución nutritiva"
+   },
+   "en": {
+    "title": "Water pump",
+    "text": "The impeller drives the nutrient solution"
+   }
+  },
+  {
+   "from": 88,
+   "to": 97,
+   "es": {
+    "title": "La válvula se abre",
+    "text": "El agua entra a presión por el conducto"
+   },
+   "en": {
+    "title": "The valve opens",
+    "text": "Water rushes in through the conduit"
+   }
+  },
+  {
+   "from": 100,
+   "to": 107,
+   "es": {
+    "title": "Película de agua",
+    "text": "De 3 a 5 mm de solución bajo las raíces"
+   },
+   "en": {
+    "title": "Water film",
+    "text": "3 to 5 mm of solution under the roots"
+   }
+  },
+  {
+   "from": 110,
+   "to": 119,
+   "es": {
+    "title": "Dosificador de pH",
+    "text": "Diseño previsto: los rodillos empujan cada dosis"
+   },
+   "en": {
+    "title": "pH doser",
+    "text": "Planned design: the rollers push each dose"
+   }
+  },
+  {
+   "from": 122,
+   "to": 131,
+   "es": {
+    "title": "Dosificador de nutrientes",
+    "text": "Diseño previsto: máximo 3 dosis automáticas al día"
+   },
+   "en": {
+    "title": "Nutrient doser",
+    "text": "Planned design: at most 3 automatic doses a day"
+   }
+  },
+  {
+   "from": 134,
+   "to": 141,
+   "es": {
+    "title": "Luz de cultivo",
+    "text": "Diodos y lentes que iluminan cada hoja"
+   },
+   "en": {
+    "title": "Grow light",
+    "text": "Diodes and lenses that light every leaf"
+   }
+  },
+  {
+   "from": 144,
+   "to": 150,
+   "es": {
+    "title": "Ventilador",
+    "text": "El aire renueva el follaje y disipa el calor"
+   },
+   "en": {
+    "title": "Fan",
+    "text": "Moving air refreshes the canopy and sheds heat"
+   }
+  },
+  {
+   "from": 153,
+   "to": 162,
+   "es": {
+    "title": "Humidificador",
+    "text": "Un disco ultrasónico convierte agua en niebla"
+   },
+   "en": {
+    "title": "Humidifier",
+    "text": "An ultrasonic disc turns water into mist"
+   }
+  },
+  {
+   "from": 165,
+   "to": 170,
+   "es": {
+    "title": "Crece en su punto",
+    "text": "Agua, nutrientes y luz cuando hacen falta"
+   },
+   "en": {
+    "title": "Growing just right",
+    "text": "Water, nutrients and light when needed"
+   }
+  }
+ ]
+}
